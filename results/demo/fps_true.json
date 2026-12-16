@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "20261216-062131_fps_ffmpeg-(simulated-true-60fps)",
+  "captured_at": "2026-12-16T06:21:31-08:00",
+  "experiment": "fps",
+  "app": {
+    "name": "ffmpeg (simulated true 60fps)",
+    "version": "8.1.1",
+    "export_params": "60fps"
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26320-SP0",
+    "python": "3.14.3",
+    "gpu": "AMD Radeon(TM) Graphics; NVIDIA GeForce RTX 3060 Laptop GPU"
+  },
+  "input": {
+    "file": "assets\\fps\\source_60fps.mp4",
+    "sha256": "44808399b88e3a809419c2859a2011fe220be95b9ca6b1879a3c90e9690d3040"
+  },
+  "ref": null,
+  "ref_sha256": null,
+  "export": {
+    "file": "assets\\fps\\_true_60fps.mp4",
+    "sha256": "02d8ea55469ea915501557a4740330f52bc7b495268610433463029da1539358",
+    "probe": {
+      "width": 1280,
+      "height": 720,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "r_frame_rate": "60/1",
+      "avg_frame_rate": "60/1",
+      "nb_read_frames": "120",
+      "bit_rate": "84504",
+      "duration": 2.0,
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": null,
+      "color_primaries": null,
+      "bits_per_raw_sample": "8",
+      "audio_streams": []
+    }
+  },
+  "metrics": {
+    "frames_decoded": 120,
+    "duration": 2.0,
+    "nominal_fps": "60/1",
+    "tokens_first16": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "unique_tokens": 120,
+    "token_range": [
+      0,
+      119
+    ],
+    "frames_with_changed_token": 119,
+    "repeat_token_ratio": 0.0084,
+    "effective_content_fps": 59.5,
+    "pixel_duplicate_ratio": 0.4958,
+    "adjacent_mean_abs_diff_min": 0.918,
+    "non_monotonic_token_steps": 0,
+    "missing_tokens": [],
+    "probe": {
+      "width": 1280,
+      "height": 720,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "r_frame_rate": "60/1",
+      "avg_frame_rate": "60/1",
+      "nb_read_frames": "120",
+      "bit_rate": "84504",
+      "duration": 2.0,
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": null,
+      "color_primaries": null,
+      "bits_per_raw_sample": "8",
+      "audio_streams": []
+    },
+    "nominal_fps_value": 60.0,
+    "signals": {
+      "duplicate_frames_gt_5pct": false,
+      "content_fps_below_90pct_of_nominal": false,
+      "non_monotonic_token_steps": false
+    }
+  },
+  "notes": ""
+}

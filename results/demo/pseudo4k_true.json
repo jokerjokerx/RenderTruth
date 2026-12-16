@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "20261216-033424_pseudo4k_ffmpeg-(simulated-true-4K-re-encode)",
+  "captured_at": "2026-12-16T03:34:24-08:00",
+  "experiment": "pseudo4k",
+  "app": {
+    "name": "ffmpeg (simulated true 4K re-encode)",
+    "version": "8.1.1",
+    "export_params": "4K / 30fps / libx264 crf12"
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26320-SP0",
+    "python": "3.14.3",
+    "gpu": "AMD Radeon(TM) Graphics; NVIDIA GeForce RTX 3060 Laptop GPU"
+  },
+  "input": {
+    "file": "assets\\pseudo4k\\source_4k.mp4",
+    "sha256": "de1458528e7012bae0be75bdd0aade6002e1d8aac3fbb2a1894e68fe7ce30adc"
+  },
+  "export": {
+    "file": "assets\\pseudo4k\\_true_export.mp4",
+    "sha256": "4987288d3cf2395a1ad774de01540cd5ab771faf4825973dce6387ad04c98740",
+    "probe": {
+      "width": 3840,
+      "height": 2160,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "30",
+      "bit_rate": "61467072",
+      "duration": 1.0,
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": null,
+      "color_primaries": null,
+      "bits_per_raw_sample": "8",
+      "audio_streams": []
+    }
+  },
+  "metrics": {
+    "crop_size": 2048,
+    "bands_linear": {
+      "low": 49672.70320781291,
+      "mid": 49138.28862724887,
+      "hi": 49353.07447418965
+    },
+    "hi_vs_low_db": -0.03,
+    "ref_bands_linear": {
+      "low": 49674.84863421438,
+      "mid": 49240.56054847372,
+      "hi": 49514.32627987336
+    },
+    "hi_retention_vs_ref_db": -0.01,
+    "ref_hi_vs_low_db": -0.01,
+    "hi_deficit_vs_ref_db": 0.0,
+    "signals": {
+      "hf_above_1080p_nyquist_collapsed": false
+    },
+    "probe": {
+      "width": 3840,
+      "height": 2160,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "30",
+      "bit_rate": "61467072",
+      "duration": 1.0,
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": null,
+      "color_primaries": null,
+      "bits_per_raw_sample": "8",
+      "audio_streams": []
+    }
+  },
+  "notes": ""
+}

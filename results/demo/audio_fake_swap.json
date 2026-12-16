@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "id": "20261216-055619_audio_ffmpeg-(simulated-channel-swap)",
+  "captured_at": "2026-12-16T05:56:19-08:00",
+  "experiment": "audio",
+  "app": {
+    "name": "ffmpeg (simulated channel swap)",
+    "version": "8.1.1",
+    "export_params": "pan=stereo|c0=c1|c1=c0; pcm_s16le 48k stereo"
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26320-SP0",
+    "python": "3.14.3",
+    "gpu": "AMD Radeon(TM) Graphics; NVIDIA GeForce RTX 3060 Laptop GPU"
+  },
+  "input": {
+    "file": "assets\\audio\\source.wav",
+    "sha256": "419a7458d13cb53e0d245a0d606f1b0dd1fd0508b4c811affbc963b9e3fb211d"
+  },
+  "export": {
+    "file": "assets\\audio\\export_fake_swap.wav",
+    "sha256": "e202ce3706fec2c81820c49a8a69e86f2b2f276be74bda5314e8d687908d6460",
+    "probe": {
+      "codec": "pcm_s16le",
+      "codec_long_name": "PCM signed 16-bit little-endian",
+      "sample_fmt": "s16",
+      "sample_rate": 48000,
+      "channels": 2,
+      "channel_layout": "stereo",
+      "channel_layout_raw": null,
+      "bits_per_sample": 16,
+      "bits_per_raw_sample": null,
+      "bitrate": 1536000,
+      "stream_bitrate": 1536000,
+      "format_bitrate": 1536240,
+      "duration": 2.6,
+      "nb_frames": null,
+      "format_name": "wav",
+      "format_long_name": "WAV / WAVE (Waveform Audio)",
+      "lossy": false
+    }
+  },
+  "metrics": {
+    "probe": {
+      "codec": "pcm_s16le",
+      "codec_long_name": "PCM signed 16-bit little-endian",
+      "sample_fmt": "s16",
+      "sample_rate": 48000,
+      "channels": 2,
+      "channel_layout": "stereo",
+      "channel_layout_raw": null,
+      "bits_per_sample": 16,
+      "bits_per_raw_sample": null,
+      "bitrate": 1536000,
+      "stream_bitrate": 1536000,
+      "format_bitrate": 1536240,
+      "duration": 2.6,
+      "nb_frames": null,
+      "format_name": "wav",
+      "format_long_name": "WAV / WAVE (Waveform Audio)",
+      "lossy": false
+    },
+    "sample_rate": 48000,
+    "channels": 2,
+    "channel_layout": "stereo",
+    "decoded_samples": 124800,
+    "decoded_duration": 2.6,
+    "peak_linear": 0.969971,
+    "peak_dbfs": -0.265,
+    "rms_linear": 0.413621,
+    "rms_dbfs": -7.668,
+    "clip_threshold": 0.999,
+    "clip_count": 0,
+    "clip_ratio": 0.0,
+    "per_channel": [
+      {
+        "channel": 0,
+        "peak_linear": 0.969971,
+        "peak_dbfs": -0.265,
+        "rms_dbfs": -8.289,
+        "clip_count": 0,
+        "clip_ratio": 0.0,
+        "dc_offset": 6e-06
+      },
+      {
+        "channel": 1,
+        "peak_linear": 0.969971,
+        "peak_dbfs": -0.265,
+        "rms_dbfs": -7.125,
+        "clip_count": 0,
+        "clip_ratio": 0.0,
+        "dc_offset": 0.000245
+      }
+    ],
+    "spectrum": {
+      "welch_nperseg": 8192,
+      "hf_band_hz": [
+        22100.0,
+        23450.0
+      ],
+      "hf_band_ratio_db": -29.497,
+      "bandwidth_60db_hz": 23507.8,
+      "bandwidth_60db_rel_db": -60.0
+    },
+    "out_lr_corr": 0.633225,
+    "out_lr_best_corr": 0.849009,
+    "out_lr_best_lag_samples": -384,
+    "thd_peak_tone": {
+      "fundamental_hz": 500.0,
+      "segment_s": [
+        1.8,
+        2.5
+      ],
+      "channel": 0,
+      "thd_pct": 0.0,
+      "harmonics_2_5_db": [
+        -193.2,
+        -113.23,
+        -215.19,
+        -116.78
+      ]
+    },
+    "signals": {
+      "sample_rate_mismatch": false,
+      "channel_count_mismatch": false,
+      "channel_layout_mismatch": false,
+      "bit_depth_lowered": false,
+      "resample_hf_rolloff": false,
+      "resample_bandwidth_drop": false,
+      "clip_increased": false,
+      "channel_swap": true,
+      "mono_collapse": false
+    },
+    "ref": {
+      "probe": {
+        "codec": "pcm_s16le",
+        "codec_long_name": "PCM signed 16-bit little-endian",
+        "sample_fmt": "s16",
+        "sample_rate": 48000,
+        "channels": 2,
+        "channel_layout": "stereo",
+        "channel_layout_raw": null,
+        "bits_per_sample": 16,
+        "bits_per_raw_sample": null,
+        "bitrate": 1536000,
+        "stream_bitrate": 1536000,
+        "format_bitrate": 1536135,
+        "duration": 2.6,
+        "nb_frames": null,
+        "format_name": "wav",
+        "format_long_name": "WAV / WAVE (Waveform Audio)",
+        "lossy": false
+      },
+      "peak_dbfs": -0.265,
+      "rms_dbfs": -7.668,
+      "clip_count": 0,
+      "clip_ratio": 0.0,
+      "spectrum": {
+        "welch_nperseg": 8192,
+        "hf_band_hz": [
+          22100.0,
+          23450.0
+        ],
+        "hf_band_ratio_db": -29.497,
+        "bandwidth_60db_hz": 23507.8,
+        "bandwidth_60db_rel_db": -60.0
+      },
+      "out_lr_corr": 0.633225
+    },
+    "vs_ref": {
+      "sample_rate_diff": 0,
+      "channels_diff": 0,
+      "peak_dbfs_delta": 0.0,
+      "rms_dbfs_delta": 0.0,
+      "clip_ratio_delta": 0.0,
+      "hf_band_ratio_delta_db": 0.0,
+      "bandwidth_drop_hz": 0.0,
+      "codec_changed": false,
+      "lossy_out": false,
+      "corr_zero_lag": [
+        [
+          0.633225,
+          1.0
+        ],
+        [
+          1.0,
+          0.633225
+        ]
+      ],
+      "corr_best": [
+        [
+          0.849009,
+          1.0
+        ],
+        [
+          1.0,
+          0.849009
+        ]
+      ],
+      "best_lag_samples": [
+        [
+          -384,
+          0
+        ],
+        [
+          0,
+          384
+        ]
+      ]
+    }
+  },
+  "notes": ""
+}

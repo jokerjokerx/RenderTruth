@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "id": "20261216-053822_multigen_ffmpeg-clean",
+  "captured_at": "2026-12-16T05:38:22-08:00",
+  "experiment": "multigen",
+  "app": {
+    "name": "ffmpeg libx264 re-encode chain (clean)",
+    "version": "8.1.1-essentials_build-www.gyan.dev",
+    "export_params": "libx264 crf=15 preset=medium gop=60, 1 generation(s)"
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26320-SP0",
+    "python": "3.14.3",
+    "gpu": "AMD Radeon(TM) Graphics; NVIDIA GeForce RTX 3060 Laptop GPU"
+  },
+  "input": {
+    "file": "assets\\multigen\\source.mp4",
+    "sha256": "9c80bf6bf961b7e056edb225377626a576319d835e852165bbefb968a8396ae0"
+  },
+  "export": {
+    "file": "assets\\multigen\\clean\\gen_001.mp4",
+    "sha256": "f908aac723cd9c8b6ef863f62fda8cfc7108a126f45b0bc62352cc69f77a9710",
+    "probe": {
+      "width": 1280,
+      "height": 720,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "60",
+      "bit_rate": "45976192",
+      "duration": 2.0,
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": null,
+      "color_primaries": null,
+      "bits_per_raw_sample": "8",
+      "audio_streams": []
+    }
+  },
+  "metrics": {
+    "config": {
+      "generations": 1,
+      "codec": "libx264",
+      "crf": 15,
+      "preset": "medium",
+      "gop": 60,
+      "pix_fmt": "yuv420p",
+      "measure_ref": "source decoded (= generation 0); every row also carries vs_prev",
+      "source_crf": 8,
+      "source_gop": 60,
+      "source_seed": 20261216,
+      "vmaf_model": "vmaf_v0.6.1",
+      "vmaf_error": null
+    },
+    "source": {
+      "file": "assets\\multigen\\source.mp4",
+      "sha256": "9c80bf6bf961b7e056edb225377626a576319d835e852165bbefb968a8396ae0",
+      "size_bytes": 18145275,
+      "bitrate_kbps": 72581.1,
+      "probe": {
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "codec": "h264",
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "nb_read_frames": "60",
+        "bit_rate": "72576360",
+        "duration": 2.0,
+        "color_range": "tv",
+        "color_space": "bt709",
+        "color_transfer": null,
+        "color_primaries": null,
+        "bits_per_raw_sample": "8",
+        "audio_streams": []
+      },
+      "banding": {
+        "ramp_roi_xyxy": [
+          1040,
+          1260,
+          160,
+          560
+        ],
+        "ramp_unique_levels": 173,
+        "ramp_level_span": 173,
+        "ramp_runs": 173,
+        "ramp_mean_run_px": 2.312,
+        "ramp_p95_run_px": 4.0,
+        "ramp_max_run_px": 4
+      }
+    },
+    "generations": [
+      {
+        "generation": 1,
+        "file": "assets\\multigen\\clean\\gen_001.mp4",
+        "sha256": "f908aac723cd9c8b6ef863f62fda8cfc7108a126f45b0bc62352cc69f77a9710",
+        "size_bytes": 11495201,
+        "bitrate_kbps": 45980.804,
+        "probe": {
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "codec": "h264",
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "nb_read_frames": "60",
+          "bit_rate": "45976192",
+          "duration": 2.0,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": null,
+          "color_primaries": null,
+          "bits_per_raw_sample": "8",
+          "audio_streams": []
+        },
+        "psnr_y": 43.6534,
+        "psnr_u": 69.1681,
+        "psnr_v": 66.3414,
+        "psnr_avg": 45.4054,
+        "psnr_min_y": 43.56,
+        "psnr_min_y_frame": 52,
+        "ssim_y": 0.981983,
+        "ssim_all": 0.987967,
+        "ssim_min_all": 0.987715,
+        "vmaf_mean": 97.677,
+        "vmaf_min": 94.0314,
+        "vmaf_harmonic_mean": 97.6737,
+        "vs_source": {
+          "psnr_y": 43.6534,
+          "psnr_u": 69.1681,
+          "psnr_v": 66.3414,
+          "psnr_avg": 45.4054,
+          "psnr_min_y": 43.56,
+          "psnr_min_y_frame": 52,
+          "psnr_min_avg": 45.31,
+          "ssim_y": 0.981983,
+          "ssim_all": 0.987967,
+          "ssim_min_all": 0.987715,
+          "vmaf_mean": 97.677,
+          "vmaf_min": 94.0314,
+          "vmaf_harmonic_mean": 97.6737
+        },
+        "vs_prev": null,
+        "banding": {
+          "ramp_roi_xyxy": [
+            1040,
+            1260,
+            160,
+            560
+          ],
+          "ramp_unique_levels": 172,
+          "ramp_level_span": 172,
+          "ramp_runs": 172,
+          "ramp_mean_run_px": 2.326,
+          "ramp_p95_run_px": 4.0,
+          "ramp_max_run_px": 5
+        }
+      }
+    ],
+    "summary": {
+      "generations": 1,
+      "psnr_y_gen1": 43.6534,
+      "psnr_y_genN": 43.6534,
+      "psnr_y_drop_gen1_to_genN": null,
+      "psnr_y_drop_per_step": null,
+      "ssim_all_gen1": 0.987967,
+      "ssim_all_genN": 0.987967,
+      "ssim_all_drop_gen1_to_genN": null,
+      "vmaf_mean_gen1": 97.677,
+      "vmaf_mean_genN": 97.677,
+      "vmaf_drop_gen1_to_genN": null,
+      "bitrate_kbps_gen1": 45980.804,
+      "bitrate_kbps_genN": 45980.804,
+      "bitrate_ratio_last_first": 1.0,
+      "size_bytes_gen1": 11495201,
+      "size_bytes_genN": 11495201,
+      "size_ratio_last_first": 1.0,
+      "banding_ramp_p95_source": 4.0,
+      "banding_ramp_p95_gen1": 4.0,
+      "banding_ramp_p95_genN": 4.0,
+      "banding_p95_ratio_last_vs_source": 1.0
+    },
+    "signals": {
+      "generation_loss_gt_0.5db": false,
+      "vmaf_drop_gt_2": false,
+      "bitrate_inflation": false,
+      "banding_risk": false
+    }
+  },
+  "notes": "multigen tag=clean; source=assets/multigen/source.mp4 (crf 8); gen_k = libx264(crf 15, preset medium, gop 60) applied to gen_(k-1); metrics relative to source (gen 0), vs_prev = relative to previous generation"
+}

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RenderTruth 实测报告 · fps</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-experiment="fps">
+<header class="site-header">
+  <div class="brand">
+    <h1><a href="index.html">RenderTruth 实测报告</a></h1>
+    <p class="tagline">视频编辑器渲染真实性实验室 · 静态离线报告（file:// 可直接打开）</p>
+  </div>
+  <nav class="site-nav" aria-label="站点导航"><a href="index.html">全部记录</a></nav>
+</header>
+<div class="page-banner">当前实验：<strong>fps</strong> · <a href="index.html">查看全部记录</a></div>
+<main class="layout">
+  <aside id="sidebar" class="sidebar" aria-label="筛选"></aside>
+  <section class="content">
+    <div id="stats" class="stats" aria-live="polite"></div>
+    <div class="toolbar">
+      <span id="result-summary" class="result-summary"></span>
+      <label class="sort-label">排序
+        <select id="sort">
+          <option value="time_desc">时间（新→旧）</option>
+          <option value="time_asc">时间（旧→新）</option>
+          <option value="experiment">实验（名称）</option>
+          <option value="app">软件（名称）</option>
+        </select>
+      </label>
+    </div>
+    <div id="table-wrap"></div>
+    <noscript>
+      <p class="noscript-note">浏览器禁用了脚本：下方是全部记录的静态表，筛选、搜索、排序不可用。</p>
+      <div class="table-scroll"><table class="records fallback"><thead><tr><th>时间</th><th>实验</th><th>软件 / 版本</th><th>导出参数</th><th>关键指标摘要</th><th>信号</th><th>完整 metrics</th></tr></thead><tbody><tr class="record-row"><td>2026-12-16T06:21:34-08:00</td><td><a class="exp-link" href="experiment-fps.html">fps</a></td><td><div class="app-name">ffmpeg (simulated 30fps duplicated to 60)</div><div class="app-version">8.1.1</div></td><td><div class="params">fps=30 then -r 60</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">解码帧数</span><span class="metric-value">120</span></span><span class="metric"><span class="metric-label">唯一帧号</span><span class="metric-value">60</span></span><span class="metric"><span class="metric-label">有效内容帧率</span><span class="metric-value">29.5 fps</span></span><span class="metric"><span class="metric-label">重复帧号比例</span><span class="metric-value">0.5126</span></span><span class="metric"><span class="metric-label">像素重复比例</span><span class="metric-value">0.7479</span></span><span class="metric"><span class="metric-label">缺失帧号</span><span class="metric-value">60 个</span></span><span class="metric"><span class="metric-label">帧号倒退步数</span><span class="metric-value">60</span></span></div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;frames_decoded&quot;: 120,
+  &quot;duration&quot;: 2.0,
+  &quot;nominal_fps&quot;: &quot;60/1&quot;,
+  &quot;tokens_first16&quot;: [
+    0,
+    0,
+    2,
+    2,
+    4,
+    4,
+    6,
+    6,
+    8,
+    8,
+    10,
+    10,
+    12,
+    12,
+    14,
+    14
+  ],
+  &quot;unique_tokens&quot;: 60,
+  &quot;token_range&quot;: [
+    0,
+    118
+  ],
+  &quot;frames_with_changed_token&quot;: 59,
+  &quot;repeat_token_ratio&quot;: 0.5126,
+  &quot;effective_content_fps&quot;: 29.5,
+  &quot;pixel_duplicate_ratio&quot;: 0.7479,
+  &quot;adjacent_mean_abs_diff_min&quot;: 0.0,
+  &quot;non_monotonic_token_steps&quot;: 60,
+  &quot;missing_tokens&quot;: [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23,
+    25,
+    27,
+    29,
+    31,
+    33,
+    35,
+    37,
+    39,
+    41,
+    43,
+    45,
+    47,
+    49,
+    51,
+    53,
+    55,
+    57,
+    59,
+    61,
+    63,
+    65,
+    67,
+    69,
+    71,
+    73,
+    75,
+    77,
+    79,
+    81,
+    83,
+    85,
+    87,
+    89,
+    91,
+    93,
+    95,
+    97,
+    99,
+    101,
+    103,
+    105,
+    107,
+    109,
+    111,
+    113,
+    115,
+    117,
+    119
+  ],
+  &quot;probe&quot;: {
+    &quot;width&quot;: 1280,
+    &quot;height&quot;: 720,
+    &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+    &quot;codec&quot;: &quot;h264&quot;,
+    &quot;r_frame_rate&quot;: &quot;60/1&quot;,
+    &quot;avg_frame_rate&quot;: &quot;60/1&quot;,
+    &quot;nb_read_frames&quot;: &quot;120&quot;,
+    &quot;bit_rate&quot;: &quot;85932&quot;,
+    &quot;duration&quot;: 2.0,
+    &quot;color_range&quot;: &quot;tv&quot;,
+    &quot;color_space&quot;: &quot;bt709&quot;,
+    &quot;color_transfer&quot;: null,
+    &quot;color_primaries&quot;: null,
+    &quot;bits_per_raw_sample&quot;: &quot;8&quot;,
+    &quot;audio_streams&quot;: []
+  },
+  &quot;nominal_fps_value&quot;: 60.0,
+  &quot;signals&quot;: {
+    &quot;duplicate_frames_gt_5pct&quot;: true,
+    &quot;content_fps_below_90pct_of_nominal&quot;: true,
+    &quot;non_monotonic_token_steps&quot;: true
+  }
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T06:21:31-08:00</td><td><a class="exp-link" href="experiment-fps.html">fps</a></td><td><div class="app-name">ffmpeg (simulated true 60fps)</div><div class="app-version">8.1.1</div></td><td><div class="params">60fps</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">解码帧数</span><span class="metric-value">120</span></span><span class="metric"><span class="metric-label">唯一帧号</span><span class="metric-value">120</span></span><span class="metric"><span class="metric-label">有效内容帧率</span><span class="metric-value">59.5 fps</span></span><span class="metric"><span class="metric-label">重复帧号比例</span><span class="metric-value">0.0084</span></span><span class="metric"><span class="metric-label">像素重复比例</span><span class="metric-value">0.4958</span></span><span class="metric"><span class="metric-label">缺失帧号</span><span class="metric-value">0 个</span></span><span class="metric"><span class="metric-label">帧号倒退步数</span><span class="metric-value">0</span></span></div></td><td><span class="badge badge-pass">PASS · 未触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;frames_decoded&quot;: 120,
+  &quot;duration&quot;: 2.0,
+  &quot;nominal_fps&quot;: &quot;60/1&quot;,
+  &quot;tokens_first16&quot;: [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  &quot;unique_tokens&quot;: 120,
+  &quot;token_range&quot;: [
+    0,
+    119
+  ],
+  &quot;frames_with_changed_token&quot;: 119,
+  &quot;repeat_token_ratio&quot;: 0.0084,
+  &quot;effective_content_fps&quot;: 59.5,
+  &quot;pixel_duplicate_ratio&quot;: 0.4958,
+  &quot;adjacent_mean_abs_diff_min&quot;: 0.918,
+  &quot;non_monotonic_token_steps&quot;: 0,
+  &quot;missing_tokens&quot;: [],
+  &quot;probe&quot;: {
+    &quot;width&quot;: 1280,
+    &quot;height&quot;: 720,
+    &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+    &quot;codec&quot;: &quot;h264&quot;,
+    &quot;r_frame_rate&quot;: &quot;60/1&quot;,
+    &quot;avg_frame_rate&quot;: &quot;60/1&quot;,
+    &quot;nb_read_frames&quot;: &quot;120&quot;,
+    &quot;bit_rate&quot;: &quot;84504&quot;,
+    &quot;duration&quot;: 2.0,
+    &quot;color_range&quot;: &quot;tv&quot;,
+    &quot;color_space&quot;: &quot;bt709&quot;,
+    &quot;color_transfer&quot;: null,
+    &quot;color_primaries&quot;: null,
+    &quot;bits_per_raw_sample&quot;: &quot;8&quot;,
+    &quot;audio_streams&quot;: []
+  },
+  &quot;nominal_fps_value&quot;: 60.0,
+  &quot;signals&quot;: {
+    &quot;duplicate_frames_gt_5pct&quot;: false,
+    &quot;content_fps_below_90pct_of_nominal&quot;: false,
+    &quot;non_monotonic_token_steps&quot;: false
+  }
+}</pre></details></td></tr></tbody></table></div>
+    </noscript>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

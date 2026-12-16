@@ -1,0 +1,220 @@
+{
+  "app_count": 19,
+  "apps": {
+    "FFmpeg libass": 6,
+    "ffmpeg (h264_nvenc)": 1,
+    "ffmpeg (hevc_nvenc)": 1,
+    "ffmpeg (libx264)": 1,
+    "ffmpeg (libx265)": 1,
+    "ffmpeg (simulated 30fps duplicated to 60)": 1,
+    "ffmpeg (simulated 44.1k resample round-trip)": 1,
+    "ffmpeg (simulated channel swap)": 1,
+    "ffmpeg (simulated clean FLAC export)": 1,
+    "ffmpeg (simulated clean export)": 1,
+    "ffmpeg (simulated fake 4K upscale)": 1,
+    "ffmpeg (simulated fake clip volume x2)": 1,
+    "ffmpeg (simulated fake-A SDR 8-bit direct clip)": 1,
+    "ffmpeg (simulated gamma shift)": 1,
+    "ffmpeg (simulated true 10-bit HDR10 re-encode)": 1,
+    "ffmpeg (simulated true 4K re-encode)": 1,
+    "ffmpeg (simulated true 60fps)": 1,
+    "ffmpeg libx264 re-encode chain (chain)": 1,
+    "ffmpeg libx264 re-encode chain (clean)": 1
+  },
+  "errors": [],
+  "experiment_count": 8,
+  "experiment_pages": {
+    "audio": "experiment-audio.html",
+    "color": "experiment-color.html",
+    "fps": "experiment-fps.html",
+    "hdr": "experiment-hdr.html",
+    "hwenc": "experiment-hwenc.html",
+    "multigen": "experiment-multigen.html",
+    "pseudo4k": "experiment-pseudo4k.html",
+    "subs": "experiment-subs.html"
+  },
+  "experiments": {
+    "audio": 4,
+    "color": 2,
+    "fps": 2,
+    "hdr": 2,
+    "hwenc": 4,
+    "multigen": 2,
+    "pseudo4k": 2,
+    "subs": 6
+  },
+  "generator": "tools/build_site.py",
+  "kind": "site_manifest",
+  "record_count": 24,
+  "records": [
+    {
+      "experiment": "fps",
+      "id": "20261216-062134_fps_ffmpeg-(simulated-30fps-duplicated-to-60)",
+      "sha256": "b3961800cc5299dbc7132fb13571d9e7d15bd9dae8aee5e6071562e3b0713553",
+      "source": "demo/fps_fake.json"
+    },
+    {
+      "experiment": "fps",
+      "id": "20261216-062131_fps_ffmpeg-(simulated-true-60fps)",
+      "sha256": "677038b5479b4cff898f0c00e4b5610d19e85bf2c3fd057b9b7c0238f78f2a12",
+      "source": "demo/fps_true.json"
+    },
+    {
+      "experiment": "subs",
+      "id": "20261216-060908_subs_alpha",
+      "sha256": "be163400574b71b30b5d8fe17d93a69f1b0e24a9e4706c4195ac09aba45f5997",
+      "source": "demo/subs_alpha.json"
+    },
+    {
+      "experiment": "subs",
+      "id": "20261216-060908_subs_font",
+      "sha256": "52b9200570ec9206f125b4a4ff87dfdef6405bcd83ded6d9e1658a12ab5d0a25",
+      "source": "demo/subs_font.json"
+    },
+    {
+      "experiment": "subs",
+      "id": "20261216-060908_subs_margin",
+      "sha256": "cd60a96e0e7775e364fc8653cbdd6f9a119fcef53ac120e5f728047de14bf8a4",
+      "source": "demo/subs_margin.json"
+    },
+    {
+      "experiment": "subs",
+      "id": "20261216-060908_subs_pos",
+      "sha256": "10e3898943d6b4a82d5e1b05f1ba4eb75eb8648ab032431cfcf5e83a7fbe3b41",
+      "source": "demo/subs_pos.json"
+    },
+    {
+      "experiment": "subs",
+      "id": "20261216-060908_subs_time",
+      "sha256": "f52f78036b3df40f695389df8ed284204670f3d745f8945df79d1d705f5dd954",
+      "source": "demo/subs_time.json"
+    },
+    {
+      "experiment": "subs",
+      "id": "20261216-060908_subs_true",
+      "sha256": "99d016808a8baa779071fbf963ff93037312758ebdbff50a4e74441cb1a5b54e",
+      "source": "demo/subs_true.json"
+    },
+    {
+      "experiment": "hdr",
+      "id": "20261216-060905_hdr_fake",
+      "sha256": "a6d5b7c04d5408c2d19947cf845e05afb0cd726e46d3f9a5cd7a2a5d1b918f00",
+      "source": "demo/hdr_fake.json"
+    },
+    {
+      "experiment": "hdr",
+      "id": "20261216-060903_hdr_true",
+      "sha256": "aa421d5ced0a80be33887aef83b97615e0ea021406fef7c015d30e700ccc40c7",
+      "source": "demo/hdr_true.json"
+    },
+    {
+      "experiment": "audio",
+      "id": "20261216-055619_audio_ffmpeg-(simulated-44.1k-resample-round-trip)",
+      "sha256": "26e77ecc12e52d173c8fe8b951b0c2fd58596422c4ec9fd90d7fd8b4d64758dc",
+      "source": "demo/audio_fake_resample.json"
+    },
+    {
+      "experiment": "audio",
+      "id": "20261216-055619_audio_ffmpeg-(simulated-channel-swap)",
+      "sha256": "c4296de504d8c42ec3532f7e2f09f618f4b086bcc83ac6d7cd19f5adca8798ab",
+      "source": "demo/audio_fake_swap.json"
+    },
+    {
+      "experiment": "audio",
+      "id": "20261216-055619_audio_ffmpeg-(simulated-clean-FLAC-export)",
+      "sha256": "a94090cd40fb84be0005fc8f55ae7bdd98d068eee0f55421cb120340eb8baa35",
+      "source": "demo/audio_true.json"
+    },
+    {
+      "experiment": "audio",
+      "id": "20261216-055619_audio_ffmpeg-(simulated-fake-clip-volume-x2)",
+      "sha256": "dd384c9c2f8d21b85b67ad1e825d0f53f9288c2de1eb4744ece228c6d28e5f4d",
+      "source": "demo/audio_fake_clip.json"
+    },
+    {
+      "experiment": "hwenc",
+      "id": "20261216-054032_hwenc_hevc_nvenc_6M",
+      "sha256": "5891bbd908ef35b6b2cc843ad46f3cf91c2281ded6c75ef8d5cc371f9dbf9da5",
+      "source": "demo/hwenc_nvenc_h265.json"
+    },
+    {
+      "experiment": "hwenc",
+      "id": "20261216-054022_hwenc_h264_nvenc_6M",
+      "sha256": "2ff5237fe96860f1cde13a865638780d477eb5d2ec700c861127c971db8ba754",
+      "source": "demo/hwenc_nvenc_h264.json"
+    },
+    {
+      "experiment": "multigen",
+      "id": "20261216-053919_multigen_ffmpeg-chain",
+      "sha256": "554aa0d10d8ccd5205599d6174aa457634de773ffa4977fc820fc760bf708af6",
+      "source": "demo/multigen_chain.json"
+    },
+    {
+      "experiment": "hwenc",
+      "id": "20261216-053822_hwenc_libx265_6M",
+      "sha256": "05daf60a9a07e3f7b9cc3d6d36097e0b1c9b67b4dc863a94b74e8664901ef51f",
+      "source": "demo/hwenc_sw_h265.json"
+    },
+    {
+      "experiment": "multigen",
+      "id": "20261216-053822_multigen_ffmpeg-clean",
+      "sha256": "fcb0b8202f575b5e48f660922d55ed62bb88c2a67cdd60e5ea9f2a8b213390e7",
+      "source": "demo/multigen_clean.json"
+    },
+    {
+      "experiment": "hwenc",
+      "id": "20261216-052520_hwenc_libx264_6M",
+      "sha256": "d6e1adb7d546472888c6fb4cee42eedab7bd6b26c6723c08435edcd4af0fe3cb",
+      "source": "demo/hwenc_sw_h264.json"
+    },
+    {
+      "experiment": "color",
+      "id": "20261216-033446_color_ffmpeg-(simulated-gamma-shift)",
+      "sha256": "176d29a225023965f9b87708cecbcb5ab20338c97c39f7803316bf20182d4de9",
+      "source": "demo/color_shift.json"
+    },
+    {
+      "experiment": "color",
+      "id": "20261216-033444_color_ffmpeg-(simulated-clean-export)",
+      "sha256": "99b763e049eb682d7d676b0e1b639d9248d452840a7383d679c6565b7e9bdc32",
+      "source": "demo/color_true.json"
+    },
+    {
+      "experiment": "pseudo4k",
+      "id": "20261216-033435_pseudo4k_ffmpeg-(simulated-fake-4K-upscale)",
+      "sha256": "467e527fe20eda6da55d796399309f4147a8d7d26d8234fdd585d632beba27f2",
+      "source": "demo/pseudo4k_fake.json"
+    },
+    {
+      "experiment": "pseudo4k",
+      "id": "20261216-033424_pseudo4k_ffmpeg-(simulated-true-4K-re-encode)",
+      "sha256": "e73c31ad997a9e6b115d70ef05f7a77a9e44439322ef96d6375a6f57d21f8ee8",
+      "source": "demo/pseudo4k_true.json"
+    }
+  ],
+  "schema": 1,
+  "skipped_json_files": [
+    "demo/regression_demo.json",
+    "demo/verify_report.json"
+  ],
+  "version_count": 2,
+  "versions": {
+    "8.1.1": 10,
+    "8.1.1-essentials_build-www.gyan.dev": 14
+  },
+  "written_files": [
+    "app.js",
+    "data.js",
+    "experiment-audio.html",
+    "experiment-color.html",
+    "experiment-fps.html",
+    "experiment-hdr.html",
+    "experiment-hwenc.html",
+    "experiment-multigen.html",
+    "experiment-pseudo4k.html",
+    "experiment-subs.html",
+    "index.html",
+    "site_manifest.json",
+    "style.css"
+  ]
+}

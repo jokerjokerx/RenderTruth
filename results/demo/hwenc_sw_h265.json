@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "id": "20261216-053822_hwenc_libx265_6M",
+  "captured_at": "2026-12-16T05:38:22-08:00",
+  "experiment": "hwenc",
+  "app": {
+    "name": "ffmpeg (libx265)",
+    "version": "8.1.1-essentials_build-www.gyan.dev",
+    "export_params": "hevc / 6M / preset=medium / rc=vbv_abr / gop=250 / yuv420p bt709 tv"
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26320-SP0",
+    "python": "3.14.3",
+    "gpu": "AMD Radeon(TM) Graphics; NVIDIA GeForce RTX 3060 Laptop GPU",
+    "nvidia_smi": [
+      "NVIDIA GeForce RTX 3060 Laptop GPU, 610.62"
+    ],
+    "ffmpeg": "ffmpeg version 8.1.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "input": {
+    "file": "assets/hwenc/source.mp4",
+    "sha256": "51270144489a021b584be6cc2a3b430797b3cbcd5e2fbf3fad6d0c8423971412"
+  },
+  "export": {
+    "file": "assets/hwenc/encodes/hwenc_libx265_6M_medium.mp4",
+    "sha256": "966e48e291a439b5357495a671c37f82a9806c9f592dc9baec8558fede8014bd",
+    "probe": {
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "codec": "hevc",
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "80",
+      "bit_rate": "5807022",
+      "duration": 2.666667,
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": null,
+      "color_primaries": null,
+      "bits_per_raw_sample": null,
+      "audio_streams": []
+    }
+  },
+  "metrics": {
+    "encoder": "libx265",
+    "codec": "hevc",
+    "target_bitrate": "6M",
+    "target_bitrate_bps": 6000000,
+    "settings": {
+      "preset": "medium",
+      "rate_control": "vbv_abr",
+      "gop": 250,
+      "pix_fmt": "yuv420p",
+      "color": "bt709/tv",
+      "maxrate": "6M",
+      "bufsize_bits": 12000000,
+      "tune": null
+    },
+    "ffmpeg_command": [
+      "ffmpeg.EXE",
+      "-y",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-nostdin",
+      "-i",
+      "assets/hwenc/source.mp4",
+      "-map",
+      "0:v:0",
+      "-an",
+      "-sn",
+      "-dn",
+      "-c:v",
+      "libx265",
+      "-preset",
+      "medium",
+      "-b:v",
+      "6M",
+      "-maxrate",
+      "6M",
+      "-bufsize",
+      "12000000",
+      "-g",
+      "250",
+      "-pix_fmt",
+      "yuv420p",
+      "-colorspace",
+      "bt709",
+      "-color_primaries",
+      "bt709",
+      "-color_trc",
+      "bt709",
+      "-color_range",
+      "tv",
+      "-tag:v",
+      "hvc1",
+      "-movflags",
+      "+faststart",
+      "assets/hwenc/encodes/hwenc_libx265_6M_medium.mp4"
+    ],
+    "encoder_probe": {
+      "ok": true,
+      "probe_cmd": "ffmpeg.EXE -hide_banner -loglevel error -nostdin -f lavfi -i testsrc=duration=0.1:size=1280x720:rate=30 -c:v libx265 -f null -",
+      "returncode": 0,
+      "error": ""
+    },
+    "actual_bitrate_bps": 5807022,
+    "actual_bitrate_mbps": 5.807,
+    "container_bitrate_mbps": 5.82,
+    "size_bytes": 1940024,
+    "encode_seconds_runs": [
+      6.9581,
+      6.8767,
+      7.9794
+    ],
+    "encode_seconds": 6.9581,
+    "encode_fps": 11.5,
+    "realtime_multiple": 0.38,
+    "vmaf": {
+      "min": 94.8862,
+      "max": 100.0,
+      "mean": 98.545,
+      "harmonic_mean": 98.5372,
+      "frames": 80,
+      "model": "vmaf_v0.6.1"
+    },
+    "psnr": {
+      "psnr_y_db": 33.751448,
+      "psnr_u_db": 46.228693,
+      "psnr_v_db": 46.162341,
+      "psnr_avg_db": 35.390392,
+      "psnr_min_db": 34.756635,
+      "psnr_max_db": 36.533701
+    },
+    "ssim": {
+      "ssim_y": 0.74713,
+      "ssim_y_db": 5.971029,
+      "ssim_u": 0.98913,
+      "ssim_u_db": 19.637816,
+      "ssim_v": 0.98969,
+      "ssim_v_db": 19.867238,
+      "ssim_all": 0.82789,
+      "ssim_all_db": 7.64194
+    },
+    "signals": {
+      "actual_bitrate_within_10pct": true,
+      "vmaf_ge_90": true,
+      "psnr_avg_ge_35db": true
+    }
+  },
+  "notes": "1080p30 80f source, GOP 250, medium, -tag:v hvc1; 3 runs median"
+}

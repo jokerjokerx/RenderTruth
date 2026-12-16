@@ -1,0 +1,474 @@
+{
+  "schema": 1,
+  "id": "20261216-060908_subs_time",
+  "captured_at": "2026-12-16T06:09:08-08:00",
+  "experiment": "subs",
+  "app": {
+    "name": "FFmpeg libass",
+    "version": "8.1.1-essentials_build-www.gyan.dev",
+    "export_params": "ass=subs_time.ass; cue times +0.4 s; expected_issues=[timing_shift]"
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26320-SP0",
+    "python": "3.14.3",
+    "gpu": "AMD Radeon(TM) Graphics; NVIDIA GeForce RTX 3060 Laptop GPU"
+  },
+  "input": {
+    "file": "assets\\subs\\bg.mp4",
+    "sha256": "dabe79fce3e931fa92b1900b6bf8309960f0161e523c2ae68b271b9faf366f25"
+  },
+  "export": {
+    "file": "assets\\subs\\fake_time.mp4",
+    "sha256": "47341c3c01faee1da49932ff8448afb0401ad541ae96ba30f72995085cd946f4",
+    "probe": {
+      "width": 1280,
+      "height": 720,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "75",
+      "bit_rate": "1011888",
+      "duration": 2.5,
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": null,
+      "color_primaries": null,
+      "bits_per_raw_sample": "8",
+      "audio_streams": []
+    }
+  },
+  "ref": "assets\\subs\\clean.mp4",
+  "metrics": {
+    "video": {
+      "path": "assets\\subs\\fake_time.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 30.0,
+      "frames": 75,
+      "duration_s": 2.5,
+      "probe": {
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "codec": "h264",
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "nb_read_frames": "75",
+        "bit_rate": "1011888",
+        "duration": 2.5,
+        "color_range": "tv",
+        "color_space": "bt709",
+        "color_transfer": null,
+        "color_primaries": null,
+        "bits_per_raw_sample": "8",
+        "audio_streams": []
+      }
+    },
+    "thresholds": {
+      "active_peak_minus_bg": 25.0,
+      "mask_frac": 0.35,
+      "ink_frac": 0.7,
+      "roi_top_frac": 0.4,
+      "peak_percentile": 99.95,
+      "timing_frame_ms": 33.333,
+      "timing_tolerance_ms": 33.333,
+      "position_tolerance_px": 5.0,
+      "opacity_tolerance": 0.1,
+      "font_width_tolerance": 0.06,
+      "font_height_tolerance": 0.06,
+      "font_ink_ratio_tolerance": 0.12
+    },
+    "spec": {
+      "ass": "assets\\subs\\subs.ass",
+      "title": "RenderTruth subtitle test",
+      "font": "Microsoft YaHei",
+      "fontsize": 48.0,
+      "alignment": 2,
+      "marginl": 40,
+      "marginr": 40,
+      "marginv": 40,
+      "primary_colour": "&H00FFFFFF",
+      "outline": 2.0,
+      "outline_colour": "&H00000000",
+      "shadow": 1.0,
+      "cues": [
+        {
+          "index": 0,
+          "text": "RT-SUB-01",
+          "start_s": 0.5,
+          "end_s": 1.5,
+          "expected_start_frame": 15,
+          "expected_end_frame_exclusive": 45
+        },
+        {
+          "index": 1,
+          "text": "RT-SUB-02 SECOND",
+          "start_s": 1.5,
+          "end_s": 2.0,
+          "expected_start_frame": 45,
+          "expected_end_frame_exclusive": 60
+        }
+      ]
+    },
+    "detected": {
+      "active_spans": [
+        [
+          27,
+          72
+        ]
+      ],
+      "segments": [
+        {
+          "start_frame": 27,
+          "end_frame_exclusive": 57,
+          "start_time_s": 0.9,
+          "end_time_s": 1.9,
+          "frames": 30,
+          "bbox": [
+            548.0,
+            643.0,
+            726.0,
+            670.0
+          ],
+          "center": [
+            637.0,
+            656.5
+          ],
+          "size": [
+            179,
+            28
+          ],
+          "mask_pixels": 1501,
+          "ink_pixels": 1282,
+          "ink_luma": 255.0,
+          "peak_luma": 255.0,
+          "bg_luma": 25.29,
+          "primary_rgb": [
+            255.0,
+            254.0,
+            255.0
+          ]
+        },
+        {
+          "start_frame": 57,
+          "end_frame_exclusive": 72,
+          "start_time_s": 1.9,
+          "end_time_s": 2.4,
+          "frames": 15,
+          "bbox": [
+            467.0,
+            642.0,
+            814.0,
+            670.0
+          ],
+          "center": [
+            640.5,
+            656.0
+          ],
+          "size": [
+            348,
+            29
+          ],
+          "mask_pixels": 3092,
+          "ink_pixels": 2505,
+          "ink_luma": 255.0,
+          "peak_luma": 255.0,
+          "bg_luma": 25.29,
+          "primary_rgb": [
+            253.0,
+            254.0,
+            255.0
+          ]
+        }
+      ]
+    },
+    "reference": {
+      "path": "assets\\subs\\clean.mp4",
+      "width": 1280,
+      "height": 720,
+      "fps": 30.0,
+      "frames": 75,
+      "segments": [
+        {
+          "start_frame": 15,
+          "end_frame_exclusive": 45,
+          "start_time_s": 0.5,
+          "end_time_s": 1.5,
+          "frames": 30,
+          "bbox": [
+            548.0,
+            643.0,
+            726.0,
+            670.0
+          ],
+          "center": [
+            637.0,
+            656.5
+          ],
+          "size": [
+            179,
+            28
+          ],
+          "mask_pixels": 1492,
+          "ink_pixels": 1282,
+          "ink_luma": 255.0,
+          "peak_luma": 255.0,
+          "bg_luma": 25.29,
+          "primary_rgb": [
+            255.0,
+            254.0,
+            255.0
+          ]
+        },
+        {
+          "start_frame": 45,
+          "end_frame_exclusive": 60,
+          "start_time_s": 1.5,
+          "end_time_s": 2.0,
+          "frames": 15,
+          "bbox": [
+            467.0,
+            642.0,
+            814.0,
+            670.0
+          ],
+          "center": [
+            640.5,
+            656.0
+          ],
+          "size": [
+            348,
+            29
+          ],
+          "mask_pixels": 3093,
+          "ink_pixels": 2506,
+          "ink_luma": 255.0,
+          "peak_luma": 255.0,
+          "bg_luma": 25.29,
+          "primary_rgb": [
+            253.0,
+            254.0,
+            255.0
+          ]
+        }
+      ]
+    },
+    "cues": [
+      {
+        "index": 0,
+        "text": "RT-SUB-01",
+        "expected_start_s": 0.5,
+        "expected_end_s": 1.5,
+        "expected_start_frame": 15,
+        "expected_end_frame_exclusive": 45,
+        "detected": {
+          "start_frame": 27,
+          "end_frame_exclusive": 57,
+          "start_time_s": 0.9,
+          "end_time_s": 1.9,
+          "start_error_ms": 400.0,
+          "end_error_ms": 400.0,
+          "bbox": [
+            548.0,
+            643.0,
+            726.0,
+            670.0
+          ],
+          "center": [
+            637.0,
+            656.5
+          ],
+          "size": [
+            179,
+            28
+          ],
+          "mask_pixels": 1501,
+          "ink_pixels": 1282,
+          "ink_luma": 255.0,
+          "peak_luma": 255.0,
+          "bg_luma": 25.29,
+          "primary_rgb": [
+            255.0,
+            254.0,
+            255.0
+          ]
+        },
+        "reference": {
+          "start_frame": 15,
+          "end_frame_exclusive": 45,
+          "start_time_s": 0.5,
+          "end_time_s": 1.5,
+          "frames": 30,
+          "bbox": [
+            548.0,
+            643.0,
+            726.0,
+            670.0
+          ],
+          "center": [
+            637.0,
+            656.5
+          ],
+          "size": [
+            179,
+            28
+          ],
+          "mask_pixels": 1492,
+          "ink_pixels": 1282,
+          "ink_luma": 255.0,
+          "peak_luma": 255.0,
+          "bg_luma": 25.29,
+          "primary_rgb": [
+            255.0,
+            254.0,
+            255.0
+          ]
+        },
+        "differences": {
+          "center_dx_px": 0.0,
+          "center_dy_px": 0.0,
+          "width_ratio": 1.0,
+          "height_ratio": 1.0,
+          "ink_pixels_ratio": 1.0,
+          "opacity_ratio": 1.0,
+          "primary_rgb_delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primary_rgb_delta_max": 0.0
+        }
+      },
+      {
+        "index": 1,
+        "text": "RT-SUB-02 SECOND",
+        "expected_start_s": 1.5,
+        "expected_end_s": 2.0,
+        "expected_start_frame": 45,
+        "expected_end_frame_exclusive": 60,
+        "detected": {
+          "start_frame": 57,
+          "end_frame_exclusive": 72,
+          "start_time_s": 1.9,
+          "end_time_s": 2.4,
+          "start_error_ms": 400.0,
+          "end_error_ms": 400.0,
+          "bbox": [
+            467.0,
+            642.0,
+            814.0,
+            670.0
+          ],
+          "center": [
+            640.5,
+            656.0
+          ],
+          "size": [
+            348,
+            29
+          ],
+          "mask_pixels": 3092,
+          "ink_pixels": 2505,
+          "ink_luma": 255.0,
+          "peak_luma": 255.0,
+          "bg_luma": 25.29,
+          "primary_rgb": [
+            253.0,
+            254.0,
+            255.0
+          ]
+        },
+        "reference": {
+          "start_frame": 45,
+          "end_frame_exclusive": 60,
+          "start_time_s": 1.5,
+          "end_time_s": 2.0,
+          "frames": 15,
+          "bbox": [
+            467.0,
+            642.0,
+            814.0,
+            670.0
+          ],
+          "center": [
+            640.5,
+            656.0
+          ],
+          "size": [
+            348,
+            29
+          ],
+          "mask_pixels": 3093,
+          "ink_pixels": 2506,
+          "ink_luma": 255.0,
+          "peak_luma": 255.0,
+          "bg_luma": 25.29,
+          "primary_rgb": [
+            253.0,
+            254.0,
+            255.0
+          ]
+        },
+        "differences": {
+          "center_dx_px": 0.0,
+          "center_dy_px": 0.0,
+          "width_ratio": 1.0,
+          "height_ratio": 1.0,
+          "ink_pixels_ratio": 0.9996,
+          "opacity_ratio": 1.0,
+          "primary_rgb_delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primary_rgb_delta_max": 0.0
+        }
+      }
+    ],
+    "checks": {
+      "timing": {
+        "tolerance_ms": 33.333,
+        "max_abs_start_error_ms": 400.0,
+        "max_abs_end_error_ms": 400.0,
+        "max_abs_error_ms": 400.0
+      },
+      "position": {
+        "tolerance_px": 5.0,
+        "max_abs_center_dx_px": 0.0,
+        "max_abs_center_dy_px": 0.0,
+        "max_center_delta_px": 0.0,
+        "reference_used": true
+      },
+      "opacity": {
+        "tolerance_ratio": 0.1,
+        "ratios": [
+          1.0,
+          1.0
+        ],
+        "min_ratio": 1.0,
+        "max_ratio": 1.0
+      },
+      "font_shape": {
+        "width_ratio_tolerance": 0.06,
+        "height_ratio_tolerance": 0.06,
+        "ink_pixels_ratio_tolerance": 0.12,
+        "max_width_ratio_deviation": 0.0,
+        "max_height_ratio_deviation": 0.0,
+        "max_ink_pixels_ratio_deviation": 0.00039999999999995595
+      }
+    },
+    "issues": [
+      "timing_shift"
+    ],
+    "signals": {
+      "timing_shift": true,
+      "position_shift": false,
+      "opacity_error": false,
+      "font_fallback": false,
+      "all_clear": false,
+      "reference_used": true
+    }
+  },
+  "notes": "all cue windows shifted +0.4 s"
+}

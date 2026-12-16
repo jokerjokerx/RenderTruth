@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "tool": "tools/regress.py",
+  "generated_at": "2026-12-16T05:42:30-08:00",
+  "old": "docs\\regression-demo\\fixtures\\fixture2_small_drift\\old\\record.json",
+  "new": "docs\\regression-demo\\fixtures\\fixture2_small_drift\\new\\record.json",
+  "thresholds": {
+    "file": "docs\\regression-demo\\thresholds.json",
+    "default": {
+      "abs": 0.1,
+      "rel": 0.05
+    },
+    "metrics": {
+      "mean_dE2000_vs_ref": {
+        "abs": 2.0,
+        "rel": null
+      },
+      "max_dE2000_vs_ref": {
+        "abs": 2.0,
+        "rel": null
+      },
+      "mean_dE2000_vs_nominal": {
+        "abs": 2.0,
+        "rel": null
+      },
+      "max_dE2000_vs_nominal": {
+        "abs": 2.0,
+        "rel": null
+      },
+      "hi_retention_vs_ref_db": {
+        "abs": 0.5,
+        "rel": null
+      },
+      "hi_deficit_vs_ref_db": {
+        "abs": 0.5,
+        "rel": null
+      },
+      "effective_content_fps": {
+        "abs": 0.5,
+        "rel": 0.02
+      },
+      "repeat_token_ratio": {
+        "abs": 0.02,
+        "rel": null
+      },
+      "pixel_duplicate_ratio": {
+        "abs": 0.02,
+        "rel": null
+      }
+    },
+    "ignore": [
+      "*.got_rgb",
+      "*.nominal_rgb",
+      "*.ref_rgb",
+      "*.dRGB_vs_nominal"
+    ],
+    "info": [
+      "custom_score"
+    ]
+  },
+  "summary": {
+    "old_valid_records": 1,
+    "new_valid_records": 1,
+    "paired": 1,
+    "unpaired": 0,
+    "pairs_with_regression": 0,
+    "regressions": 0,
+    "signal_regressions": 0,
+    "numeric_regressions": 0,
+    "verdict": "ok"
+  },
+  "pairs": [
+    {
+      "key": {
+        "experiment": "color",
+        "app": "DemoEditor",
+        "input": "sha:3c8bf841465d1ea9b65e7a64b434c10a25a3d98bfa6814e572b1835d19b18450",
+        "export": "name:demoeditor_export.mp4"
+      },
+      "old": {
+        "id": "f2_color_demoeditor_v1.0",
+        "version": "1.0",
+        "export_params": "1920x1080 / 30fps / crf18",
+        "captured_at": "2026-12-16T01:00:00-08:00",
+        "file": "docs\\regression-demo\\fixtures\\fixture2_small_drift\\old\\record.json"
+      },
+      "new": {
+        "id": "f2_color_demoeditor_v1.1",
+        "version": "1.1",
+        "export_params": "1920x1080 / 30fps / crf18",
+        "captured_at": "2026-12-16T02:00:00-08:00",
+        "file": "docs\\regression-demo\\fixtures\\fixture2_small_drift\\new\\record.json"
+      },
+      "match": "exact",
+      "warnings": [],
+      "results": [
+        {
+          "kind": "numeric",
+          "path": "custom_metric",
+          "old": 1.0,
+          "new": 1.03,
+          "delta": 0.03,
+          "abs_delta": 0.03,
+          "rel": 0.03,
+          "rel_undefined": false,
+          "threshold": {
+            "abs": 0.1,
+            "rel": 0.05,
+            "source": "default",
+            "matched": "default",
+            "unthresholded": true
+          },
+          "status": "ok",
+          "suspected": false
+        },
+        {
+          "kind": "numeric",
+          "path": "max_dE2000_vs_nominal",
+          "old": 1.4,
+          "new": 1.42,
+          "delta": 0.02,
+          "abs_delta": 0.02,
+          "rel": 0.014286,
+          "rel_undefined": false,
+          "threshold": {
+            "abs": 2.0,
+            "rel": null,
+            "source": "metrics",
+            "matched": "max_dE2000_vs_nominal",
+            "unthresholded": false
+          },
+          "status": "ok",
+          "suspected": false
+        },
+        {
+          "kind": "numeric",
+          "path": "max_dE2000_vs_ref",
+          "old": 1.2,
+          "new": 1.25,
+          "delta": 0.05,
+          "abs_delta": 0.05,
+          "rel": 0.041667,
+          "rel_undefined": false,
+          "threshold": {
+            "abs": 2.0,
+            "rel": null,
+            "source": "metrics",
+            "matched": "max_dE2000_vs_ref",
+            "unthresholded": false
+          },
+          "status": "ok",
+          "suspected": false
+        },
+        {
+          "kind": "numeric",
+          "path": "mean_dE2000_vs_nominal",
+          "old": 0.35,
+          "new": 0.355,
+          "delta": 0.005,
+          "abs_delta": 0.005,
+          "rel": 0.014286,
+          "rel_undefined": false,
+          "threshold": {
+            "abs": 2.0,
+            "rel": null,
+            "source": "metrics",
+            "matched": "mean_dE2000_vs_nominal",
+            "unthresholded": false
+          },
+          "status": "ok",
+          "suspected": false
+        },
+        {
+          "kind": "numeric",
+          "path": "mean_dE2000_vs_ref",
+          "old": 0.3,
+          "new": 0.34,
+          "delta": 0.04,
+          "abs_delta": 0.04,
+          "rel": 0.133333,
+          "rel_undefined": false,
+          "threshold": {
+            "abs": 2.0,
+            "rel": null,
+            "source": "metrics",
+            "matched": "mean_dE2000_vs_ref",
+            "unthresholded": false
+          },
+          "status": "ok",
+          "suspected": false
+        }
+      ],
+      "signals": [
+        {
+          "kind": "signal",
+          "path": "signals.colour_shift_vs_ref_gt2",
+          "old": false,
+          "new": false,
+          "delta": null,
+          "rel": null,
+          "threshold": null,
+          "status": "ok",
+          "suspected": false
+        }
+      ],
+      "info": [
+        {
+          "kind": "info",
+          "path": "custom_score",
+          "note": "configured as info; not gated"
+        }
+      ],
+      "regressions": [],
+      "status": "ok"
+    }
+  ],
+  "unpaired": [],
+  "regressions": [],
+  "duplicates": [],
+  "info": {
+    "skipped_files": []
+  }
+}

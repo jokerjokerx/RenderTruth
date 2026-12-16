@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RenderTruth 实测报告 · hdr</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-experiment="hdr">
+<header class="site-header">
+  <div class="brand">
+    <h1><a href="index.html">RenderTruth 实测报告</a></h1>
+    <p class="tagline">视频编辑器渲染真实性实验室 · 静态离线报告（file:// 可直接打开）</p>
+  </div>
+  <nav class="site-nav" aria-label="站点导航"><a href="index.html">全部记录</a></nav>
+</header>
+<div class="page-banner">当前实验：<strong>hdr</strong> · <a href="index.html">查看全部记录</a></div>
+<main class="layout">
+  <aside id="sidebar" class="sidebar" aria-label="筛选"></aside>
+  <section class="content">
+    <div id="stats" class="stats" aria-live="polite"></div>
+    <div class="toolbar">
+      <span id="result-summary" class="result-summary"></span>
+      <label class="sort-label">排序
+        <select id="sort">
+          <option value="time_desc">时间（新→旧）</option>
+          <option value="time_asc">时间（旧→新）</option>
+          <option value="experiment">实验（名称）</option>
+          <option value="app">软件（名称）</option>
+        </select>
+      </label>
+    </div>
+    <div id="table-wrap"></div>
+    <noscript>
+      <p class="noscript-note">浏览器禁用了脚本：下方是全部记录的静态表，筛选、搜索、排序不可用。</p>
+      <div class="table-scroll"><table class="records fallback"><thead><tr><th>时间</th><th>实验</th><th>软件 / 版本</th><th>导出参数</th><th>关键指标摘要</th><th>信号</th><th>完整 metrics</th></tr></thead><tbody><tr class="record-row"><td>2026-12-16T06:09:05-08:00</td><td><a class="exp-link" href="experiment-hdr.html">hdr</a></td><td><div class="app-name">ffmpeg (simulated fake-A SDR 8-bit direct clip)</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">zscale direct PQ-&gt;BT.709, no tone-map, hard clip; libx265 8-bit CRF16, yuv420p, tags bt709, no ST2086/CLL</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;probe&quot;: {
+    &quot;width&quot;: 1280,
+    &quot;height&quot;: 720,
+    &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+    &quot;codec&quot;: &quot;hevc&quot;,
+    &quot;profile&quot;: &quot;Main&quot;,
+    &quot;bit_rate&quot;: &quot;53324&quot;,
+    &quot;duration&quot;: 2.0,
+    &quot;r_frame_rate&quot;: &quot;30/1&quot;,
+    &quot;avg_frame_rate&quot;: &quot;30/1&quot;,
+    &quot;nb_read_frames&quot;: &quot;60&quot;,
+    &quot;color_range&quot;: &quot;tv&quot;,
+    &quot;color_space&quot;: &quot;bt709&quot;,
+    &quot;color_transfer&quot;: &quot;bt709&quot;,
+    &quot;color_primaries&quot;: &quot;bt709&quot;,
+    &quot;bits_per_raw_sample&quot;: null,
+    &quot;mastering_display&quot;: null,
+    &quot;content_light&quot;: null,
+    &quot;bit_depth&quot;: 8,
+    &quot;chroma_subsampling&quot;: &quot;4:2:0&quot;,
+    &quot;audio_streams&quot;: []
+  },
+  &quot;decode&quot;: {
+    &quot;resolution&quot;: [
+      1280,
+      720
+    ],
+    &quot;sample&quot;: &quot;middle frame at t=min(0.5, duration/2), fallback first frame&quot;,
+    &quot;decoded_pix_fmt&quot;: &quot;native codec bit depth, code values rescaled to 10-bit-equivalent for the declared range&quot;,
+    &quot;normalization&quot;: &quot;limited tv: Y=(code-64)/876, C=(code-512)/896&quot;
+  },
+  &quot;luma&quot;: {
+    &quot;normalized_mean&quot;: 0.55534,
+    &quot;normalized_std&quot;: 0.41112,
+    &quot;normalized_min&quot;: 0.09589,
+    &quot;normalized_max&quot;: 1.00913,
+    &quot;clip_ratio_ge_0.95&quot;: 0.44298,
+    &quot;peak_nits_pq&quot;: 10000.0,
+    &quot;p99_nits_pq&quot;: 10000.0,
+    &quot;mean_nits_pq&quot;: 4464.64,
+    &quot;peak_nits_tagged&quot;: 100.0,
+    &quot;mean_nits_tagged&quot;: 48.49,
+    &quot;eotf_used&quot;: &quot;bt709&quot;
+  },
+  &quot;highlight&quot;: {
+    &quot;rect_fraction&quot;: [
+      0.546,
+      0.09,
+      0.914,
+      0.33
+    ],
+    &quot;mean_norm&quot;: 1.0,
+    &quot;clip_ratio_ge_0.95&quot;: 1.0,
+    &quot;peak_nits_tagged&quot;: 100.0,
+    &quot;mean_nits_tagged&quot;: 100.0
+  },
+  &quot;staircase&quot;: [
+    {
+      &quot;bar&quot;: 0,
+      &quot;level_nominal&quot;: 0.04,
+      &quot;mean_norm&quot;: 0.09589,
+      &quot;mean_nits_tagged&quot;: 2.14
+    },
+    {
+      &quot;bar&quot;: 1,
+      &quot;level_nominal&quot;: 0.0967,
+      &quot;mean_norm&quot;: 0.13699,
+      &quot;mean_nits_tagged&quot;: 3.28
+    },
+    {
+      &quot;bar&quot;: 2,
+      &quot;level_nominal&quot;: 0.1533,
+      &quot;mean_norm&quot;: 0.19178,
+      &quot;mean_nits_tagged&quot;: 5.21
+    },
+    {
+      &quot;bar&quot;: 3,
+      &quot;level_nominal&quot;: 0.21,
+      &quot;mean_norm&quot;: 0.26027,
+      &quot;mean_nits_tagged&quot;: 8.34
+    },
+    {
+      &quot;bar&quot;: 4,
+      &quot;level_nominal&quot;: 0.2667,
+      &quot;mean_norm&quot;: 0.3379,
+      &quot;mean_nits_tagged&quot;: 12.87
+    },
+    {
+      &quot;bar&quot;: 5,
+      &quot;level_nominal&quot;: 0.3233,
+      &quot;mean_norm&quot;: 0.43379,
+      &quot;mean_nits_tagged&quot;: 20.01
+    },
+    {
+      &quot;bar&quot;: 6,
+      &quot;level_nominal&quot;: 0.38,
+      &quot;mean_norm&quot;: 0.55251,
+      &quot;mean_nits_tagged&quot;: 31.29
+    },
+    {
+      &quot;bar&quot;: 7,
+      &quot;level_nominal&quot;: 0.4367,
+      &quot;mean_norm&quot;: 0.69885,
+      &quot;mean_nits_tagged&quot;: 49.08
+    },
+    {
+      &quot;bar&quot;: 8,
+      &quot;level_nominal&quot;: 0.4933,
+      &quot;mean_norm&quot;: 0.87215,
+      &quot;mean_nits_tagged&quot;: 75.97
+    },
+    {
+      &quot;bar&quot;: 9,
+      &quot;level_nominal&quot;: 0.55,
+      &quot;mean_norm&quot;: 1.0,
+      &quot;mean_nits_tagged&quot;: 100.0
+    },
+    {
+      &quot;bar&quot;: 10,
+      &quot;level_nominal&quot;: 0.6067,
+      &quot;mean_norm&quot;: 1.0,
+      &quot;mean_nits_tagged&quot;: 100.0
+    },
+    {
+      &quot;bar&quot;: 11,
+      &quot;level_nominal&quot;: 0.6633,
+      &quot;mean_norm&quot;: 1.0,
+      &quot;mean_nits_tagged&quot;: 100.0
+    },
+    {
+      &quot;bar&quot;: 12,
+      &quot;level_nominal&quot;: 0.72,
+      &quot;mean_norm&quot;: 1.0,
+      &quot;mean_nits_tagged&quot;: 100.0
+    },
+    {
+      &quot;bar&quot;: 13,
+      &quot;level_nominal&quot;: 0.7767,
+      &quot;mean_norm&quot;: 1.0,
+      &quot;mean_nits_tagged&quot;: 100.0
+    },
+    {
+      &quot;bar&quot;: 14,
+      &quot;level_nominal&quot;: 0.8333,
+      &quot;mean_norm&quot;: 1.0,
+      &quot;mean_nits_tagged&quot;: 100.0
+    },
+    {
+      &quot;bar&quot;: 15,
+      &quot;level_nominal&quot;: 0.89,
+      &quot;mean_norm&quot;: 1.0,
+      &quot;mean_nits_tagged&quot;: 100.0
+    }
+  ],
+  &quot;colour_patches&quot;: [
+    {
+      &quot;patch&quot;: &quot;red&quot;,
+      &quot;mean_code_yuv&quot;: [
+        940.0,
+        64.0,
+        960.0
+      ],
+      &quot;mean_norm_Y&quot;: 1.0,
+      &quot;chroma_magnitude&quot;: 0.70711,
+      &quot;lab_hdr&quot;: [
+        6.699,
+        -1.051,
+        9.798
+      ]
+    },
+    {
+      &quot;patch&quot;: &quot;green&quot;,
+      &quot;mean_code_yuv&quot;: [
+        940.0,
+        64.0,
+        64.0
+      ],
+      &quot;mean_norm_Y&quot;: 1.0,
+      &quot;chroma_magnitude&quot;: 0.70711,
+      &quot;lab_hdr&quot;: [
+        6.587,
+        -12.6,
+        9.417
+      ]
+    },
+    {
+      &quot;patch&quot;: &quot;blue&quot;,
+      &quot;mean_code_yuv&quot;: [
+        440.0,
+        960.0,
+        304.0
+      ],
+      &quot;mean_norm_Y&quot;: 0.42922,
+      &quot;chroma_magnitude&quot;: 0.55126,
+      &quot;lab_hdr&quot;: [
+        2.029,
+        1.946,
+        -10.454
+      ]
+    },
+    {
+      &quot;patch&quot;: &quot;yellow&quot;,
+      &quot;mean_code_yuv&quot;: [
+        940.0,
+        64.0,
+        768.0
+      ],
+      &quot;mean_norm_Y&quot;: 1.0,
+      &quot;chroma_magnitude&quot;: 0.57588,
+      &quot;lab_hdr&quot;: [
+        7.879,
+        -3.462,
+        11.521
+      ]
+    },
+    {
+      &quot;patch&quot;: &quot;cyan&quot;,
+      &quot;mean_code_yuv&quot;: [
+        940.0,
+        956.0,
+        64.0
+      ],
+      &quot;mean_norm_Y&quot;: 1.0,
+      &quot;chroma_magnitude&quot;: 0.70396,
+      &quot;lab_hdr&quot;: [
+        7.229,
+        -8.092,
+        -2.798
+      ]
+    },
+    {
+      &quot;patch&quot;: &quot;magenta&quot;,
+      &quot;mean_code_yuv&quot;: [
+        940.0,
+        960.0,
+        960.0
+      ],
+      &quot;mean_norm_Y&quot;: 1.0,
+      &quot;chroma_magnitude&quot;: 0.70711,
+      &quot;lab_hdr&quot;: [
+        5.514,
+        7.189,
+        -5.122
+      ]
+    }
+  ],
+  &quot;vs_ref&quot;: {
+    &quot;highlight_delta_e2000&quot;: 86.335,
+    &quot;highlight_delta_e2000_p95&quot;: 86.335,
+    &quot;colour_patches_delta_e2000&quot;: 53.519,
+    &quot;colour_patch_delta_e2000&quot;: [
+      {
+        &quot;patch&quot;: &quot;red&quot;,
+        &quot;dE2000&quot;: 47.073
+      },
+      {
+        &quot;patch&quot;: &quot;green&quot;,
+        &quot;dE2000&quot;: 63.447
+      },
+      {
+        &quot;patch&quot;: &quot;blue&quot;,
+        &quot;dE2000&quot;: 27.078
+      },
+      {
+        &quot;patch&quot;: &quot;yellow&quot;,
+        &quot;dE2000&quot;: 74.016
+      },
+      {
+        &quot;patch&quot;: &quot;cyan&quot;,
+        &quot;dE2000&quot;: 64.011
+      },
+      {
+        &quot;patch&quot;: &quot;magenta&quot;,
+        &quot;dE2000&quot;: 45.489
+      }
+    ],
+    &quot;highlight_mean_retention&quot;: 1.0046,
+    &quot;peak_nits_retention&quot;: 0.0103,
+    &quot;clip_ratio_increased&quot;: 0.30493,
+    &quot;luma_code_diff_norm&quot;: 0.13465,
+    &quot;chroma_code_diff_norm&quot;: 0.06885
+  },
+  &quot;signals&quot;: {
+    &quot;bit_depth_degraded&quot;: true,
+    &quot;chroma_subsampling_degraded&quot;: false,
+    &quot;transfer_changed&quot;: true,
+    &quot;primaries_changed&quot;: true,
+    &quot;matrix_changed&quot;: true,
+    &quot;range_changed&quot;: false,
+    &quot;mastering_display_lost&quot;: true,
+    &quot;content_light_lost&quot;: true,
+    &quot;mastering_display_changed&quot;: false,
+    &quot;content_light_changed&quot;: false,
+    &quot;highlight_peak_collapsed_vs_ref&quot;: true,
+    &quot;highlight_mean_collapsed_vs_ref&quot;: false,
+    &quot;highlight_clip_ratio_increased_vs_ref&quot;: true,
+    &quot;highlight_delta_e_gt5_vs_ref&quot;: true,
+    &quot;colour_delta_e_gt2_vs_ref&quot;: true
+  },
+  &quot;thresholds&quot;: {
+    &quot;highlight_peak_retention_min&quot;: 0.85,
+    &quot;highlight_mean_retention_min&quot;: 0.9,
+    &quot;clip_ratio_delta_max&quot;: 0.05,
+    &quot;highlight_delta_e_max&quot;: 5.0,
+    &quot;colour_delta_e_max&quot;: 2.0
+  },
+  &quot;reference&quot;: {
+    &quot;probe&quot;: {
+      &quot;width&quot;: 1280,
+      &quot;height&quot;: 720,
+      &quot;pix_fmt&quot;: &quot;yuv420p10le&quot;,
+      &quot;codec&quot;: &quot;hevc&quot;,
+      &quot;profile&quot;: &quot;Main 10&quot;,
+      &quot;bit_rate&quot;: &quot;55292&quot;,
+      &quot;duration&quot;: 2.0,
+      &quot;r_frame_rate&quot;: &quot;30/1&quot;,
+      &quot;avg_frame_rate&quot;: &quot;30/1&quot;,
+      &quot;nb_read_frames&quot;: &quot;60&quot;,
+      &quot;color_range&quot;: &quot;tv&quot;,
+      &quot;color_space&quot;: &quot;bt2020nc&quot;,
+      &quot;color_transfer&quot;: &quot;smpte2084&quot;,
+      &quot;color_primaries&quot;: &quot;bt2020&quot;,
+      &quot;bits_per_raw_sample&quot;: null,
+      &quot;mastering_display&quot;: {
+        &quot;red_x&quot;: &quot;34000/50000&quot;,
+        &quot;red_y&quot;: &quot;16000/50000&quot;,
+        &quot;green_x&quot;: &quot;13250/50000&quot;,
+        &quot;green_y&quot;: &quot;34500/50000&quot;,
+        &quot;blue_x&quot;: &quot;7500/50000&quot;,
+        &quot;blue_y&quot;: &quot;3000/50000&quot;,
+        &quot;white_point_x&quot;: &quot;15635/50000&quot;,
+        &quot;white_point_y&quot;: &quot;16450/50000&quot;,
+        &quot;min_luminance&quot;: &quot;1/10000&quot;,
+        &quot;max_luminance&quot;: &quot;10000000/10000&quot;
+      },
+      &quot;content_light&quot;: {
+        &quot;max_content&quot;: 1000,
+        &quot;max_average&quot;: 400
+      },
+      &quot;bit_depth&quot;: 10,
+      &quot;chroma_subsampling&quot;: &quot;4:2:0&quot;,
+      &quot;audio_streams&quot;: []
+    },
+    &quot;luma&quot;: {
+      &quot;normalized_mean&quot;: 0.42064,
+      &quot;normalized_std&quot;: 0.35007,
+      &quot;normalized_min&quot;: 0.03767,
+      &quot;normalized_max&quot;: 0.99658,
+      &quot;clip_ratio_ge_0.95&quot;: 0.13805,
+      &quot;peak_nits_pq&quot;: 9678.3,
+      &quot;p99_nits_pq&quot;: 9573.48,
+      &quot;mean_nits_pq&quot;: 1705.41,
+      &quot;peak_nits_tagged&quot;: 9678.3,
+      &quot;mean_nits_tagged&quot;: 1705.41,
+      &quot;eotf_used&quot;: &quot;smpte2084&quot;
+    },
+    &quot;highlight&quot;: {
+      &quot;rect_fraction&quot;: [
+        0.546,
+        0.09,
+        0.914,
+        0.33
+      ],
+      &quot;mean_norm&quot;: 0.99543,
+      &quot;clip_ratio_ge_0.95&quot;: 1.0,
+      &quot;peak_nits_tagged&quot;: 9573.48,
+      &quot;mean_nits_tagged&quot;: 9573.48
+    }
+  }
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T06:09:03-08:00</td><td><a class="exp-link" href="experiment-hdr.html">hdr</a></td><td><div class="app-name">ffmpeg (simulated true 10-bit HDR10 re-encode)</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">libx265 10-bit CRF14, yuv420p10le, tags smpte2084/bt2020/bt2020nc, ST2086 master-display max 1000 nits / min 0.0001 nits, MaxCLL 1000 / MaxFALL 400 (x265 clamps higher values on this build)</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-pass">PASS · 未触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;probe&quot;: {
+    &quot;width&quot;: 1280,
+    &quot;height&quot;: 720,
+    &quot;pix_fmt&quot;: &quot;yuv420p10le&quot;,
+    &quot;codec&quot;: &quot;hevc&quot;,
+    &quot;profile&quot;: &quot;Main 10&quot;,
+    &quot;bit_rate&quot;: &quot;53328&quot;,
+    &quot;duration&quot;: 2.0,
+    &quot;r_frame_rate&quot;: &quot;30/1&quot;,
+    &quot;avg_frame_rate&quot;: &quot;30/1&quot;,
+    &quot;nb_read_frames&quot;: &quot;60&quot;,
+    &quot;color_range&quot;: &quot;tv&quot;,
+    &quot;color_space&quot;: &quot;bt2020nc&quot;,
+    &quot;color_transfer&quot;: &quot;smpte2084&quot;,
+    &quot;color_primaries&quot;: &quot;bt2020&quot;,
+    &quot;bits_per_raw_sample&quot;: null,
+    &quot;mastering_display&quot;: {
+      &quot;red_x&quot;: &quot;34000/50000&quot;,
+      &quot;red_y&quot;: &quot;16000/50000&quot;,
+      &quot;green_x&quot;: &quot;13250/50000&quot;,
+      &quot;green_y&quot;: &quot;34500/50000&quot;,
+      &quot;blue_x&quot;: &quot;7500/50000&quot;,
+      &quot;blue_y&quot;: &quot;3000/50000&quot;,
+      &quot;white_point_x&quot;: &quot;15635/50000&quot;,
+      &quot;white_point_y&quot;: &quot;16450/50000&quot;,
+      &quot;min_luminance&quot;: &quot;1/10000&quot;,
+      &quot;max_luminance&quot;: &quot;10000000/10000&quot;
+    },
+    &quot;content_light&quot;: {
+      &quot;max_content&quot;: 1000,
+      &quot;max_average&quot;: 400
+    },
+    &quot;bit_depth&quot;: 10,
+    &quot;chroma_subsampling&quot;: &quot;4:2:0&quot;,
+    &quot;audio_streams&quot;: []
+  },
+  &quot;decode&quot;: {
+    &quot;resolution&quot;: [
+      1280,
+      720
+    ],
+    &quot;sample&quot;: &quot;middle frame at t=min(0.5, duration/2), fallback first frame&quot;,
+    &quot;decoded_pix_fmt&quot;: &quot;native codec bit depth, code values rescaled to 10-bit-equivalent for the declared range&quot;,
+    &quot;normalization&quot;: &quot;limited tv: Y=(code-64)/876, C=(code-512)/896&quot;
+  },
+  &quot;luma&quot;: {
+    &quot;normalized_mean&quot;: 0.42064,
+    &quot;normalized_std&quot;: 0.35006,
+    &quot;normalized_min&quot;: 0.03881,
+    &quot;normalized_max&quot;: 0.99543,
+    &quot;clip_ratio_ge_0.95&quot;: 0.13805,
+    &quot;peak_nits_pq&quot;: 9573.48,
+    &quot;p99_nits_pq&quot;: 9573.48,
+    &quot;mean_nits_pq&quot;: 1705.29,
+    &quot;peak_nits_tagged&quot;: 9573.48,
+    &quot;mean_nits_tagged&quot;: 1705.29,
+    &quot;eotf_used&quot;: &quot;smpte2084&quot;
+  },
+  &quot;highlight&quot;: {
+    &quot;rect_fraction&quot;: [
+      0.546,
+      0.09,
+      0.914,
+      0.33
+    ],
+    &quot;mean_norm&quot;: 0.99543,
+    &quot;clip_ratio_ge_0.95&quot;: 1.0,
+    &quot;peak_nits_tagged&quot;: 9573.48,
+    &quot;mean_nits_tagged&quot;: 9573.48
+  },
+  &quot;staircase&quot;: [
+    {
+      &quot;bar&quot;: 0,
+      &quot;level_nominal&quot;: 0.04,
+      &quot;mean_norm&quot;: 0.03995,
+      &quot;mean_nits_tagged&quot;: 0.04
+    },
+    {
+      &quot;bar&quot;: 1,
+      &quot;level_nominal&quot;: 0.0967,
+      &quot;mean_norm&quot;: 0.09703,
+      &quot;mean_nits_tagged&quot;: 0.3
+    },
+    {
+      &quot;bar&quot;: 2,
+      &quot;level_nominal&quot;: 0.1533,
+      &quot;mean_norm&quot;: 0.15297,
+      &quot;mean_nits_tagged&quot;: 1.06
+    },
+    {
+      &quot;bar&quot;: 3,
+      &quot;level_nominal&quot;: 0.21,
+      &quot;mean_norm&quot;: 0.21005,
+      &quot;mean_nits_tagged&quot;: 2.85
+    },
+    {
+      &quot;bar&quot;: 4,
+      &quot;level_nominal&quot;: 0.2667,
+      &quot;mean_norm&quot;: 0.26712,
+      &quot;mean_nits_tagged&quot;: 6.53
+    },
+    {
+      &quot;bar&quot;: 5,
+      &quot;level_nominal&quot;: 0.3233,
+      &quot;mean_norm&quot;: 0.32306,
+      &quot;mean_nits_tagged&quot;: 13.37
+    },
+    {
+      &quot;bar&quot;: 6,
+      &quot;level_nominal&quot;: 0.38,
+      &quot;mean_norm&quot;: 0.38014,
+      &quot;mean_nits_tagged&quot;: 26.03
+    },
+    {
+      &quot;bar&quot;: 7,
+      &quot;level_nominal&quot;: 0.4367,
+      &quot;mean_norm&quot;: 0.43721,
+      &quot;mean_nits_tagged&quot;: 48.41
+    },
+    {
+      &quot;bar&quot;: 8,
+      &quot;level_nominal&quot;: 0.4933,
+      &quot;mean_norm&quot;: 0.49315,
+      &quot;mean_nits_tagged&quot;: 86.11
+    },
+    {
+      &quot;bar&quot;: 9,
+      &quot;level_nominal&quot;: 0.55,
+      &quot;mean_norm&quot;: 0.55023,
+      &quot;mean_nits_tagged&quot;: 151.36
+    },
+    {
+      &quot;bar&quot;: 10,
+      &quot;level_nominal&quot;: 0.6067,
+      &quot;mean_norm&quot;: 0.60616,
+      &quot;mean_nits_tagged&quot;: 258.69
+    },
+    {
+      &quot;bar&quot;: 11,
+      &quot;level_nominal&quot;: 0.6633,
+      &quot;mean_norm&quot;: 0.66324,
+      &quot;mean_nits_tagged&quot;: 441.75
+    },
+    {
+      &quot;bar&quot;: 12,
+      &quot;level_nominal&quot;: 0.72,
+      &quot;mean_norm&quot;: 0.72032,
+      &quot;mean_nits_tagged&quot;: 748.71
+    },
+    {
+      &quot;bar&quot;: 13,
+      &quot;level_nominal&quot;: 0.7767,
+      &quot;mean_norm&quot;: 0.77626,
+      &quot;mean_nits_tagged&quot;: 1251.04
+    },
+    {
+      &quot;bar&quot;: 14,
+      &quot;level_nominal&quot;: 0.8333,
+      &quot;mean_norm&quot;: 0.83333,
+      &quot;mean_nits_tagged&quot;: 2111.52
+    },
+    {
+      &quot;bar&quot;: 15,
+      &quot;level_nominal&quot;: 0.89,
+      &quot;mean_norm&quot;: 0.89041,
+      &quot;mean_nits_tagged&quot;: 3573.51
+    }
+  ],
+  &quot;colour_patches&quot;: [
+    {
+      &quot;patch&quot;: &quot;red&quot;,
+      &quot;mean_code_yuv&quot;: [
+        444.0,
+        424.0,
+        826.0
+      ],
+      &quot;mean_norm_Y&quot;: 0.43379,
+      &quot;chroma_magnitude&quot;: 0.36395,
+      &quot;lab_hdr&quot;: [
+        47.604,
+        100.208,
+        81.284
+      ]
+    },
+    {
+      &quot;patch&quot;: &quot;green&quot;,
+      &quot;mean_code_yuv&quot;: [
+        699.0,
+        286.0,
+        224.0
+      ],
+      &quot;mean_norm_Y&quot;: 0.72489,
+      &quot;chroma_magnitude&quot;: 0.40858,
+      &quot;lab_hdr&quot;: [
+        71.049,
+        -146.874,
+        99.097
+      ]
+    },
+    {
+      &quot;patch&quot;: &quot;blue&quot;,
+      &quot;mean_code_yuv&quot;: [
+        319.0,
+        826.0,
+        487.0
+      ],
+      &quot;mean_norm_Y&quot;: 0.2911,
+      &quot;chroma_magnitude&quot;: 0.35156,
+      &quot;lab_hdr&quot;: [
+        22.849,
+        73.222,
+        -102.574
+      ]
+    },
+    {
+      &quot;patch&quot;: &quot;yellow&quot;,
+      &quot;mean_code_yuv&quot;: [
+        860.0,
+        198.0,
+        537.0
+      ],
+      &quot;mean_norm_Y&quot;: 0.90868,
+      &quot;chroma_magnitude&quot;: 0.35156,
+      &quot;lab_hdr&quot;: [
+        81.138,
+        -18.732,
+        116.444
+      ]
+    },
+    {
+      &quot;patch&quot;: &quot;cyan&quot;,
+      &quot;mean_code_yuv&quot;: [
+        735.0,
+        600.0,
+        198.0
+      ],
+      &quot;mean_norm_Y&quot;: 0.76598,
+      &quot;chroma_magnitude&quot;: 0.36395,
+      &quot;lab_hdr&quot;: [
+        73.531,
+        -90.327,
+        -16.842
+      ]
+    },
+    {
+      &quot;patch&quot;: &quot;magenta&quot;,
+      &quot;mean_code_yuv&quot;: [
+        480.0,
+        738.0,
+        800.0
+      ],
+      &quot;mean_norm_Y&quot;: 0.47489,
+      &quot;chroma_magnitude&quot;: 0.40858,
+      &quot;lab_hdr&quot;: [
+        51.719,
+        110.974,
+        -52.273
+      ]
+    }
+  ],
+  &quot;vs_ref&quot;: {
+    &quot;highlight_delta_e2000&quot;: 0.0,
+    &quot;highlight_delta_e2000_p95&quot;: 0.0,
+    &quot;colour_patches_delta_e2000&quot;: 0.0,
+    &quot;colour_patch_delta_e2000&quot;: [
+      {
+        &quot;patch&quot;: &quot;red&quot;,
+        &quot;dE2000&quot;: 0.0
+      },
+      {
+        &quot;patch&quot;: &quot;green&quot;,
+        &quot;dE2000&quot;: 0.0
+      },
+      {
+        &quot;patch&quot;: &quot;blue&quot;,
+        &quot;dE2000&quot;: 0.0
+      },
+      {
+        &quot;patch&quot;: &quot;yellow&quot;,
+        &quot;dE2000&quot;: 0.0
+      },
+      {
+        &quot;patch&quot;: &quot;cyan&quot;,
+        &quot;dE2000&quot;: 0.0
+      },
+      {
+        &quot;patch&quot;: &quot;magenta&quot;,
+        &quot;dE2000&quot;: 0.0
+      }
+    ],
+    &quot;highlight_mean_retention&quot;: 1.0,
+    &quot;peak_nits_retention&quot;: 0.9892,
+    &quot;clip_ratio_increased&quot;: 0.0,
+    &quot;luma_code_diff_norm&quot;: 3e-05,
+    &quot;chroma_code_diff_norm&quot;: 3e-05
+  },
+  &quot;signals&quot;: {
+    &quot;bit_depth_degraded&quot;: false,
+    &quot;chroma_subsampling_degraded&quot;: false,
+    &quot;transfer_changed&quot;: false,
+    &quot;primaries_changed&quot;: false,
+    &quot;matrix_changed&quot;: false,
+    &quot;range_changed&quot;: false,
+    &quot;mastering_display_lost&quot;: false,
+    &quot;content_light_lost&quot;: false,
+    &quot;mastering_display_changed&quot;: false,
+    &quot;content_light_changed&quot;: false,
+    &quot;highlight_peak_collapsed_vs_ref&quot;: false,
+    &quot;highlight_mean_collapsed_vs_ref&quot;: false,
+    &quot;highlight_clip_ratio_increased_vs_ref&quot;: false,
+    &quot;highlight_delta_e_gt5_vs_ref&quot;: false,
+    &quot;colour_delta_e_gt2_vs_ref&quot;: false
+  },
+  &quot;thresholds&quot;: {
+    &quot;highlight_peak_retention_min&quot;: 0.85,
+    &quot;highlight_mean_retention_min&quot;: 0.9,
+    &quot;clip_ratio_delta_max&quot;: 0.05,
+    &quot;highlight_delta_e_max&quot;: 5.0,
+    &quot;colour_delta_e_max&quot;: 2.0
+  },
+  &quot;reference&quot;: {
+    &quot;probe&quot;: {
+      &quot;width&quot;: 1280,
+      &quot;height&quot;: 720,
+      &quot;pix_fmt&quot;: &quot;yuv420p10le&quot;,
+      &quot;codec&quot;: &quot;hevc&quot;,
+      &quot;profile&quot;: &quot;Main 10&quot;,
+      &quot;bit_rate&quot;: &quot;55292&quot;,
+      &quot;duration&quot;: 2.0,
+      &quot;r_frame_rate&quot;: &quot;30/1&quot;,
+      &quot;avg_frame_rate&quot;: &quot;30/1&quot;,
+      &quot;nb_read_frames&quot;: &quot;60&quot;,
+      &quot;color_range&quot;: &quot;tv&quot;,
+      &quot;color_space&quot;: &quot;bt2020nc&quot;,
+      &quot;color_transfer&quot;: &quot;smpte2084&quot;,
+      &quot;color_primaries&quot;: &quot;bt2020&quot;,
+      &quot;bits_per_raw_sample&quot;: null,
+      &quot;mastering_display&quot;: {
+        &quot;red_x&quot;: &quot;34000/50000&quot;,
+        &quot;red_y&quot;: &quot;16000/50000&quot;,
+        &quot;green_x&quot;: &quot;13250/50000&quot;,
+        &quot;green_y&quot;: &quot;34500/50000&quot;,
+        &quot;blue_x&quot;: &quot;7500/50000&quot;,
+        &quot;blue_y&quot;: &quot;3000/50000&quot;,
+        &quot;white_point_x&quot;: &quot;15635/50000&quot;,
+        &quot;white_point_y&quot;: &quot;16450/50000&quot;,
+        &quot;min_luminance&quot;: &quot;1/10000&quot;,
+        &quot;max_luminance&quot;: &quot;10000000/10000&quot;
+      },
+      &quot;content_light&quot;: {
+        &quot;max_content&quot;: 1000,
+        &quot;max_average&quot;: 400
+      },
+      &quot;bit_depth&quot;: 10,
+      &quot;chroma_subsampling&quot;: &quot;4:2:0&quot;,
+      &quot;audio_streams&quot;: []
+    },
+    &quot;luma&quot;: {
+      &quot;normalized_mean&quot;: 0.42064,
+      &quot;normalized_std&quot;: 0.35007,
+      &quot;normalized_min&quot;: 0.03767,
+      &quot;normalized_max&quot;: 0.99658,
+      &quot;clip_ratio_ge_0.95&quot;: 0.13805,
+      &quot;peak_nits_pq&quot;: 9678.3,
+      &quot;p99_nits_pq&quot;: 9573.48,
+      &quot;mean_nits_pq&quot;: 1705.41,
+      &quot;peak_nits_tagged&quot;: 9678.3,
+      &quot;mean_nits_tagged&quot;: 1705.41,
+      &quot;eotf_used&quot;: &quot;smpte2084&quot;
+    },
+    &quot;highlight&quot;: {
+      &quot;rect_fraction&quot;: [
+        0.546,
+        0.09,
+        0.914,
+        0.33
+      ],
+      &quot;mean_norm&quot;: 0.99543,
+      &quot;clip_ratio_ge_0.95&quot;: 1.0,
+      &quot;peak_nits_tagged&quot;: 9573.48,
+      &quot;mean_nits_tagged&quot;: 9573.48
+    }
+  }
+}</pre></details></td></tr></tbody></table></div>
+    </noscript>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

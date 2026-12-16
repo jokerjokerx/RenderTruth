@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RenderTruth 实测报告 · color</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-experiment="color">
+<header class="site-header">
+  <div class="brand">
+    <h1><a href="index.html">RenderTruth 实测报告</a></h1>
+    <p class="tagline">视频编辑器渲染真实性实验室 · 静态离线报告（file:// 可直接打开）</p>
+  </div>
+  <nav class="site-nav" aria-label="站点导航"><a href="index.html">全部记录</a></nav>
+</header>
+<div class="page-banner">当前实验：<strong>color</strong> · <a href="index.html">查看全部记录</a></div>
+<main class="layout">
+  <aside id="sidebar" class="sidebar" aria-label="筛选"></aside>
+  <section class="content">
+    <div id="stats" class="stats" aria-live="polite"></div>
+    <div class="toolbar">
+      <span id="result-summary" class="result-summary"></span>
+      <label class="sort-label">排序
+        <select id="sort">
+          <option value="time_desc">时间（新→旧）</option>
+          <option value="time_asc">时间（旧→新）</option>
+          <option value="experiment">实验（名称）</option>
+          <option value="app">软件（名称）</option>
+        </select>
+      </label>
+    </div>
+    <div id="table-wrap"></div>
+    <noscript>
+      <p class="noscript-note">浏览器禁用了脚本：下方是全部记录的静态表，筛选、搜索、排序不可用。</p>
+      <div class="table-scroll"><table class="records fallback"><thead><tr><th>时间</th><th>实验</th><th>软件 / 版本</th><th>导出参数</th><th>关键指标摘要</th><th>信号</th><th>完整 metrics</th></tr></thead><tbody><tr class="record-row"><td>2026-12-16T03:34:46-08:00</td><td><a class="exp-link" href="experiment-color.html">color</a></td><td><div class="app-name">ffmpeg (simulated gamma shift)</div><div class="app-version">8.1.1</div></td><td><div class="params">eq gamma=1.08 brightness=0.02</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">平均 ΔE（参考）</span><span class="metric-value">3.408</span></span><span class="metric"><span class="metric-label">最大 ΔE（参考）</span><span class="metric-value">5.148</span></span><span class="metric"><span class="metric-label">平均 ΔE（名义）</span><span class="metric-value">3.16</span></span><span class="metric"><span class="metric-label">最大 ΔE（名义）</span><span class="metric-value">5.148</span></span><span class="metric"><span class="metric-label">最差色块</span><span class="metric-value">teal</span></span></div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;patches&quot;: [
+    {
+      &quot;patch&quot;: &quot;white&quot;,
+      &quot;nominal_rgb&quot;: [
+        235,
+        235,
+        235
+      ],
+      &quot;got_rgb&quot;: [
+        244.0,
+        244.0,
+        244.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 1.886,
+      &quot;dRGB_vs_nominal&quot;: [
+        9.0,
+        9.0,
+        9.0
+      ],
+      &quot;ref_rgb&quot;: [
+        235.0,
+        235.0,
+        235.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 1.886
+    },
+    {
+      &quot;patch&quot;: &quot;gray50&quot;,
+      &quot;nominal_rgb&quot;: [
+        128,
+        128,
+        128
+      ],
+      &quot;got_rgb&quot;: [
+        142.0,
+        142.0,
+        142.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 5.046,
+      &quot;dRGB_vs_nominal&quot;: [
+        14.0,
+        14.0,
+        14.0
+      ],
+      &quot;ref_rgb&quot;: [
+        128.0,
+        128.0,
+        128.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 5.046
+    },
+    {
+      &quot;patch&quot;: &quot;black&quot;,
+      &quot;nominal_rgb&quot;: [
+        16,
+        16,
+        16
+      ],
+      &quot;got_rgb&quot;: [
+        27.0,
+        27.0,
+        27.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 3.105,
+      &quot;dRGB_vs_nominal&quot;: [
+        11.0,
+        11.0,
+        11.0
+      ],
+      &quot;ref_rgb&quot;: [
+        16.0,
+        16.0,
+        16.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 3.105
+    },
+    {
+      &quot;patch&quot;: &quot;light&quot;,
+      &quot;nominal_rgb&quot;: [
+        200,
+        200,
+        200
+      ],
+      &quot;got_rgb&quot;: [
+        210.0,
+        210.0,
+        210.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 2.426,
+      &quot;dRGB_vs_nominal&quot;: [
+        10.0,
+        10.0,
+        10.0
+      ],
+      &quot;ref_rgb&quot;: [
+        200.0,
+        200.0,
+        200.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 2.426
+    },
+    {
+      &quot;patch&quot;: &quot;dark&quot;,
+      &quot;nominal_rgb&quot;: [
+        40,
+        40,
+        40
+      ],
+      &quot;got_rgb&quot;: [
+        52.0,
+        52.0,
+        52.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 3.824,
+      &quot;dRGB_vs_nominal&quot;: [
+        12.0,
+        12.0,
+        12.0
+      ],
+      &quot;ref_rgb&quot;: [
+        39.0,
+        39.0,
+        39.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 4.14
+    },
+    {
+      &quot;patch&quot;: &quot;red&quot;,
+      &quot;nominal_rgb&quot;: [
+        235,
+        16,
+        16
+      ],
+      &quot;got_rgb&quot;: [
+        248.0,
+        28.0,
+        29.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 3.419,
+      &quot;dRGB_vs_nominal&quot;: [
+        13.0,
+        12.0,
+        13.0
+      ],
+      &quot;ref_rgb&quot;: [
+        234.0,
+        14.0,
+        15.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 3.697
+    },
+    {
+      &quot;patch&quot;: &quot;green&quot;,
+      &quot;nominal_rgb&quot;: [
+        16,
+        235,
+        16
+      ],
+      &quot;got_rgb&quot;: [
+        29.0,
+        246.0,
+        26.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 2.392,
+      &quot;dRGB_vs_nominal&quot;: [
+        13.0,
+        11.0,
+        10.0
+      ],
+      &quot;ref_rgb&quot;: [
+        16.0,
+        233.0,
+        13.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 2.831
+    },
+    {
+      &quot;patch&quot;: &quot;blue&quot;,
+      &quot;nominal_rgb&quot;: [
+        16,
+        16,
+        235
+      ],
+      &quot;got_rgb&quot;: [
+        27.0,
+        27.0,
+        246.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 2.2,
+      &quot;dRGB_vs_nominal&quot;: [
+        11.0,
+        11.0,
+        11.0
+      ],
+      &quot;ref_rgb&quot;: [
+        14.0,
+        14.0,
+        233.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 2.566
+    },
+    {
+      &quot;patch&quot;: &quot;cyan&quot;,
+      &quot;nominal_rgb&quot;: [
+        16,
+        235,
+        235
+      ],
+      &quot;got_rgb&quot;: [
+        27.0,
+        246.0,
+        246.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 2.366,
+      &quot;dRGB_vs_nominal&quot;: [
+        11.0,
+        11.0,
+        11.0
+      ],
+      &quot;ref_rgb&quot;: [
+        15.0,
+        234.0,
+        234.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 2.586
+    },
+    {
+      &quot;patch&quot;: &quot;magenta&quot;,
+      &quot;nominal_rgb&quot;: [
+        235,
+        16,
+        235
+      ],
+      &quot;got_rgb&quot;: [
+        246.0,
+        28.0,
+        247.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 2.762,
+      &quot;dRGB_vs_nominal&quot;: [
+        11.0,
+        12.0,
+        12.0
+      ],
+      &quot;ref_rgb&quot;: [
+        233.0,
+        15.0,
+        234.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 3.16
+    },
+    {
+      &quot;patch&quot;: &quot;yellow&quot;,
+      &quot;nominal_rgb&quot;: [
+        235,
+        235,
+        16
+      ],
+      &quot;got_rgb&quot;: [
+        245.0,
+        244.0,
+        26.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 1.97,
+      &quot;dRGB_vs_nominal&quot;: [
+        10.0,
+        9.0,
+        10.0
+      ],
+      &quot;ref_rgb&quot;: [
+        234.0,
+        233.0,
+        15.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 2.356
+    },
+    {
+      &quot;patch&quot;: &quot;skin&quot;,
+      &quot;nominal_rgb&quot;: [
+        191,
+        140,
+        117
+      ],
+      &quot;got_rgb&quot;: [
+        202.0,
+        151.0,
+        129.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 3.441,
+      &quot;dRGB_vs_nominal&quot;: [
+        11.0,
+        11.0,
+        12.0
+      ],
+      &quot;ref_rgb&quot;: [
+        190.0,
+        139.0,
+        117.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 3.716
+    },
+    {
+      &quot;patch&quot;: &quot;orange&quot;,
+      &quot;nominal_rgb&quot;: [
+        235,
+        128,
+        16
+      ],
+      &quot;got_rgb&quot;: [
+        247.0,
+        140.0,
+        29.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 3.488,
+      &quot;dRGB_vs_nominal&quot;: [
+        12.0,
+        12.0,
+        13.0
+      ],
+      &quot;ref_rgb&quot;: [
+        234.0,
+        127.0,
+        16.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 3.803
+    },
+    {
+      &quot;patch&quot;: &quot;purple&quot;,
+      &quot;nominal_rgb&quot;: [
+        123,
+        44,
+        173
+      ],
+      &quot;got_rgb&quot;: [
+        136.0,
+        56.0,
+        184.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 3.793,
+      &quot;dRGB_vs_nominal&quot;: [
+        13.0,
+        12.0,
+        11.0
+      ],
+      &quot;ref_rgb&quot;: [
+        122.0,
+        42.0,
+        170.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 4.322
+    },
+    {
+      &quot;patch&quot;: &quot;teal&quot;,
+      &quot;nominal_rgb&quot;: [
+        0,
+        128,
+        128
+      ],
+      &quot;got_rgb&quot;: [
+        12.0,
+        142.0,
+        142.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 5.148,
+      &quot;dRGB_vs_nominal&quot;: [
+        12.0,
+        14.0,
+        14.0
+      ],
+      &quot;ref_rgb&quot;: [
+        0.0,
+        128.0,
+        128.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 5.148
+    },
+    {
+      &quot;patch&quot;: &quot;pink&quot;,
+      &quot;nominal_rgb&quot;: [
+        235,
+        120,
+        160
+      ],
+      &quot;got_rgb&quot;: [
+        247.0,
+        131.0,
+        172.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 3.293,
+      &quot;dRGB_vs_nominal&quot;: [
+        12.0,
+        11.0,
+        12.0
+      ],
+      &quot;ref_rgb&quot;: [
+        234.0,
+        118.0,
+        159.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 3.739
+    }
+  ],
+  &quot;mean_dE2000_vs_nominal&quot;: 3.16,
+  &quot;max_dE2000_vs_nominal&quot;: 5.148,
+  &quot;worst_patch&quot;: &quot;teal&quot;,
+  &quot;probe&quot;: {
+    &quot;width&quot;: 1920,
+    &quot;height&quot;: 1080,
+    &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+    &quot;codec&quot;: &quot;h264&quot;,
+    &quot;r_frame_rate&quot;: &quot;30/1&quot;,
+    &quot;avg_frame_rate&quot;: &quot;30/1&quot;,
+    &quot;nb_read_frames&quot;: &quot;30&quot;,
+    &quot;bit_rate&quot;: &quot;31056&quot;,
+    &quot;duration&quot;: 1.0,
+    &quot;color_range&quot;: &quot;tv&quot;,
+    &quot;color_space&quot;: &quot;bt709&quot;,
+    &quot;color_transfer&quot;: null,
+    &quot;color_primaries&quot;: null,
+    &quot;bits_per_raw_sample&quot;: &quot;8&quot;,
+    &quot;audio_streams&quot;: []
+  },
+  &quot;mean_dE2000_vs_ref&quot;: 3.408,
+  &quot;max_dE2000_vs_ref&quot;: 5.148,
+  &quot;signals&quot;: {
+    &quot;colour_shift_vs_ref_gt2&quot;: true
+  }
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T03:34:44-08:00</td><td><a class="exp-link" href="experiment-color.html">color</a></td><td><div class="app-name">ffmpeg (simulated clean export)</div><div class="app-version">8.1.1</div></td><td><div class="params">copy same</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">平均 ΔE（参考）</span><span class="metric-value">0</span></span><span class="metric"><span class="metric-label">最大 ΔE（参考）</span><span class="metric-value">0</span></span><span class="metric"><span class="metric-label">平均 ΔE（名义）</span><span class="metric-value">0.276</span></span><span class="metric"><span class="metric-label">最大 ΔE（名义）</span><span class="metric-value">0.608</span></span><span class="metric"><span class="metric-label">最差色块</span><span class="metric-value">purple</span></span></div></td><td><span class="badge badge-pass">PASS · 未触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;patches&quot;: [
+    {
+      &quot;patch&quot;: &quot;white&quot;,
+      &quot;nominal_rgb&quot;: [
+        235,
+        235,
+        235
+      ],
+      &quot;got_rgb&quot;: [
+        235.0,
+        235.0,
+        235.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.0,
+      &quot;dRGB_vs_nominal&quot;: [
+        0.0,
+        0.0,
+        0.0
+      ],
+      &quot;ref_rgb&quot;: [
+        235.0,
+        235.0,
+        235.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;gray50&quot;,
+      &quot;nominal_rgb&quot;: [
+        128,
+        128,
+        128
+      ],
+      &quot;got_rgb&quot;: [
+        128.0,
+        128.0,
+        128.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.0,
+      &quot;dRGB_vs_nominal&quot;: [
+        0.0,
+        0.0,
+        0.0
+      ],
+      &quot;ref_rgb&quot;: [
+        128.0,
+        128.0,
+        128.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;black&quot;,
+      &quot;nominal_rgb&quot;: [
+        16,
+        16,
+        16
+      ],
+      &quot;got_rgb&quot;: [
+        16.0,
+        16.0,
+        16.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.0,
+      &quot;dRGB_vs_nominal&quot;: [
+        0.0,
+        0.0,
+        0.0
+      ],
+      &quot;ref_rgb&quot;: [
+        16.0,
+        16.0,
+        16.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;light&quot;,
+      &quot;nominal_rgb&quot;: [
+        200,
+        200,
+        200
+      ],
+      &quot;got_rgb&quot;: [
+        200.0,
+        200.0,
+        200.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.0,
+      &quot;dRGB_vs_nominal&quot;: [
+        0.0,
+        0.0,
+        0.0
+      ],
+      &quot;ref_rgb&quot;: [
+        200.0,
+        200.0,
+        200.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;dark&quot;,
+      &quot;nominal_rgb&quot;: [
+        40,
+        40,
+        40
+      ],
+      &quot;got_rgb&quot;: [
+        39.0,
+        39.0,
+        39.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.316,
+      &quot;dRGB_vs_nominal&quot;: [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      &quot;ref_rgb&quot;: [
+        39.0,
+        39.0,
+        39.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;red&quot;,
+      &quot;nominal_rgb&quot;: [
+        235,
+        16,
+        16
+      ],
+      &quot;got_rgb&quot;: [
+        234.0,
+        14.0,
+        15.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.281,
+      &quot;dRGB_vs_nominal&quot;: [
+        -1.0,
+        -2.0,
+        -1.0
+      ],
+      &quot;ref_rgb&quot;: [
+        234.0,
+        14.0,
+        15.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;green&quot;,
+      &quot;nominal_rgb&quot;: [
+        16,
+        235,
+        16
+      ],
+      &quot;got_rgb&quot;: [
+        16.0,
+        233.0,
+        13.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.442,
+      &quot;dRGB_vs_nominal&quot;: [
+        0.0,
+        -2.0,
+        -3.0
+      ],
+      &quot;ref_rgb&quot;: [
+        16.0,
+        233.0,
+        13.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;blue&quot;,
+      &quot;nominal_rgb&quot;: [
+        16,
+        16,
+        235
+      ],
+      &quot;got_rgb&quot;: [
+        14.0,
+        14.0,
+        233.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.367,
+      &quot;dRGB_vs_nominal&quot;: [
+        -2.0,
+        -2.0,
+        -2.0
+      ],
+      &quot;ref_rgb&quot;: [
+        14.0,
+        14.0,
+        233.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;cyan&quot;,
+      &quot;nominal_rgb&quot;: [
+        16,
+        235,
+        235
+      ],
+      &quot;got_rgb&quot;: [
+        15.0,
+        234.0,
+        234.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.22,
+      &quot;dRGB_vs_nominal&quot;: [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      &quot;ref_rgb&quot;: [
+        15.0,
+        234.0,
+        234.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;magenta&quot;,
+      &quot;nominal_rgb&quot;: [
+        235,
+        16,
+        235
+      ],
+      &quot;got_rgb&quot;: [
+        233.0,
+        15.0,
+        234.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.416,
+      &quot;dRGB_vs_nominal&quot;: [
+        -2.0,
+        -1.0,
+        -1.0
+      ],
+      &quot;ref_rgb&quot;: [
+        233.0,
+        15.0,
+        234.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;yellow&quot;,
+      &quot;nominal_rgb&quot;: [
+        235,
+        235,
+        16
+      ],
+      &quot;got_rgb&quot;: [
+        234.0,
+        233.0,
+        15.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.448,
+      &quot;dRGB_vs_nominal&quot;: [
+        -1.0,
+        -2.0,
+        -1.0
+      ],
+      &quot;ref_rgb&quot;: [
+        234.0,
+        233.0,
+        15.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;skin&quot;,
+      &quot;nominal_rgb&quot;: [
+        191,
+        140,
+        117
+      ],
+      &quot;got_rgb&quot;: [
+        190.0,
+        139.0,
+        117.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.49,
+      &quot;dRGB_vs_nominal&quot;: [
+        -1.0,
+        -1.0,
+        0.0
+      ],
+      &quot;ref_rgb&quot;: [
+        190.0,
+        139.0,
+        117.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;orange&quot;,
+      &quot;nominal_rgb&quot;: [
+        235,
+        128,
+        16
+      ],
+      &quot;got_rgb&quot;: [
+        234.0,
+        127.0,
+        16.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.326,
+      &quot;dRGB_vs_nominal&quot;: [
+        -1.0,
+        -1.0,
+        0.0
+      ],
+      &quot;ref_rgb&quot;: [
+        234.0,
+        127.0,
+        16.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;purple&quot;,
+      &quot;nominal_rgb&quot;: [
+        123,
+        44,
+        173
+      ],
+      &quot;got_rgb&quot;: [
+        122.0,
+        42.0,
+        170.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.608,
+      &quot;dRGB_vs_nominal&quot;: [
+        -1.0,
+        -2.0,
+        -3.0
+      ],
+      &quot;ref_rgb&quot;: [
+        122.0,
+        42.0,
+        170.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;teal&quot;,
+      &quot;nominal_rgb&quot;: [
+        0,
+        128,
+        128
+      ],
+      &quot;got_rgb&quot;: [
+        0.0,
+        128.0,
+        128.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.0,
+      &quot;dRGB_vs_nominal&quot;: [
+        0.0,
+        0.0,
+        0.0
+      ],
+      &quot;ref_rgb&quot;: [
+        0.0,
+        128.0,
+        128.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    },
+    {
+      &quot;patch&quot;: &quot;pink&quot;,
+      &quot;nominal_rgb&quot;: [
+        235,
+        120,
+        160
+      ],
+      &quot;got_rgb&quot;: [
+        234.0,
+        118.0,
+        159.0
+      ],
+      &quot;dE2000_vs_nominal&quot;: 0.498,
+      &quot;dRGB_vs_nominal&quot;: [
+        -1.0,
+        -2.0,
+        -1.0
+      ],
+      &quot;ref_rgb&quot;: [
+        234.0,
+        118.0,
+        159.0
+      ],
+      &quot;dE2000_vs_ref&quot;: 0.0
+    }
+  ],
+  &quot;mean_dE2000_vs_nominal&quot;: 0.276,
+  &quot;max_dE2000_vs_nominal&quot;: 0.608,
+  &quot;worst_patch&quot;: &quot;purple&quot;,
+  &quot;probe&quot;: {
+    &quot;width&quot;: 1920,
+    &quot;height&quot;: 1080,
+    &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+    &quot;codec&quot;: &quot;h264&quot;,
+    &quot;r_frame_rate&quot;: &quot;30/1&quot;,
+    &quot;avg_frame_rate&quot;: &quot;30/1&quot;,
+    &quot;nb_read_frames&quot;: &quot;30&quot;,
+    &quot;bit_rate&quot;: &quot;31384&quot;,
+    &quot;duration&quot;: 1.0,
+    &quot;color_range&quot;: &quot;tv&quot;,
+    &quot;color_space&quot;: &quot;bt709&quot;,
+    &quot;color_transfer&quot;: null,
+    &quot;color_primaries&quot;: null,
+    &quot;bits_per_raw_sample&quot;: &quot;8&quot;,
+    &quot;audio_streams&quot;: []
+  },
+  &quot;mean_dE2000_vs_ref&quot;: 0.0,
+  &quot;max_dE2000_vs_ref&quot;: 0.0,
+  &quot;signals&quot;: {
+    &quot;colour_shift_vs_ref_gt2&quot;: false
+  }
+}</pre></details></td></tr></tbody></table></div>
+    </noscript>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

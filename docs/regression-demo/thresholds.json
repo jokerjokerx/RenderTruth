@@ -1,0 +1,45 @@
+{
+  "default": {
+    "abs": 0.1,
+    "rel": 0.05
+  },
+  "metrics": {
+    "mean_dE2000_vs_ref": {
+      "abs": 2.0
+    },
+    "max_dE2000_vs_ref": {
+      "abs": 2.0
+    },
+    "mean_dE2000_vs_nominal": {
+      "abs": 2.0
+    },
+    "max_dE2000_vs_nominal": {
+      "abs": 2.0
+    },
+    "hi_retention_vs_ref_db": {
+      "abs": 0.5
+    },
+    "hi_deficit_vs_ref_db": {
+      "abs": 0.5
+    },
+    "effective_content_fps": {
+      "abs": 0.5,
+      "rel": 0.02
+    },
+    "repeat_token_ratio": {
+      "abs": 0.02
+    },
+    "pixel_duplicate_ratio": {
+      "abs": 0.02
+    }
+  },
+  "ignore": [
+    "*.got_rgb",
+    "*.nominal_rgb",
+    "*.ref_rgb",
+    "*.dRGB_vs_nominal"
+  ],
+  "info": [
+    "custom_score"
+  ]
+}

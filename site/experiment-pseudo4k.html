@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RenderTruth 实测报告 · pseudo4k</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-experiment="pseudo4k">
+<header class="site-header">
+  <div class="brand">
+    <h1><a href="index.html">RenderTruth 实测报告</a></h1>
+    <p class="tagline">视频编辑器渲染真实性实验室 · 静态离线报告（file:// 可直接打开）</p>
+  </div>
+  <nav class="site-nav" aria-label="站点导航"><a href="index.html">全部记录</a></nav>
+</header>
+<div class="page-banner">当前实验：<strong>pseudo4k</strong> · <a href="index.html">查看全部记录</a></div>
+<main class="layout">
+  <aside id="sidebar" class="sidebar" aria-label="筛选"></aside>
+  <section class="content">
+    <div id="stats" class="stats" aria-live="polite"></div>
+    <div class="toolbar">
+      <span id="result-summary" class="result-summary"></span>
+      <label class="sort-label">排序
+        <select id="sort">
+          <option value="time_desc">时间（新→旧）</option>
+          <option value="time_asc">时间（旧→新）</option>
+          <option value="experiment">实验（名称）</option>
+          <option value="app">软件（名称）</option>
+        </select>
+      </label>
+    </div>
+    <div id="table-wrap"></div>
+    <noscript>
+      <p class="noscript-note">浏览器禁用了脚本：下方是全部记录的静态表，筛选、搜索、排序不可用。</p>
+      <div class="table-scroll"><table class="records fallback"><thead><tr><th>时间</th><th>实验</th><th>软件 / 版本</th><th>导出参数</th><th>关键指标摘要</th><th>信号</th><th>完整 metrics</th></tr></thead><tbody><tr class="record-row"><td>2026-12-16T03:34:35-08:00</td><td><a class="exp-link" href="experiment-pseudo4k.html">pseudo4k</a></td><td><div class="app-name">ffmpeg (simulated fake 4K upscale)</div><div class="app-version">8.1.1</div></td><td><div class="params">4K / 30fps / 1080p area down + bicubic up</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">高频亏损（相对参考）</span><span class="metric-value">-15.17 dB</span></span><span class="metric"><span class="metric-label">高频 / 低频</span><span class="metric-value">-15.22 dB</span></span><span class="metric"><span class="metric-label">高频保留率</span><span class="metric-value">-15.18 dB</span></span><span class="metric"><span class="metric-label">FFT 尺寸</span><span class="metric-value">2048</span></span></div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;crop_size&quot;: 2048,
+  &quot;bands_linear&quot;: {
+    &quot;low&quot;: 49956.215882611854,
+    &quot;mid&quot;: 41279.222852274586,
+    &quot;hi&quot;: 1501.7019412877385
+  },
+  &quot;hi_vs_low_db&quot;: -15.22,
+  &quot;ref_bands_linear&quot;: {
+    &quot;low&quot;: 49674.84863421438,
+    &quot;mid&quot;: 49240.56054847372,
+    &quot;hi&quot;: 49514.32627987336
+  },
+  &quot;hi_retention_vs_ref_db&quot;: -15.18,
+  &quot;ref_hi_vs_low_db&quot;: -0.01,
+  &quot;hi_deficit_vs_ref_db&quot;: -15.17,
+  &quot;signals&quot;: {
+    &quot;hf_above_1080p_nyquist_collapsed&quot;: true
+  },
+  &quot;probe&quot;: {
+    &quot;width&quot;: 3840,
+    &quot;height&quot;: 2160,
+    &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+    &quot;codec&quot;: &quot;h264&quot;,
+    &quot;r_frame_rate&quot;: &quot;30/1&quot;,
+    &quot;avg_frame_rate&quot;: &quot;30/1&quot;,
+    &quot;nb_read_frames&quot;: &quot;30&quot;,
+    &quot;bit_rate&quot;: &quot;43955640&quot;,
+    &quot;duration&quot;: 1.0,
+    &quot;color_range&quot;: &quot;tv&quot;,
+    &quot;color_space&quot;: &quot;bt709&quot;,
+    &quot;color_transfer&quot;: null,
+    &quot;color_primaries&quot;: null,
+    &quot;bits_per_raw_sample&quot;: &quot;8&quot;,
+    &quot;audio_streams&quot;: []
+  }
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T03:34:24-08:00</td><td><a class="exp-link" href="experiment-pseudo4k.html">pseudo4k</a></td><td><div class="app-name">ffmpeg (simulated true 4K re-encode)</div><div class="app-version">8.1.1</div></td><td><div class="params">4K / 30fps / libx264 crf12</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">高频亏损（相对参考）</span><span class="metric-value">0 dB</span></span><span class="metric"><span class="metric-label">高频 / 低频</span><span class="metric-value">-0.03 dB</span></span><span class="metric"><span class="metric-label">高频保留率</span><span class="metric-value">-0.01 dB</span></span><span class="metric"><span class="metric-label">FFT 尺寸</span><span class="metric-value">2048</span></span></div></td><td><span class="badge badge-pass">PASS · 未触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;crop_size&quot;: 2048,
+  &quot;bands_linear&quot;: {
+    &quot;low&quot;: 49672.70320781291,
+    &quot;mid&quot;: 49138.28862724887,
+    &quot;hi&quot;: 49353.07447418965
+  },
+  &quot;hi_vs_low_db&quot;: -0.03,
+  &quot;ref_bands_linear&quot;: {
+    &quot;low&quot;: 49674.84863421438,
+    &quot;mid&quot;: 49240.56054847372,
+    &quot;hi&quot;: 49514.32627987336
+  },
+  &quot;hi_retention_vs_ref_db&quot;: -0.01,
+  &quot;ref_hi_vs_low_db&quot;: -0.01,
+  &quot;hi_deficit_vs_ref_db&quot;: 0.0,
+  &quot;signals&quot;: {
+    &quot;hf_above_1080p_nyquist_collapsed&quot;: false
+  },
+  &quot;probe&quot;: {
+    &quot;width&quot;: 3840,
+    &quot;height&quot;: 2160,
+    &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+    &quot;codec&quot;: &quot;h264&quot;,
+    &quot;r_frame_rate&quot;: &quot;30/1&quot;,
+    &quot;avg_frame_rate&quot;: &quot;30/1&quot;,
+    &quot;nb_read_frames&quot;: &quot;30&quot;,
+    &quot;bit_rate&quot;: &quot;61467072&quot;,
+    &quot;duration&quot;: 1.0,
+    &quot;color_range&quot;: &quot;tv&quot;,
+    &quot;color_space&quot;: &quot;bt709&quot;,
+    &quot;color_transfer&quot;: null,
+    &quot;color_primaries&quot;: null,
+    &quot;bits_per_raw_sample&quot;: &quot;8&quot;,
+    &quot;audio_streams&quot;: []
+  }
+}</pre></details></td></tr></tbody></table></div>
+    </noscript>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

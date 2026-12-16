@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "id": "20261216-054022_hwenc_h264_nvenc_6M",
+  "captured_at": "2026-12-16T05:40:22-08:00",
+  "experiment": "hwenc",
+  "app": {
+    "name": "ffmpeg (h264_nvenc)",
+    "version": "8.1.1-essentials_build-www.gyan.dev",
+    "export_params": "h264 / 6M / preset=p4 / rc=cbr / gop=250 / yuv420p bt709 tv"
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26320-SP0",
+    "python": "3.14.3",
+    "gpu": "AMD Radeon(TM) Graphics; NVIDIA GeForce RTX 3060 Laptop GPU",
+    "nvidia_smi": [
+      "NVIDIA GeForce RTX 3060 Laptop GPU, 610.62"
+    ],
+    "ffmpeg": "ffmpeg version 8.1.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "input": {
+    "file": "assets/hwenc/source.mp4",
+    "sha256": "51270144489a021b584be6cc2a3b430797b3cbcd5e2fbf3fad6d0c8423971412"
+  },
+  "export": {
+    "file": "assets/hwenc/encodes/hwenc_h264_nvenc_6M_p4_cbr.mp4",
+    "sha256": "50b915a041dccf2b797a3b9d4b8aa9118c74c2ff99311c582dd1a6d70df12374",
+    "probe": {
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "80",
+      "bit_rate": "6175731",
+      "duration": 2.666667,
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": null,
+      "color_primaries": null,
+      "bits_per_raw_sample": "8",
+      "audio_streams": []
+    }
+  },
+  "metrics": {
+    "encoder": "h264_nvenc",
+    "codec": "h264",
+    "target_bitrate": "6M",
+    "target_bitrate_bps": 6000000,
+    "settings": {
+      "preset": "p4",
+      "rate_control": "cbr",
+      "gop": 250,
+      "pix_fmt": "yuv420p",
+      "color": "bt709/tv",
+      "maxrate": "6M",
+      "bufsize_bits": 12000000,
+      "tune": "hq"
+    },
+    "ffmpeg_command": [
+      "ffmpeg.EXE",
+      "-y",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-nostdin",
+      "-i",
+      "assets/hwenc/source.mp4",
+      "-map",
+      "0:v:0",
+      "-an",
+      "-sn",
+      "-dn",
+      "-c:v",
+      "h264_nvenc",
+      "-preset",
+      "p4",
+      "-b:v",
+      "6M",
+      "-maxrate",
+      "6M",
+      "-bufsize",
+      "12000000",
+      "-rc",
+      "cbr",
+      "-tune",
+      "hq",
+      "-minrate",
+      "6M",
+      "-g",
+      "250",
+      "-pix_fmt",
+      "yuv420p",
+      "-colorspace",
+      "bt709",
+      "-color_primaries",
+      "bt709",
+      "-color_trc",
+      "bt709",
+      "-color_range",
+      "tv",
+      "-movflags",
+      "+faststart",
+      "assets/hwenc/encodes/hwenc_h264_nvenc_6M_p4_cbr.mp4"
+    ],
+    "encoder_probe": {
+      "ok": true,
+      "probe_cmd": "ffmpeg.EXE -hide_banner -loglevel error -nostdin -f lavfi -i testsrc=duration=0.1:size=1280x720:rate=30 -c:v h264_nvenc -f null -",
+      "returncode": 0,
+      "error": ""
+    },
+    "actual_bitrate_bps": 6175731,
+    "actual_bitrate_mbps": 6.176,
+    "container_bitrate_mbps": 6.181,
+    "size_bytes": 2060438,
+    "encode_seconds_runs": [
+      1.1297,
+      1.1857,
+      1.1739
+    ],
+    "encode_seconds": 1.1739,
+    "encode_fps": 68.15,
+    "realtime_multiple": 2.27,
+    "vmaf": {
+      "min": 96.4807,
+      "max": 100.0,
+      "mean": 99.0171,
+      "harmonic_mean": 99.012,
+      "frames": 80,
+      "model": "vmaf_v0.6.1"
+    },
+    "psnr": {
+      "psnr_y_db": 33.824052,
+      "psnr_u_db": 42.892801,
+      "psnr_v_db": 43.970877,
+      "psnr_avg_db": 35.351832,
+      "psnr_min_db": 34.715157,
+      "psnr_max_db": 38.782406
+    },
+    "ssim": {
+      "ssim_y": 0.746664,
+      "ssim_y_db": 5.963031,
+      "ssim_u": 0.982096,
+      "ssim_u_db": 17.470558,
+      "ssim_v": 0.986147,
+      "ssim_v_db": 18.584413,
+      "ssim_all": 0.825816,
+      "ssim_all_db": 7.589929
+    },
+    "signals": {
+      "actual_bitrate_within_10pct": true,
+      "vmaf_ge_90": true,
+      "psnr_avg_ge_35db": true
+    }
+  },
+  "notes": "1080p30 80f source, GOP 250, p4, CBR (minrate=maxrate=6M), tune hq; median of 3 runs"
+}

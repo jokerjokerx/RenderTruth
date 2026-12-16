@@ -1,0 +1,193 @@
+# 验证 harness 使用说明
+
+`tools/verify_all.py` 是 RenderTruth 的**自检入口**：不依赖用户、不依赖编辑器，一键验证
+「分析器 + 测试素材 + 真假导出判据 + `results/demo` 记录 schema」整条链路。
+它不评测任何编辑器；编辑器导出食谱见 [adapters/automation-recipes.md](../adapters/automation-recipes.md)。
+
+## 怎么跑（PowerShell，仓库根目录）
+
+```powershell
+cd <仓库根目录>
+
+python tools/verify_all.py          # 全量（默认）
+python tools/verify_all.py --fast   # 只跑核心断言 + schema 校验
+python tools/verify_all.py --keep   # 保留临时导出目录
+```
+
+| 选项 | 效果 |
+|---|---|
+| 默认 | 前置检测 → 三项真/假断言 → demo 记录 schema/一致性/重算 → 额外 analyzer 冒烟 |
+| `--fast` | **跳过** demo metrics 重算与 `tools/analyze_*.py` 额外 analyzer 冒烟；前置检测、三项核心断言、schema 与命名一致性仍执行 |
+| `--keep` | 不删 `tempfile` 临时目录，路径写到 `results/demo/verify_report.json` 的 `temp.dir` |
+
+- **退出码**：0 = 没有 FAIL；1 = 有断言 FAIL，或前置检测失败。`SKIP` 不是失败。
+- **落档**：每次运行覆盖写 `results/demo/verify_report.json`（`schema=1`、`kind=verify_report`），
+  含 `environment / assets / assertions[] / demo_records[] / analyzers / findings / temp / summary / overall` 等键。
+- **stdout**：每条断言一行表格 `case | expected | got | PASS/FAIL`；有重算不一致时额外打印
+  `MISMATCH <文件名>: …`。`SKIP` 的断言同样出现在表格与 `verify_report.json` 里。
+
+## 前置检测（失败即 exit 1，不再往下跑）
+
+1. **Python 依赖**：`numpy` 必须可导入（缺 → 报错）；`cv2 / PIL / scipy` 只记录版本，不作为硬失败。
+   `tools/analyze.py` 导入失败也算前置失败，并给出真实异常。
+2. **ffmpeg / ffprobe**：通过 `rtcommon.exe()` 解析（PATH 或 `RT_FFMPEG` / `RT_FFPROBE`），
+   各自 `-version` 必须可运行。
+3. **素材**：检查
+   - `assets/pseudo4k/source_4k.mp4`
+   - `assets/fps/source_60fps.mp4`
+   - `assets/color/source_bars.mp4`
+   - `assets/color/bars_nominal.json`
+
+   缺任意一个就自动执行 `python tools/gen_assets.py all`（在仓库根目录），生成后仍缺则报错。
+
+## 三项核心断言（全部在临时目录从素材重新编码）
+
+真/假导出共享 `libx264 -preset fast -crf 12 -pix_fmt yuv420p`（伪 4K 另加 bt709 的
+colorspace/primaries/trc/range 标签），fake 只变一个变量。
+
+| case | 真导出 | 假导出 | 断言 |
+|---|---|---|---|
+| `pseudo4k/true/signal` | `source_4k` 重编码 crf12 | — | `signals.hf_above_1080p_nyquist_collapsed is False` |
+| `pseudo4k/fake/signal` | — | `-vf scale=1920:1080:flags=area,scale=3840:2160:flags=bicubic` 后同参数编码 | 该 signal `is True` |
+| `pseudo4k/deficit-gap` | — | — | 真 `hi_deficit_vs_ref_db` − 假 `hi_deficit_vs_ref_db` `>= 10 dB` |
+| `fps/true/repeat_token_ratio` | `source_60fps` 重编码 + `-r 60` | — | `< 0.05` |
+| `fps/fake/repeat_token_ratio` | — | `-vf fps=30` 再 `-r 60` | `> 0.30` |
+| `fps/true/effective_content_fps` | — | — | `55–65`（接近 60） |
+| `fps/fake/effective_content_fps` | — | — | `25–35`（约 30） |
+| `color/true/signal` | `source_bars` 重编码 | — | `signals.colour_shift_vs_ref_gt2 is False` |
+| `color/fake/signal` | — | `-vf eq=gamma=1.08:brightness=0.02` 后同参数编码 | 该 signal `is True` |
+| `color/fake/mean_dE2000_vs_ref` | — | — | `> 2.0` |
+
+pseudo4k/color 的 analyzer 以 `source_*.mp4` 作为 ref；阈值与
+[specs/01-pseudo-4k.md](../specs/01-pseudo-4k.md)、[specs/02-fps.md](../specs/02-fps.md)、
+[specs/03-color.md](../specs/03-color.md) 保持一致。实际读数写在断言的 `detail` 字段
+（例如 pseudo4k 的 `hi_deficit_vs_ref_db`、color 的 `mean_dE2000_vs_ref`）。
+
+## `results/demo/*.json` 检查
+
+目录下除 `verify_report.json` 外的所有 `.json` 都会扫描。JSON 解析最多重试 2 次，避免并发写入瞬时半成品。
+
+### 1. schema 校验（record 形状的文件）
+
+- 顶层必须是对象，`schema == 1`；
+- 必填键：`schema / id / captured_at / experiment / app / machine / input / export / metrics / notes`；
+- `id / captured_at / experiment / notes` 为字符串；`app` 为对象且 `name / version / export_params` 为字符串；
+  `machine` 为对象或字符串；
+- `input` 与 `export` 均为对象，`file` 为非空字符串，`sha256` 为 64 位十六进制；`export` 还必须有 `probe` 对象；
+- `metrics` 为对象；`metrics.signals` 若存在必须是对象且每个值都是真正的 `bool`
+  （`0/1`、字符串都会 FAIL）；`signals` 缺失只记 warning，不算 FAIL。
+
+**非 record 的汇总/对比报告**：如果顶层没有 `app/input/export/metrics/notes` 中任何一个，也没有
+`id` 或 `captured_at`，但含 `rows / comparisons / fixtures / summary / tool / generated_at / demo_builder /
+thresholds_file` 之一，则视为报告产物，**schema 断言记 SKIP**（例如 `hwenc_compare.json`、`regression_demo.json`）。
+JSON 解析失败仍 FAIL。
+
+### 2. 文件名与 signals 的一致性（只做可判定命名）
+
+文件名 stem 小写、`-` 换成 `_` 后按 `_` 分词：
+
+- 只含 `true`（没有 `fake` / `shift*` / `rigor` 命中）→ 期望**不触发**（没有 issue 信号）；
+- 含 `fake` / `shift*` / `rigor`（没有单独的 `true` 词）→ 期望**至少一个 issue 信号**；
+- 两者都有或都没有 → 不断言，只做 schema。
+
+`trigger` 优先取 `metrics.signals`，并考虑**判据极性**：阳性判据
+`all_clear / actual_bitrate_within_10pct / vmaf_ge_90 / psnr_avg_ge_35db` 需要取反（例如 `all_clear=true`
+表示没有问题，不算触发），`reference_used` 不是问题判据、直接忽略；其余键 `true` 即触发。
+`trigger` 取这些值中任意一个为真。新增实验若有新的阳性判据键，要把键名加到 `trigger_of()` 的
+`positive_keys` 里。若没有 `signals` 且 `experiment == "fps"`，按
+`repeat_token_ratio >= 0.2` 推导（现有 `fps_*.json` 没有 `signals`，因此走这条推导）；其它情况不判。
+
+### 3. 重算 metrics 并与记录对比（默认模式；`--fast` 跳过）
+
+- 只有在 `experiment` 已注册 analyzer、且记录里的 `export.file` 仍存在时才做；
+- 调用 analyzer 时兼容 `analyze_xxx(path, ref=None)` 及位置/关键字参数，名字含
+  `ref/source/oracle/input/original` 的参数填解析后的 reference；递归比较记录 `metrics` 与重算结果的
+  **数值/bool 叶子**，差值 ≤ `max(0.05, 0.02 × 两个值绝对值的较大者)` 算一致；
+- **reference 解析优先级**（`resolve_reference`）：记录顶层 `ref` 字段 → `metrics.reference`
+  （dict 取 `path` / `video` / `file`；或字符串）→ `input.file`。只有能解析到实际文件的路径才采用；
+  解析结果与来源写入 `verify_report.json` 的 `demo_records[].reference` 与 `recompute.reference_source`。
+  素材 ≠ 参考基线的实验（如 subs 的 `--ref assets\subs\clean.mp4`）必须在记录顶层写 `ref`；
+  `record.py` 目前不保存 `--ref`，可在记录后补这个字段（或让 `metrics.reference` 含 `path`/`video`），
+  否则重算只能退回 `input.file`，可能产生 MISMATCH。
+- 一致 → PASS；不一致 → 打印 `MISMATCH …` 并 FAIL；无 analyzer / 无 export 文件 / 调用异常 /
+  无可比叶子 → 写入 `demo_records[].recompute` 的 SKIP 原因，不 FAIL；
+- SHA 与实际文件不一致只记 warning（写入 `findings`），不直接 FAIL。
+
+### 4. 其它实验 analyzer 冒烟（默认模式）
+
+自动发现 `tools/analyze_<exp>.py`（文件名契约见 `tools/plugins.py`）：
+
+- import 失败 → `analyzer-smoke:` 行记 **SKIP**；
+- 存在 `analyze_<exp>` 或唯一一个 `analyze_*` 可调用函数 → 注册进 runtime registry 并 PASS；
+- 否则 SKIP。注册后的 analyzer 会参与上述 demo 记录重算（带容差）。
+
+## 新增实验怎么接入
+
+基础接入**不需要改 `verify_all.py`**：
+
+1. `tools/analyze_<exp>.py` 提供 `analyze_<exp>(path, ref=None) -> dict`（可加 `if __name__ == "__main__"` CLI），
+   并返回含数值/bool 的 metrics；文件名遵守 `tools/plugins.py` 的约定。
+2. `python tools/record.py --experiment <exp> …` 会自动接受该 experiment（record.py 动态发现 analyzer）。
+3. 在 `results/demo/` 放记录并按 `*_true.json` / `*_fake*.json` / `*_shift*.json` 命名，
+   验证时自动获得 schema、一致性、重算（export 仍存在且 analyzer 能跑时）。
+   若 analyzer 使用的参考基线不是 input.file，请在记录顶层写
+   `"ref": "相对仓库根的参考文件路径"`（或让 `metrics.reference` 含 `path`/`video`）；verify_all 会优先读取它。
+4. 如果 demo 记录是汇总报告而不是 record，请保证顶层键符合上面的“非 record 报告”规则；否则更新
+   `verify_all.py` 的 `REPORT_KEYS`。
+
+**真/假硬断言需要新实验在 `verify_all.py` 里加一段。** 步骤：
+
+1. 若需要新素材，把源文件加入 `NEEDED_ASSETS`，并确保 `gen_assets.py all` 能生成；
+2. 新写 `def section_<exp>(tmp, rows):`：在 `tmp` 里编码真导出与只变一个变量的假导出，调用对应 analyzer，
+   用 `add_row(rows, case, expected, got, ok=(...), detail=...)` 写断言；
+3. 在 `main()` 的 `for name, fn in (...)` 列表里登记 `("<exp>", section_<exp>)`；
+4. 若 analyzer 不在 `analyze.py`，按模块名 import（见下）——阈值只在 spec 与 harness 各有一份，保持一致。
+
+```python
+def section_new(tmp, rows):
+    import analyze_new  # tools/analyze_new.py
+    ff = exe("ffmpeg")
+    src = ASSETS / "new" / "source.mp4"
+    true_out, fake_out = tmp / "new_true.mp4", tmp / "new_fake.mp4"
+    ffrun([ff, "-y", "-loglevel", "error", "-i", str(src), *FF_COMMON, str(true_out)], "new true")
+    ffrun([ff, "-y", "-loglevel", "error", "-i", str(src),
+           "-vf", "<here: 只变一个变量的假导出滤镜链>", *FF_COMMON, str(fake_out)], "new fake")
+    mt = analyze_new.analyze_new(str(true_out), str(src))
+    mf = analyze_new.analyze_new(str(fake_out), str(src))
+    add_row(rows, "new/true/signal", "False", str(mt["signals"]["x"]),
+            ok=(mt["signals"]["x"] is False))
+    add_row(rows, "new/fake/signal", "True", str(mf["signals"]["x"]),
+            ok=(mf["signals"]["x"] is True))
+```
+
+### `--fast` 模式（已实现）
+
+推荐日常开发用 `python tools/verify_all.py --fast`：前置检测 + 三项核心断言 + demo 的 schema/命名一致性仍运行，
+只跳过耗时的 demo 重算和外部 analyzer 导入。发布前或 CI 跑不带参数的全量。以后新增实验代价很高时，可把其
+硬断言放进单独开关，但**不要把三项核心断言放进 `--fast` 的跳过范围**。
+
+## 已知限制与维护提示
+
+- 阈值是 spec 的镜像；改 spec 阈值时同步改 `verify_all.py` 的断言并重跑。
+- 全量重算需要记录的 `export` 路径（绝对路径，或相对仓库根目录）仍存在；迁移目录/清理 `assets` 后，
+  相关记录重算会 SKIP（`demo_records[].recompute.status == "SKIP"`），schema 与命名一致性仍会检查。
+- 对 `results/demo` 中的旧记录做 sha 校验时，若文件被替换会只出 warning；这是历史快照语义的有意取舍。
+- 若多 agent 并发编辑 `tools/analyze_*.py`，可能看到短暂的 analyzer-smoke SKIP；这不等于仓库 FAIL，空闲时重跑确认。
+- 全量默认模式可能因外部 analyzer（如 `analyze_hdr.py`、`analyze_subs.py` 等）缺函数而 SKIP；这是
+  “宁可保守”的设计：只对读懂的 pseudo4k / fps / color 做真/假硬断言，对其它实验只做可做的 smoke 与重算。
+
+## 当前参考读数（2026-12-16 本机全量跑通）
+
+| 项 | 读数 | 断言 |
+|---|---|---|
+| pseudo4k 真 / 假 signal | False / True | PASS |
+| pseudo4k hi_deficit 差 | 真与假的 `hi_deficit_vs_ref_db` 差 ≥ 10 dB | PASS |
+| fps 真 / 假 repeat_token_ratio | 约 0.0084 / 约 0.5126 | PASS |
+| fps 真 / 假 effective_content_fps | 约 59.5 / 约 29.5 | PASS |
+| color 真 / 假 signal | False / True | PASS |
+| color 假 mean_dE2000_vs_ref | 约 3.4 | PASS |
+| results/demo 记录 | schema/一致性/重算均 PASS；`fps` 记录缺 `signals` 仅有 warning | PASS |
+
+**2026-12-16 全量实测**（Python 3.14.3 / ffmpeg 8.1.1 / RTX 3060）：
+`71 PASS, 0 FAIL, 1 SKIP -> PASS`（SKIP = `regression_demo.json` 属非 record 报告产物），退出码 0；
+报告见 [results/demo/verify_report.json](../results/demo/verify_report.json)。以实际运行输出为准，上表只是本机一次快照。

@@ -1,0 +1,471 @@
+{
+  "schema": 1,
+  "id": "20261216-033444_color_ffmpeg-(simulated-clean-export)",
+  "captured_at": "2026-12-16T03:34:44-08:00",
+  "experiment": "color",
+  "app": {
+    "name": "ffmpeg (simulated clean export)",
+    "version": "8.1.1",
+    "export_params": "copy same"
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26320-SP0",
+    "python": "3.14.3",
+    "gpu": "AMD Radeon(TM) Graphics; NVIDIA GeForce RTX 3060 Laptop GPU"
+  },
+  "input": {
+    "file": "assets\\color\\source_bars.mp4",
+    "sha256": "66c764f150407684075b93cadbb869f9877512db45439a8df7eca1a4574f6eee"
+  },
+  "export": {
+    "file": "assets\\color\\source_bars.mp4",
+    "sha256": "66c764f150407684075b93cadbb869f9877512db45439a8df7eca1a4574f6eee",
+    "probe": {
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "30",
+      "bit_rate": "31384",
+      "duration": 1.0,
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": null,
+      "color_primaries": null,
+      "bits_per_raw_sample": "8",
+      "audio_streams": []
+    }
+  },
+  "metrics": {
+    "patches": [
+      {
+        "patch": "white",
+        "nominal_rgb": [
+          235,
+          235,
+          235
+        ],
+        "got_rgb": [
+          235.0,
+          235.0,
+          235.0
+        ],
+        "dE2000_vs_nominal": 0.0,
+        "dRGB_vs_nominal": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ref_rgb": [
+          235.0,
+          235.0,
+          235.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "gray50",
+        "nominal_rgb": [
+          128,
+          128,
+          128
+        ],
+        "got_rgb": [
+          128.0,
+          128.0,
+          128.0
+        ],
+        "dE2000_vs_nominal": 0.0,
+        "dRGB_vs_nominal": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ref_rgb": [
+          128.0,
+          128.0,
+          128.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "black",
+        "nominal_rgb": [
+          16,
+          16,
+          16
+        ],
+        "got_rgb": [
+          16.0,
+          16.0,
+          16.0
+        ],
+        "dE2000_vs_nominal": 0.0,
+        "dRGB_vs_nominal": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ref_rgb": [
+          16.0,
+          16.0,
+          16.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "light",
+        "nominal_rgb": [
+          200,
+          200,
+          200
+        ],
+        "got_rgb": [
+          200.0,
+          200.0,
+          200.0
+        ],
+        "dE2000_vs_nominal": 0.0,
+        "dRGB_vs_nominal": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ref_rgb": [
+          200.0,
+          200.0,
+          200.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "dark",
+        "nominal_rgb": [
+          40,
+          40,
+          40
+        ],
+        "got_rgb": [
+          39.0,
+          39.0,
+          39.0
+        ],
+        "dE2000_vs_nominal": 0.316,
+        "dRGB_vs_nominal": [
+          -1.0,
+          -1.0,
+          -1.0
+        ],
+        "ref_rgb": [
+          39.0,
+          39.0,
+          39.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "red",
+        "nominal_rgb": [
+          235,
+          16,
+          16
+        ],
+        "got_rgb": [
+          234.0,
+          14.0,
+          15.0
+        ],
+        "dE2000_vs_nominal": 0.281,
+        "dRGB_vs_nominal": [
+          -1.0,
+          -2.0,
+          -1.0
+        ],
+        "ref_rgb": [
+          234.0,
+          14.0,
+          15.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "green",
+        "nominal_rgb": [
+          16,
+          235,
+          16
+        ],
+        "got_rgb": [
+          16.0,
+          233.0,
+          13.0
+        ],
+        "dE2000_vs_nominal": 0.442,
+        "dRGB_vs_nominal": [
+          0.0,
+          -2.0,
+          -3.0
+        ],
+        "ref_rgb": [
+          16.0,
+          233.0,
+          13.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "blue",
+        "nominal_rgb": [
+          16,
+          16,
+          235
+        ],
+        "got_rgb": [
+          14.0,
+          14.0,
+          233.0
+        ],
+        "dE2000_vs_nominal": 0.367,
+        "dRGB_vs_nominal": [
+          -2.0,
+          -2.0,
+          -2.0
+        ],
+        "ref_rgb": [
+          14.0,
+          14.0,
+          233.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "cyan",
+        "nominal_rgb": [
+          16,
+          235,
+          235
+        ],
+        "got_rgb": [
+          15.0,
+          234.0,
+          234.0
+        ],
+        "dE2000_vs_nominal": 0.22,
+        "dRGB_vs_nominal": [
+          -1.0,
+          -1.0,
+          -1.0
+        ],
+        "ref_rgb": [
+          15.0,
+          234.0,
+          234.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "magenta",
+        "nominal_rgb": [
+          235,
+          16,
+          235
+        ],
+        "got_rgb": [
+          233.0,
+          15.0,
+          234.0
+        ],
+        "dE2000_vs_nominal": 0.416,
+        "dRGB_vs_nominal": [
+          -2.0,
+          -1.0,
+          -1.0
+        ],
+        "ref_rgb": [
+          233.0,
+          15.0,
+          234.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "yellow",
+        "nominal_rgb": [
+          235,
+          235,
+          16
+        ],
+        "got_rgb": [
+          234.0,
+          233.0,
+          15.0
+        ],
+        "dE2000_vs_nominal": 0.448,
+        "dRGB_vs_nominal": [
+          -1.0,
+          -2.0,
+          -1.0
+        ],
+        "ref_rgb": [
+          234.0,
+          233.0,
+          15.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "skin",
+        "nominal_rgb": [
+          191,
+          140,
+          117
+        ],
+        "got_rgb": [
+          190.0,
+          139.0,
+          117.0
+        ],
+        "dE2000_vs_nominal": 0.49,
+        "dRGB_vs_nominal": [
+          -1.0,
+          -1.0,
+          0.0
+        ],
+        "ref_rgb": [
+          190.0,
+          139.0,
+          117.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "orange",
+        "nominal_rgb": [
+          235,
+          128,
+          16
+        ],
+        "got_rgb": [
+          234.0,
+          127.0,
+          16.0
+        ],
+        "dE2000_vs_nominal": 0.326,
+        "dRGB_vs_nominal": [
+          -1.0,
+          -1.0,
+          0.0
+        ],
+        "ref_rgb": [
+          234.0,
+          127.0,
+          16.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "purple",
+        "nominal_rgb": [
+          123,
+          44,
+          173
+        ],
+        "got_rgb": [
+          122.0,
+          42.0,
+          170.0
+        ],
+        "dE2000_vs_nominal": 0.608,
+        "dRGB_vs_nominal": [
+          -1.0,
+          -2.0,
+          -3.0
+        ],
+        "ref_rgb": [
+          122.0,
+          42.0,
+          170.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "teal",
+        "nominal_rgb": [
+          0,
+          128,
+          128
+        ],
+        "got_rgb": [
+          0.0,
+          128.0,
+          128.0
+        ],
+        "dE2000_vs_nominal": 0.0,
+        "dRGB_vs_nominal": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ref_rgb": [
+          0.0,
+          128.0,
+          128.0
+        ],
+        "dE2000_vs_ref": 0.0
+      },
+      {
+        "patch": "pink",
+        "nominal_rgb": [
+          235,
+          120,
+          160
+        ],
+        "got_rgb": [
+          234.0,
+          118.0,
+          159.0
+        ],
+        "dE2000_vs_nominal": 0.498,
+        "dRGB_vs_nominal": [
+          -1.0,
+          -2.0,
+          -1.0
+        ],
+        "ref_rgb": [
+          234.0,
+          118.0,
+          159.0
+        ],
+        "dE2000_vs_ref": 0.0
+      }
+    ],
+    "mean_dE2000_vs_nominal": 0.276,
+    "max_dE2000_vs_nominal": 0.608,
+    "worst_patch": "purple",
+    "probe": {
+      "width": 1920,
+      "height": 1080,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "30",
+      "bit_rate": "31384",
+      "duration": 1.0,
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": null,
+      "color_primaries": null,
+      "bits_per_raw_sample": "8",
+      "audio_streams": []
+    },
+    "mean_dE2000_vs_ref": 0.0,
+    "max_dE2000_vs_ref": 0.0,
+    "signals": {
+      "colour_shift_vs_ref_gt2": false
+    }
+  },
+  "notes": ""
+}

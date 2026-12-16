@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "f2_color_demoeditor_v1.0",
+  "captured_at": "2026-12-16T01:00:00-08:00",
+  "experiment": "color",
+  "app": {
+    "name": "DemoEditor",
+    "version": "1.0",
+    "export_params": "1920x1080 / 30fps / crf18"
+  },
+  "machine": {
+    "platform": "synthetic-fixture",
+    "python": "3.14.3",
+    "gpu": "synthetic"
+  },
+  "input": {
+    "file": "assets/color/source_bars.mp4",
+    "sha256": "3c8bf841465d1ea9b65e7a64b434c10a25a3d98bfa6814e572b1835d19b18450"
+  },
+  "export": {
+    "file": "demoeditor_export.mp4",
+    "sha256": "d630c040b46180abfbe80c83c5c5e329dbc6f5b350009eb3a24dee5e4a1483c6",
+    "probe": {
+      "width": 1920,
+      "height": 1080,
+      "codec": "h264",
+      "bit_rate": "4000000",
+      "audio_streams": []
+    }
+  },
+  "metrics": {
+    "mean_dE2000_vs_ref": 0.3,
+    "max_dE2000_vs_ref": 1.2,
+    "mean_dE2000_vs_nominal": 0.35,
+    "max_dE2000_vs_nominal": 1.4,
+    "signals": {
+      "colour_shift_vs_ref_gt2": false
+    },
+    "probe": {
+      "width": 1920,
+      "height": 1080,
+      "codec": "h264",
+      "bit_rate": "4000000",
+      "audio_streams": []
+    },
+    "custom_metric": 1.0,
+    "custom_score": 5.0
+  },
+  "notes": "baseline (synthetic)"
+}

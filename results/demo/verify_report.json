@@ -1,0 +1,1192 @@
+{
+  "schema": 1,
+  "kind": "verify_report",
+  "generated_at": "2026-12-16T07:33:04-08:00",
+  "fast_mode": false,
+  "environment": {
+    "python": "3.14.3",
+    "platform": "Windows-11-10.0.26320-SP0",
+    "packages": {
+      "numpy": "2.5.0",
+      "cv2": "present",
+      "PIL": "present",
+      "scipy": "1.18.1"
+    },
+    "tools": {
+      "ffmpeg": {
+        "path": "ffmpeg.EXE",
+        "version": "ffmpeg version 8.1.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+      },
+      "ffprobe": {
+        "path": "ffprobe.EXE",
+        "version": "ffprobe version 8.1.1-essentials_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+      }
+    }
+  },
+  "assets": {
+    "present": {
+      "pseudo4k/source_4k.mp4": true,
+      "fps/source_60fps.mp4": true,
+      "color/source_bars.mp4": true,
+      "color/bars_nominal.json": true
+    },
+    "paths": {
+      "pseudo4k/source_4k.mp4": "assets\\pseudo4k\\source_4k.mp4",
+      "fps/source_60fps.mp4": "assets\\fps\\source_60fps.mp4",
+      "color/source_bars.mp4": "assets\\color\\source_bars.mp4",
+      "color/bars_nominal.json": "assets\\color\\bars_nominal.json"
+    },
+    "generated": false
+  },
+  "assertions": [
+    {
+      "case": "preflight:python-deps",
+      "expected": "numpy 可导入（cv2/PIL/scipy 仅记录版本）",
+      "got": "numpy=2.5.0, cv2=present, PIL=present, scipy=1.18.1",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "preflight:ffmpeg/ffprobe",
+      "expected": "两者在 PATH 或 RT_FFMPEG/RT_FFPROBE 可用",
+      "got": "ffmpeg=ffmpeg version 8.1.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers; ffprobe=ffprobe version 8.1.1-essentials_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "preflight:assets",
+      "expected": "source 素材齐全（缺则自动 gen_assets.py all）",
+      "got": "missing=[]; generated=False",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "analyzer-smoke:analyze_audio.py",
+      "expected": "import 成功且 analyze_* 可调用",
+      "got": "OK: analyze_audio",
+      "status": "PASS",
+      "detail": "experiment=audio"
+    },
+    {
+      "case": "analyzer-smoke:analyze_hdr.py",
+      "expected": "import 成功且 analyze_* 可调用",
+      "got": "OK: analyze_hdr",
+      "status": "PASS",
+      "detail": "experiment=hdr"
+    },
+    {
+      "case": "analyzer-smoke:analyze_subs.py",
+      "expected": "import 成功且 analyze_* 可调用",
+      "got": "OK: analyze_subs",
+      "status": "PASS",
+      "detail": "experiment=subs"
+    },
+    {
+      "case": "pseudo4k/true/signal",
+      "expected": "False (deficit > -10 dB)",
+      "got": "False",
+      "status": "PASS",
+      "detail": "hi_deficit_vs_ref_db=0.0 dB, encode 3.28s"
+    },
+    {
+      "case": "pseudo4k/fake/signal",
+      "expected": "True (deficit < -10 dB)",
+      "got": "True",
+      "status": "PASS",
+      "detail": "hi_deficit_vs_ref_db=-15.17 dB, encode 3.02s"
+    },
+    {
+      "case": "pseudo4k/deficit-gap",
+      "expected": "true - fake >= 10 dB",
+      "got": "15.17 dB",
+      "status": "PASS",
+      "detail": "true=0.0 dB, fake=-15.17 dB; hi_vs_low_db: true=-0.03, fake=-15.22"
+    },
+    {
+      "case": "fps/true/repeat_token_ratio",
+      "expected": "< 0.05",
+      "got": "0.0084",
+      "status": "PASS",
+      "detail": "unique_tokens=120, frames=120, encode 0.34s"
+    },
+    {
+      "case": "fps/fake/repeat_token_ratio",
+      "expected": "> 0.30",
+      "got": "0.5126",
+      "status": "PASS",
+      "detail": "unique_tokens=60, frames=120, encode 0.31s"
+    },
+    {
+      "case": "fps/true/effective_content_fps",
+      "expected": "55-65（接近 60）",
+      "got": "59.5",
+      "status": "PASS",
+      "detail": "nominal_fps=60/1"
+    },
+    {
+      "case": "fps/fake/effective_content_fps",
+      "expected": "25-35（约 30）",
+      "got": "29.5",
+      "status": "PASS",
+      "detail": "nominal_fps=60/1"
+    },
+    {
+      "case": "color/true/signal",
+      "expected": "False (mean dE2000_vs_ref <= 2)",
+      "got": "False",
+      "status": "PASS",
+      "detail": "mean_dE2000_vs_ref=0.0, encode 0.27s"
+    },
+    {
+      "case": "color/fake/signal",
+      "expected": "True (mean dE2000_vs_ref > 2)",
+      "got": "True",
+      "status": "PASS",
+      "detail": "mean_dE2000_vs_ref=3.408, encode 0.28s"
+    },
+    {
+      "case": "color/fake/mean_dE2000_vs_ref",
+      "expected": "> 2.0",
+      "got": "3.408",
+      "status": "PASS",
+      "detail": "max_dE2000_vs_ref=5.148, vs_nominal=3.16"
+    },
+    {
+      "case": "schema:audio_fake_clip.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:audio_fake_clip.json",
+      "expected": "True（至少一个信号）",
+      "got": "True (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=fake"
+    },
+    {
+      "case": "demo-recompute:audio_fake_clip.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (64 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_audio"
+    },
+    {
+      "case": "schema:audio_fake_resample.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:audio_fake_resample.json",
+      "expected": "True（至少一个信号）",
+      "got": "True (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=fake"
+    },
+    {
+      "case": "demo-recompute:audio_fake_resample.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (64 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_audio"
+    },
+    {
+      "case": "schema:audio_fake_swap.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:audio_fake_swap.json",
+      "expected": "True（至少一个信号）",
+      "got": "True (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=fake"
+    },
+    {
+      "case": "demo-recompute:audio_fake_swap.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (64 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_audio"
+    },
+    {
+      "case": "schema:audio_true.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:audio_true.json",
+      "expected": "False（不触发）",
+      "got": "False (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=true"
+    },
+    {
+      "case": "demo-recompute:audio_true.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (64 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_audio"
+    },
+    {
+      "case": "schema:color_shift.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:color_shift.json",
+      "expected": "True（至少一个信号）",
+      "got": "True (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=fake"
+    },
+    {
+      "case": "demo-recompute:color_shift.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (8 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_color"
+    },
+    {
+      "case": "schema:color_true.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:color_true.json",
+      "expected": "False（不触发）",
+      "got": "False (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=true"
+    },
+    {
+      "case": "demo-recompute:color_true.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (8 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_color"
+    },
+    {
+      "case": "schema:fps_fake.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:fps_fake.json",
+      "expected": "True（至少一个信号）",
+      "got": "True (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=fake"
+    },
+    {
+      "case": "demo-recompute:fps_fake.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (16 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_fps"
+    },
+    {
+      "case": "schema:fps_true.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:fps_true.json",
+      "expected": "False（不触发）",
+      "got": "False (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=true"
+    },
+    {
+      "case": "demo-recompute:fps_true.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (16 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_fps"
+    },
+    {
+      "case": "schema:hdr_fake.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:hdr_fake.json",
+      "expected": "True（至少一个信号）",
+      "got": "True (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=fake"
+    },
+    {
+      "case": "demo-recompute:hdr_fake.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (66 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_hdr"
+    },
+    {
+      "case": "schema:hdr_true.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:hdr_true.json",
+      "expected": "False（不触发）",
+      "got": "False (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=true"
+    },
+    {
+      "case": "demo-recompute:hdr_true.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (68 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_hdr"
+    },
+    {
+      "case": "schema:hwenc_nvenc_h264.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "schema:hwenc_nvenc_h265.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "schema:hwenc_sw_h264.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "schema:hwenc_sw_h265.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "schema:multigen_chain.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "schema:multigen_clean.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "schema:pseudo4k_fake.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:pseudo4k_fake.json",
+      "expected": "True（至少一个信号）",
+      "got": "True (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=fake"
+    },
+    {
+      "case": "demo-recompute:pseudo4k_fake.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (15 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_pseudo4k"
+    },
+    {
+      "case": "schema:pseudo4k_true.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:pseudo4k_true.json",
+      "expected": "False（不触发）",
+      "got": "False (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=true"
+    },
+    {
+      "case": "demo-recompute:pseudo4k_true.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (15 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_pseudo4k"
+    },
+    {
+      "case": "schema:regression_demo.json",
+      "expected": "record-shaped JSON 的 schema（或显式报告产物跳过）",
+      "got": "SKIP: 非 record 报告产物",
+      "status": "SKIP",
+      "detail": "顶层缺少 app/input/export/metrics/notes 且含报告类键，只做 JSON 可解析性检查"
+    },
+    {
+      "case": "schema:subs_alpha.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-recompute:subs_alpha.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (55 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_subs"
+    },
+    {
+      "case": "schema:subs_font.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-recompute:subs_font.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (55 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_subs"
+    },
+    {
+      "case": "schema:subs_margin.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-recompute:subs_margin.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (55 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_subs"
+    },
+    {
+      "case": "schema:subs_pos.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-recompute:subs_pos.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (55 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_subs"
+    },
+    {
+      "case": "schema:subs_time.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-recompute:subs_time.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (55 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_subs"
+    },
+    {
+      "case": "schema:subs_true.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:subs_true.json",
+      "expected": "False（不触发）",
+      "got": "False (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=true"
+    },
+    {
+      "case": "demo-recompute:subs_true.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (55 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_subs"
+    }
+  ],
+  "demo_records": [
+    {
+      "file": "results\\demo\\audio_fake_clip.json",
+      "experiment": "audio",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\audio\\source.wav",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "fake",
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "True（至少一个信号）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 64,
+        "analyzer": "analyze_audio",
+        "reference_source": "input.file"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\audio_fake_resample.json",
+      "experiment": "audio",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\audio\\source.wav",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "fake",
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "True（至少一个信号）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 64,
+        "analyzer": "analyze_audio",
+        "reference_source": "input.file"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\audio_fake_swap.json",
+      "experiment": "audio",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\audio\\source.wav",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "fake",
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "True（至少一个信号）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 64,
+        "analyzer": "analyze_audio",
+        "reference_source": "input.file"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\audio_true.json",
+      "experiment": "audio",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\audio\\source.wav",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "true",
+        "trigger": false,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "False（不触发）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 64,
+        "analyzer": "analyze_audio",
+        "reference_source": "input.file"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\color_shift.json",
+      "experiment": "color",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\color\\source_bars.mp4",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "fake",
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "True（至少一个信号）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 8,
+        "analyzer": "analyze_color",
+        "reference_source": "input.file"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\color_true.json",
+      "experiment": "color",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\color\\source_bars.mp4",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "true",
+        "trigger": false,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "False（不触发）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 8,
+        "analyzer": "analyze_color",
+        "reference_source": "input.file"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\fps_fake.json",
+      "experiment": "fps",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\fps\\source_60fps.mp4",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "fake",
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "True（至少一个信号）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 16,
+        "analyzer": "analyze_fps",
+        "reference_source": "input.file"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\fps_true.json",
+      "experiment": "fps",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\fps\\source_60fps.mp4",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "true",
+        "trigger": false,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "False（不触发）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 16,
+        "analyzer": "analyze_fps",
+        "reference_source": "input.file"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\hdr_fake.json",
+      "experiment": "hdr",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\hdr\\source_hdr10.mkv",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "fake",
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "True（至少一个信号）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 66,
+        "analyzer": "analyze_hdr",
+        "reference_source": "input.file"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\hdr_true.json",
+      "experiment": "hdr",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\hdr\\source_hdr10.mkv",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "true",
+        "trigger": false,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "False（不触发）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 68,
+        "analyzer": "analyze_hdr",
+        "reference_source": "input.file"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\hwenc_nvenc_h264.json",
+      "experiment": "hwenc",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\hwenc\\source.mp4",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": null,
+        "trigger": false,
+        "trigger_source": "metrics.signals (issue polarity)"
+      },
+      "recompute": {
+        "status": "SKIP",
+        "reason": "没有 experiment='hwenc' 的 analyzer"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\hwenc_nvenc_h265.json",
+      "experiment": "hwenc",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\hwenc\\source.mp4",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": null,
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)"
+      },
+      "recompute": {
+        "status": "SKIP",
+        "reason": "没有 experiment='hwenc' 的 analyzer"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\hwenc_sw_h264.json",
+      "experiment": "hwenc",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\hwenc\\source.mp4",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": null,
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)"
+      },
+      "recompute": {
+        "status": "SKIP",
+        "reason": "没有 experiment='hwenc' 的 analyzer"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\hwenc_sw_h265.json",
+      "experiment": "hwenc",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\hwenc\\source.mp4",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": null,
+        "trigger": false,
+        "trigger_source": "metrics.signals (issue polarity)"
+      },
+      "recompute": {
+        "status": "SKIP",
+        "reason": "没有 experiment='hwenc' 的 analyzer"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\multigen_chain.json",
+      "experiment": "multigen",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\multigen\\source.mp4",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": null,
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)"
+      },
+      "recompute": {
+        "status": "SKIP",
+        "reason": "没有 experiment='multigen' 的 analyzer"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\multigen_clean.json",
+      "experiment": "multigen",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\multigen\\source.mp4",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": null,
+        "trigger": false,
+        "trigger_source": "metrics.signals (issue polarity)"
+      },
+      "recompute": {
+        "status": "SKIP",
+        "reason": "没有 experiment='multigen' 的 analyzer"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\pseudo4k_fake.json",
+      "experiment": "pseudo4k",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\pseudo4k\\source_4k.mp4",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "fake",
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "True（至少一个信号）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 15,
+        "analyzer": "analyze_pseudo4k",
+        "reference_source": "input.file"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\pseudo4k_true.json",
+      "experiment": "pseudo4k",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\pseudo4k\\source_4k.mp4",
+        "source": "input.file"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "true",
+        "trigger": false,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "False（不触发）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 15,
+        "analyzer": "analyze_pseudo4k",
+        "reference_source": "input.file"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\regression_demo.json",
+      "schema_ok": null,
+      "non_record_artifact": true,
+      "reason": "非 record 格式的汇总/对比报告，不适用 record schema",
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\subs_alpha.json",
+      "experiment": "subs",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\subs\\clean.mp4",
+        "source": "record.ref"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": null,
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)"
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 55,
+        "analyzer": "analyze_subs",
+        "reference_source": "record.ref"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\subs_font.json",
+      "experiment": "subs",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\subs\\clean.mp4",
+        "source": "record.ref"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": null,
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)"
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 55,
+        "analyzer": "analyze_subs",
+        "reference_source": "record.ref"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\subs_margin.json",
+      "experiment": "subs",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\subs\\clean.mp4",
+        "source": "record.ref"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": null,
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)"
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 55,
+        "analyzer": "analyze_subs",
+        "reference_source": "record.ref"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\subs_pos.json",
+      "experiment": "subs",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\subs\\clean.mp4",
+        "source": "record.ref"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": null,
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)"
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 55,
+        "analyzer": "analyze_subs",
+        "reference_source": "record.ref"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\subs_time.json",
+      "experiment": "subs",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\subs\\clean.mp4",
+        "source": "record.ref"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": null,
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)"
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 55,
+        "analyzer": "analyze_subs",
+        "reference_source": "record.ref"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\subs_true.json",
+      "experiment": "subs",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "assets\\subs\\clean.mp4",
+        "source": "record.ref"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "true",
+        "trigger": false,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "False（不触发）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 55,
+        "analyzer": "analyze_subs",
+        "reference_source": "record.ref"
+      },
+      "warnings": []
+    }
+  ],
+  "analyzers": {
+    "pseudo4k": "analyze_pseudo4k",
+    "fps": "analyze_fps",
+    "color": "analyze_color",
+    "audio": "analyze_audio",
+    "hdr": "analyze_hdr",
+    "subs": "analyze_subs"
+  },
+  "findings": [],
+  "temp": {
+    "dir": "%TEMP%\\rt_verify_3qx0qzis",
+    "kept": false,
+    "removed": true
+  },
+  "summary": {
+    "assertions": 72,
+    "passed": 71,
+    "failed": 0,
+    "skipped": 1
+  },
+  "overall": "PASS"
+}

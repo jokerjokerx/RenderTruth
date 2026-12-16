@@ -1,0 +1,418 @@
+{
+  "schema": 1,
+  "id": "20261216-060905_hdr_fake",
+  "captured_at": "2026-12-16T06:09:05-08:00",
+  "experiment": "hdr",
+  "app": {
+    "name": "ffmpeg (simulated fake-A SDR 8-bit direct clip)",
+    "version": "8.1.1-essentials_build-www.gyan.dev",
+    "export_params": "zscale direct PQ->BT.709, no tone-map, hard clip; libx265 8-bit CRF16, yuv420p, tags bt709, no ST2086/CLL"
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26320-SP0",
+    "python": "3.14.3",
+    "gpu": "AMD Radeon(TM) Graphics; NVIDIA GeForce RTX 3060 Laptop GPU"
+  },
+  "input": {
+    "file": "assets\\hdr\\source_hdr10.mkv",
+    "sha256": "271ab71d6fda14e5adc2939a8530788c4388c61880762f026e60d71fbc9514cc"
+  },
+  "export": {
+    "file": "assets\\hdr\\export_fakeA_sdr8_bt709.mkv",
+    "sha256": "1f1162b154a3d70bb9fb9535a0427b32a1f3a0459bc3ba9a1127e6190d5bc1eb",
+    "probe": {
+      "width": 1280,
+      "height": 720,
+      "pix_fmt": "yuv420p",
+      "codec": "hevc",
+      "profile": "Main",
+      "bit_rate": "53324",
+      "duration": 2.0,
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "60",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "bits_per_raw_sample": null,
+      "mastering_display": null,
+      "content_light": null,
+      "bit_depth": 8,
+      "chroma_subsampling": "4:2:0",
+      "audio_streams": []
+    }
+  },
+  "metrics": {
+    "probe": {
+      "width": 1280,
+      "height": 720,
+      "pix_fmt": "yuv420p",
+      "codec": "hevc",
+      "profile": "Main",
+      "bit_rate": "53324",
+      "duration": 2.0,
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1",
+      "nb_read_frames": "60",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "bits_per_raw_sample": null,
+      "mastering_display": null,
+      "content_light": null,
+      "bit_depth": 8,
+      "chroma_subsampling": "4:2:0",
+      "audio_streams": []
+    },
+    "decode": {
+      "resolution": [
+        1280,
+        720
+      ],
+      "sample": "middle frame at t=min(0.5, duration/2), fallback first frame",
+      "decoded_pix_fmt": "native codec bit depth, code values rescaled to 10-bit-equivalent for the declared range",
+      "normalization": "limited tv: Y=(code-64)/876, C=(code-512)/896"
+    },
+    "luma": {
+      "normalized_mean": 0.55534,
+      "normalized_std": 0.41112,
+      "normalized_min": 0.09589,
+      "normalized_max": 1.00913,
+      "clip_ratio_ge_0.95": 0.44298,
+      "peak_nits_pq": 10000.0,
+      "p99_nits_pq": 10000.0,
+      "mean_nits_pq": 4464.64,
+      "peak_nits_tagged": 100.0,
+      "mean_nits_tagged": 48.49,
+      "eotf_used": "bt709"
+    },
+    "highlight": {
+      "rect_fraction": [
+        0.546,
+        0.09,
+        0.914,
+        0.33
+      ],
+      "mean_norm": 1.0,
+      "clip_ratio_ge_0.95": 1.0,
+      "peak_nits_tagged": 100.0,
+      "mean_nits_tagged": 100.0
+    },
+    "staircase": [
+      {
+        "bar": 0,
+        "level_nominal": 0.04,
+        "mean_norm": 0.09589,
+        "mean_nits_tagged": 2.14
+      },
+      {
+        "bar": 1,
+        "level_nominal": 0.0967,
+        "mean_norm": 0.13699,
+        "mean_nits_tagged": 3.28
+      },
+      {
+        "bar": 2,
+        "level_nominal": 0.1533,
+        "mean_norm": 0.19178,
+        "mean_nits_tagged": 5.21
+      },
+      {
+        "bar": 3,
+        "level_nominal": 0.21,
+        "mean_norm": 0.26027,
+        "mean_nits_tagged": 8.34
+      },
+      {
+        "bar": 4,
+        "level_nominal": 0.2667,
+        "mean_norm": 0.3379,
+        "mean_nits_tagged": 12.87
+      },
+      {
+        "bar": 5,
+        "level_nominal": 0.3233,
+        "mean_norm": 0.43379,
+        "mean_nits_tagged": 20.01
+      },
+      {
+        "bar": 6,
+        "level_nominal": 0.38,
+        "mean_norm": 0.55251,
+        "mean_nits_tagged": 31.29
+      },
+      {
+        "bar": 7,
+        "level_nominal": 0.4367,
+        "mean_norm": 0.69885,
+        "mean_nits_tagged": 49.08
+      },
+      {
+        "bar": 8,
+        "level_nominal": 0.4933,
+        "mean_norm": 0.87215,
+        "mean_nits_tagged": 75.97
+      },
+      {
+        "bar": 9,
+        "level_nominal": 0.55,
+        "mean_norm": 1.0,
+        "mean_nits_tagged": 100.0
+      },
+      {
+        "bar": 10,
+        "level_nominal": 0.6067,
+        "mean_norm": 1.0,
+        "mean_nits_tagged": 100.0
+      },
+      {
+        "bar": 11,
+        "level_nominal": 0.6633,
+        "mean_norm": 1.0,
+        "mean_nits_tagged": 100.0
+      },
+      {
+        "bar": 12,
+        "level_nominal": 0.72,
+        "mean_norm": 1.0,
+        "mean_nits_tagged": 100.0
+      },
+      {
+        "bar": 13,
+        "level_nominal": 0.7767,
+        "mean_norm": 1.0,
+        "mean_nits_tagged": 100.0
+      },
+      {
+        "bar": 14,
+        "level_nominal": 0.8333,
+        "mean_norm": 1.0,
+        "mean_nits_tagged": 100.0
+      },
+      {
+        "bar": 15,
+        "level_nominal": 0.89,
+        "mean_norm": 1.0,
+        "mean_nits_tagged": 100.0
+      }
+    ],
+    "colour_patches": [
+      {
+        "patch": "red",
+        "mean_code_yuv": [
+          940.0,
+          64.0,
+          960.0
+        ],
+        "mean_norm_Y": 1.0,
+        "chroma_magnitude": 0.70711,
+        "lab_hdr": [
+          6.699,
+          -1.051,
+          9.798
+        ]
+      },
+      {
+        "patch": "green",
+        "mean_code_yuv": [
+          940.0,
+          64.0,
+          64.0
+        ],
+        "mean_norm_Y": 1.0,
+        "chroma_magnitude": 0.70711,
+        "lab_hdr": [
+          6.587,
+          -12.6,
+          9.417
+        ]
+      },
+      {
+        "patch": "blue",
+        "mean_code_yuv": [
+          440.0,
+          960.0,
+          304.0
+        ],
+        "mean_norm_Y": 0.42922,
+        "chroma_magnitude": 0.55126,
+        "lab_hdr": [
+          2.029,
+          1.946,
+          -10.454
+        ]
+      },
+      {
+        "patch": "yellow",
+        "mean_code_yuv": [
+          940.0,
+          64.0,
+          768.0
+        ],
+        "mean_norm_Y": 1.0,
+        "chroma_magnitude": 0.57588,
+        "lab_hdr": [
+          7.879,
+          -3.462,
+          11.521
+        ]
+      },
+      {
+        "patch": "cyan",
+        "mean_code_yuv": [
+          940.0,
+          956.0,
+          64.0
+        ],
+        "mean_norm_Y": 1.0,
+        "chroma_magnitude": 0.70396,
+        "lab_hdr": [
+          7.229,
+          -8.092,
+          -2.798
+        ]
+      },
+      {
+        "patch": "magenta",
+        "mean_code_yuv": [
+          940.0,
+          960.0,
+          960.0
+        ],
+        "mean_norm_Y": 1.0,
+        "chroma_magnitude": 0.70711,
+        "lab_hdr": [
+          5.514,
+          7.189,
+          -5.122
+        ]
+      }
+    ],
+    "vs_ref": {
+      "highlight_delta_e2000": 86.335,
+      "highlight_delta_e2000_p95": 86.335,
+      "colour_patches_delta_e2000": 53.519,
+      "colour_patch_delta_e2000": [
+        {
+          "patch": "red",
+          "dE2000": 47.073
+        },
+        {
+          "patch": "green",
+          "dE2000": 63.447
+        },
+        {
+          "patch": "blue",
+          "dE2000": 27.078
+        },
+        {
+          "patch": "yellow",
+          "dE2000": 74.016
+        },
+        {
+          "patch": "cyan",
+          "dE2000": 64.011
+        },
+        {
+          "patch": "magenta",
+          "dE2000": 45.489
+        }
+      ],
+      "highlight_mean_retention": 1.0046,
+      "peak_nits_retention": 0.0103,
+      "clip_ratio_increased": 0.30493,
+      "luma_code_diff_norm": 0.13465,
+      "chroma_code_diff_norm": 0.06885
+    },
+    "signals": {
+      "bit_depth_degraded": true,
+      "chroma_subsampling_degraded": false,
+      "transfer_changed": true,
+      "primaries_changed": true,
+      "matrix_changed": true,
+      "range_changed": false,
+      "mastering_display_lost": true,
+      "content_light_lost": true,
+      "mastering_display_changed": false,
+      "content_light_changed": false,
+      "highlight_peak_collapsed_vs_ref": true,
+      "highlight_mean_collapsed_vs_ref": false,
+      "highlight_clip_ratio_increased_vs_ref": true,
+      "highlight_delta_e_gt5_vs_ref": true,
+      "colour_delta_e_gt2_vs_ref": true
+    },
+    "thresholds": {
+      "highlight_peak_retention_min": 0.85,
+      "highlight_mean_retention_min": 0.9,
+      "clip_ratio_delta_max": 0.05,
+      "highlight_delta_e_max": 5.0,
+      "colour_delta_e_max": 2.0
+    },
+    "reference": {
+      "probe": {
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p10le",
+        "codec": "hevc",
+        "profile": "Main 10",
+        "bit_rate": "55292",
+        "duration": 2.0,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "nb_read_frames": "60",
+        "color_range": "tv",
+        "color_space": "bt2020nc",
+        "color_transfer": "smpte2084",
+        "color_primaries": "bt2020",
+        "bits_per_raw_sample": null,
+        "mastering_display": {
+          "red_x": "34000/50000",
+          "red_y": "16000/50000",
+          "green_x": "13250/50000",
+          "green_y": "34500/50000",
+          "blue_x": "7500/50000",
+          "blue_y": "3000/50000",
+          "white_point_x": "15635/50000",
+          "white_point_y": "16450/50000",
+          "min_luminance": "1/10000",
+          "max_luminance": "10000000/10000"
+        },
+        "content_light": {
+          "max_content": 1000,
+          "max_average": 400
+        },
+        "bit_depth": 10,
+        "chroma_subsampling": "4:2:0",
+        "audio_streams": []
+      },
+      "luma": {
+        "normalized_mean": 0.42064,
+        "normalized_std": 0.35007,
+        "normalized_min": 0.03767,
+        "normalized_max": 0.99658,
+        "clip_ratio_ge_0.95": 0.13805,
+        "peak_nits_pq": 9678.3,
+        "p99_nits_pq": 9573.48,
+        "mean_nits_pq": 1705.41,
+        "peak_nits_tagged": 9678.3,
+        "mean_nits_tagged": 1705.41,
+        "eotf_used": "smpte2084"
+      },
+      "highlight": {
+        "rect_fraction": [
+          0.546,
+          0.09,
+          0.914,
+          0.33
+        ],
+        "mean_norm": 0.99543,
+        "clip_ratio_ge_0.95": 1.0,
+        "peak_nits_tagged": 9573.48,
+        "mean_nits_tagged": 9573.48
+      }
+    }
+  },
+  "notes": "negative control: HDR->BT.709 direct transfer (no tone-map) and 8-bit BT.709 export. Expect bit_depth_degraded, transfer/primaries/matrix changed, metadata lost, highlight collapse and dE signals true."
+}

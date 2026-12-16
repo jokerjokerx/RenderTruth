@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RenderTruth 实测报告 · hwenc</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-experiment="hwenc">
+<header class="site-header">
+  <div class="brand">
+    <h1><a href="index.html">RenderTruth 实测报告</a></h1>
+    <p class="tagline">视频编辑器渲染真实性实验室 · 静态离线报告（file:// 可直接打开）</p>
+  </div>
+  <nav class="site-nav" aria-label="站点导航"><a href="index.html">全部记录</a></nav>
+</header>
+<div class="page-banner">当前实验：<strong>hwenc</strong> · <a href="index.html">查看全部记录</a></div>
+<main class="layout">
+  <aside id="sidebar" class="sidebar" aria-label="筛选"></aside>
+  <section class="content">
+    <div id="stats" class="stats" aria-live="polite"></div>
+    <div class="toolbar">
+      <span id="result-summary" class="result-summary"></span>
+      <label class="sort-label">排序
+        <select id="sort">
+          <option value="time_desc">时间（新→旧）</option>
+          <option value="time_asc">时间（旧→新）</option>
+          <option value="experiment">实验（名称）</option>
+          <option value="app">软件（名称）</option>
+        </select>
+      </label>
+    </div>
+    <div id="table-wrap"></div>
+    <noscript>
+      <p class="noscript-note">浏览器禁用了脚本：下方是全部记录的静态表，筛选、搜索、排序不可用。</p>
+      <div class="table-scroll"><table class="records fallback"><thead><tr><th>时间</th><th>实验</th><th>软件 / 版本</th><th>导出参数</th><th>关键指标摘要</th><th>信号</th><th>完整 metrics</th></tr></thead><tbody><tr class="record-row"><td>2026-12-16T05:40:32-08:00</td><td><a class="exp-link" href="experiment-hwenc.html">hwenc</a></td><td><div class="app-name">ffmpeg (hevc_nvenc)</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">hevc / 6M / preset=p4 / rc=cbr / gop=250 / yuv420p bt709 tv</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">encoder</span><span class="metric-value">hevc_nvenc</span></span><span class="metric"><span class="metric-label">codec</span><span class="metric-value">hevc</span></span><span class="metric"><span class="metric-label">target_bitrate</span><span class="metric-value">6M</span></span><span class="metric"><span class="metric-label">target_bitrate_bps</span><span class="metric-value">6000000</span></span><span class="metric"><span class="metric-label">actual_bitrate_bps</span><span class="metric-value">6838158</span></span><span class="metric"><span class="metric-label">actual_bitrate_mbps</span><span class="metric-value">6.838</span></span></div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;encoder&quot;: &quot;hevc_nvenc&quot;,
+  &quot;codec&quot;: &quot;hevc&quot;,
+  &quot;target_bitrate&quot;: &quot;6M&quot;,
+  &quot;target_bitrate_bps&quot;: 6000000,
+  &quot;settings&quot;: {
+    &quot;preset&quot;: &quot;p4&quot;,
+    &quot;rate_control&quot;: &quot;cbr&quot;,
+    &quot;gop&quot;: 250,
+    &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+    &quot;color&quot;: &quot;bt709/tv&quot;,
+    &quot;maxrate&quot;: &quot;6M&quot;,
+    &quot;bufsize_bits&quot;: 12000000,
+    &quot;tune&quot;: &quot;hq&quot;
+  },
+  &quot;ffmpeg_command&quot;: [
+    &quot;ffmpeg.EXE&quot;,
+    &quot;-y&quot;,
+    &quot;-hide_banner&quot;,
+    &quot;-loglevel&quot;,
+    &quot;error&quot;,
+    &quot;-nostdin&quot;,
+    &quot;-i&quot;,
+    &quot;assets/hwenc/source.mp4&quot;,
+    &quot;-map&quot;,
+    &quot;0:v:0&quot;,
+    &quot;-an&quot;,
+    &quot;-sn&quot;,
+    &quot;-dn&quot;,
+    &quot;-c:v&quot;,
+    &quot;hevc_nvenc&quot;,
+    &quot;-preset&quot;,
+    &quot;p4&quot;,
+    &quot;-b:v&quot;,
+    &quot;6M&quot;,
+    &quot;-maxrate&quot;,
+    &quot;6M&quot;,
+    &quot;-bufsize&quot;,
+    &quot;12000000&quot;,
+    &quot;-rc&quot;,
+    &quot;cbr&quot;,
+    &quot;-tune&quot;,
+    &quot;hq&quot;,
+    &quot;-minrate&quot;,
+    &quot;6M&quot;,
+    &quot;-g&quot;,
+    &quot;250&quot;,
+    &quot;-pix_fmt&quot;,
+    &quot;yuv420p&quot;,
+    &quot;-colorspace&quot;,
+    &quot;bt709&quot;,
+    &quot;-color_primaries&quot;,
+    &quot;bt709&quot;,
+    &quot;-color_trc&quot;,
+    &quot;bt709&quot;,
+    &quot;-color_range&quot;,
+    &quot;tv&quot;,
+    &quot;-tag:v&quot;,
+    &quot;hvc1&quot;,
+    &quot;-movflags&quot;,
+    &quot;+faststart&quot;,
+    &quot;assets/hwenc/encodes/hwenc_hevc_nvenc_6M_p4_cbr.mp4&quot;
+  ],
+  &quot;encoder_probe&quot;: {
+    &quot;ok&quot;: true,
+    &quot;probe_cmd&quot;: &quot;ffmpeg.EXE -hide_banner -loglevel error -nostdin -f lavfi -i testsrc=duration=0.1:size=1280x720:rate=30 -c:v hevc_nvenc -f null -&quot;,
+    &quot;returncode&quot;: 0,
+    &quot;error&quot;: &quot;&quot;
+  },
+  &quot;actual_bitrate_bps&quot;: 6838158,
+  &quot;actual_bitrate_mbps&quot;: 6.838,
+  &quot;container_bitrate_mbps&quot;: 6.844,
+  &quot;size_bytes&quot;: 2281329,
+  &quot;encode_seconds_runs&quot;: [
+    1.1856,
+    1.1182,
+    1.2343
+  ],
+  &quot;encode_seconds&quot;: 1.1856,
+  &quot;encode_fps&quot;: 67.48,
+  &quot;realtime_multiple&quot;: 2.25,
+  &quot;vmaf&quot;: {
+    &quot;min&quot;: 96.3064,
+    &quot;max&quot;: 100.0,
+    &quot;mean&quot;: 98.9959,
+    &quot;harmonic_mean&quot;: 98.9911,
+    &quot;frames&quot;: 80,
+    &quot;model&quot;: &quot;vmaf_v0.6.1&quot;
+  },
+  &quot;psnr&quot;: {
+    &quot;psnr_y_db&quot;: 33.989704,
+    &quot;psnr_u_db&quot;: 45.147742,
+    &quot;psnr_v_db&quot;: 44.940201,
+    &quot;psnr_avg_db&quot;: 35.583482,
+    &quot;psnr_min_db&quot;: 35.230522,
+    &quot;psnr_max_db&quot;: 39.867127
+  },
+  &quot;ssim&quot;: {
+    &quot;ssim_y&quot;: 0.755164,
+    &quot;ssim_y_db&quot;: 6.111245,
+    &quot;ssim_u&quot;: 0.988106,
+    &quot;ssim_u_db&quot;: 19.246798,
+    &quot;ssim_v&quot;: 0.988399,
+    &quot;ssim_v_db&quot;: 19.354877,
+    &quot;ssim_all&quot;: 0.83286,
+    &quot;ssim_all_db&quot;: 7.769198
+  },
+  &quot;signals&quot;: {
+    &quot;actual_bitrate_within_10pct&quot;: false,
+    &quot;vmaf_ge_90&quot;: true,
+    &quot;psnr_avg_ge_35db&quot;: true
+  }
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T05:40:22-08:00</td><td><a class="exp-link" href="experiment-hwenc.html">hwenc</a></td><td><div class="app-name">ffmpeg (h264_nvenc)</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">h264 / 6M / preset=p4 / rc=cbr / gop=250 / yuv420p bt709 tv</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">encoder</span><span class="metric-value">h264_nvenc</span></span><span class="metric"><span class="metric-label">codec</span><span class="metric-value">h264</span></span><span class="metric"><span class="metric-label">target_bitrate</span><span class="metric-value">6M</span></span><span class="metric"><span class="metric-label">target_bitrate_bps</span><span class="metric-value">6000000</span></span><span class="metric"><span class="metric-label">actual_bitrate_bps</span><span class="metric-value">6175731</span></span><span class="metric"><span class="metric-label">actual_bitrate_mbps</span><span class="metric-value">6.176</span></span></div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;encoder&quot;: &quot;h264_nvenc&quot;,
+  &quot;codec&quot;: &quot;h264&quot;,
+  &quot;target_bitrate&quot;: &quot;6M&quot;,
+  &quot;target_bitrate_bps&quot;: 6000000,
+  &quot;settings&quot;: {
+    &quot;preset&quot;: &quot;p4&quot;,
+    &quot;rate_control&quot;: &quot;cbr&quot;,
+    &quot;gop&quot;: 250,
+    &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+    &quot;color&quot;: &quot;bt709/tv&quot;,
+    &quot;maxrate&quot;: &quot;6M&quot;,
+    &quot;bufsize_bits&quot;: 12000000,
+    &quot;tune&quot;: &quot;hq&quot;
+  },
+  &quot;ffmpeg_command&quot;: [
+    &quot;ffmpeg.EXE&quot;,
+    &quot;-y&quot;,
+    &quot;-hide_banner&quot;,
+    &quot;-loglevel&quot;,
+    &quot;error&quot;,
+    &quot;-nostdin&quot;,
+    &quot;-i&quot;,
+    &quot;assets/hwenc/source.mp4&quot;,
+    &quot;-map&quot;,
+    &quot;0:v:0&quot;,
+    &quot;-an&quot;,
+    &quot;-sn&quot;,
+    &quot;-dn&quot;,
+    &quot;-c:v&quot;,
+    &quot;h264_nvenc&quot;,
+    &quot;-preset&quot;,
+    &quot;p4&quot;,
+    &quot;-b:v&quot;,
+    &quot;6M&quot;,
+    &quot;-maxrate&quot;,
+    &quot;6M&quot;,
+    &quot;-bufsize&quot;,
+    &quot;12000000&quot;,
+    &quot;-rc&quot;,
+    &quot;cbr&quot;,
+    &quot;-tune&quot;,
+    &quot;hq&quot;,
+    &quot;-minrate&quot;,
+    &quot;6M&quot;,
+    &quot;-g&quot;,
+    &quot;250&quot;,
+    &quot;-pix_fmt&quot;,
+    &quot;yuv420p&quot;,
+    &quot;-colorspace&quot;,
+    &quot;bt709&quot;,
+    &quot;-color_primaries&quot;,
+    &quot;bt709&quot;,
+    &quot;-color_trc&quot;,
+    &quot;bt709&quot;,
+    &quot;-color_range&quot;,
+    &quot;tv&quot;,
+    &quot;-movflags&quot;,
+    &quot;+faststart&quot;,
+    &quot;assets/hwenc/encodes/hwenc_h264_nvenc_6M_p4_cbr.mp4&quot;
+  ],
+  &quot;encoder_probe&quot;: {
+    &quot;ok&quot;: true,
+    &quot;probe_cmd&quot;: &quot;ffmpeg.EXE -hide_banner -loglevel error -nostdin -f lavfi -i testsrc=duration=0.1:size=1280x720:rate=30 -c:v h264_nvenc -f null -&quot;,
+    &quot;returncode&quot;: 0,
+    &quot;error&quot;: &quot;&quot;
+  },
+  &quot;actual_bitrate_bps&quot;: 6175731,
+  &quot;actual_bitrate_mbps&quot;: 6.176,
+  &quot;container_bitrate_mbps&quot;: 6.181,
+  &quot;size_bytes&quot;: 2060438,
+  &quot;encode_seconds_runs&quot;: [
+    1.1297,
+    1.1857,
+    1.1739
+  ],
+  &quot;encode_seconds&quot;: 1.1739,
+  &quot;encode_fps&quot;: 68.15,
+  &quot;realtime_multiple&quot;: 2.27,
+  &quot;vmaf&quot;: {
+    &quot;min&quot;: 96.4807,
+    &quot;max&quot;: 100.0,
+    &quot;mean&quot;: 99.0171,
+    &quot;harmonic_mean&quot;: 99.012,
+    &quot;frames&quot;: 80,
+    &quot;model&quot;: &quot;vmaf_v0.6.1&quot;
+  },
+  &quot;psnr&quot;: {
+    &quot;psnr_y_db&quot;: 33.824052,
+    &quot;psnr_u_db&quot;: 42.892801,
+    &quot;psnr_v_db&quot;: 43.970877,
+    &quot;psnr_avg_db&quot;: 35.351832,
+    &quot;psnr_min_db&quot;: 34.715157,
+    &quot;psnr_max_db&quot;: 38.782406
+  },
+  &quot;ssim&quot;: {
+    &quot;ssim_y&quot;: 0.746664,
+    &quot;ssim_y_db&quot;: 5.963031,
+    &quot;ssim_u&quot;: 0.982096,
+    &quot;ssim_u_db&quot;: 17.470558,
+    &quot;ssim_v&quot;: 0.986147,
+    &quot;ssim_v_db&quot;: 18.584413,
+    &quot;ssim_all&quot;: 0.825816,
+    &quot;ssim_all_db&quot;: 7.589929
+  },
+  &quot;signals&quot;: {
+    &quot;actual_bitrate_within_10pct&quot;: true,
+    &quot;vmaf_ge_90&quot;: true,
+    &quot;psnr_avg_ge_35db&quot;: true
+  }
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T05:38:22-08:00</td><td><a class="exp-link" href="experiment-hwenc.html">hwenc</a></td><td><div class="app-name">ffmpeg (libx265)</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">hevc / 6M / preset=medium / rc=vbv_abr / gop=250 / yuv420p bt709 tv</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">encoder</span><span class="metric-value">libx265</span></span><span class="metric"><span class="metric-label">codec</span><span class="metric-value">hevc</span></span><span class="metric"><span class="metric-label">target_bitrate</span><span class="metric-value">6M</span></span><span class="metric"><span class="metric-label">target_bitrate_bps</span><span class="metric-value">6000000</span></span><span class="metric"><span class="metric-label">actual_bitrate_bps</span><span class="metric-value">5807022</span></span><span class="metric"><span class="metric-label">actual_bitrate_mbps</span><span class="metric-value">5.807</span></span></div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;encoder&quot;: &quot;libx265&quot;,
+  &quot;codec&quot;: &quot;hevc&quot;,
+  &quot;target_bitrate&quot;: &quot;6M&quot;,
+  &quot;target_bitrate_bps&quot;: 6000000,
+  &quot;settings&quot;: {
+    &quot;preset&quot;: &quot;medium&quot;,
+    &quot;rate_control&quot;: &quot;vbv_abr&quot;,
+    &quot;gop&quot;: 250,
+    &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+    &quot;color&quot;: &quot;bt709/tv&quot;,
+    &quot;maxrate&quot;: &quot;6M&quot;,
+    &quot;bufsize_bits&quot;: 12000000,
+    &quot;tune&quot;: null
+  },
+  &quot;ffmpeg_command&quot;: [
+    &quot;ffmpeg.EXE&quot;,
+    &quot;-y&quot;,
+    &quot;-hide_banner&quot;,
+    &quot;-loglevel&quot;,
+    &quot;error&quot;,
+    &quot;-nostdin&quot;,
+    &quot;-i&quot;,
+    &quot;assets/hwenc/source.mp4&quot;,
+    &quot;-map&quot;,
+    &quot;0:v:0&quot;,
+    &quot;-an&quot;,
+    &quot;-sn&quot;,
+    &quot;-dn&quot;,
+    &quot;-c:v&quot;,
+    &quot;libx265&quot;,
+    &quot;-preset&quot;,
+    &quot;medium&quot;,
+    &quot;-b:v&quot;,
+    &quot;6M&quot;,
+    &quot;-maxrate&quot;,
+    &quot;6M&quot;,
+    &quot;-bufsize&quot;,
+    &quot;12000000&quot;,
+    &quot;-g&quot;,
+    &quot;250&quot;,
+    &quot;-pix_fmt&quot;,
+    &quot;yuv420p&quot;,
+    &quot;-colorspace&quot;,
+    &quot;bt709&quot;,
+    &quot;-color_primaries&quot;,
+    &quot;bt709&quot;,
+    &quot;-color_trc&quot;,
+    &quot;bt709&quot;,
+    &quot;-color_range&quot;,
+    &quot;tv&quot;,
+    &quot;-tag:v&quot;,
+    &quot;hvc1&quot;,
+    &quot;-movflags&quot;,
+    &quot;+faststart&quot;,
+    &quot;assets/hwenc/encodes/hwenc_libx265_6M_medium.mp4&quot;
+  ],
+  &quot;encoder_probe&quot;: {
+    &quot;ok&quot;: true,
+    &quot;probe_cmd&quot;: &quot;ffmpeg.EXE -hide_banner -loglevel error -nostdin -f lavfi -i testsrc=duration=0.1:size=1280x720:rate=30 -c:v libx265 -f null -&quot;,
+    &quot;returncode&quot;: 0,
+    &quot;error&quot;: &quot;&quot;
+  },
+  &quot;actual_bitrate_bps&quot;: 5807022,
+  &quot;actual_bitrate_mbps&quot;: 5.807,
+  &quot;container_bitrate_mbps&quot;: 5.82,
+  &quot;size_bytes&quot;: 1940024,
+  &quot;encode_seconds_runs&quot;: [
+    6.9581,
+    6.8767,
+    7.9794
+  ],
+  &quot;encode_seconds&quot;: 6.9581,
+  &quot;encode_fps&quot;: 11.5,
+  &quot;realtime_multiple&quot;: 0.38,
+  &quot;vmaf&quot;: {
+    &quot;min&quot;: 94.8862,
+    &quot;max&quot;: 100.0,
+    &quot;mean&quot;: 98.545,
+    &quot;harmonic_mean&quot;: 98.5372,
+    &quot;frames&quot;: 80,
+    &quot;model&quot;: &quot;vmaf_v0.6.1&quot;
+  },
+  &quot;psnr&quot;: {
+    &quot;psnr_y_db&quot;: 33.751448,
+    &quot;psnr_u_db&quot;: 46.228693,
+    &quot;psnr_v_db&quot;: 46.162341,
+    &quot;psnr_avg_db&quot;: 35.390392,
+    &quot;psnr_min_db&quot;: 34.756635,
+    &quot;psnr_max_db&quot;: 36.533701
+  },
+  &quot;ssim&quot;: {
+    &quot;ssim_y&quot;: 0.74713,
+    &quot;ssim_y_db&quot;: 5.971029,
+    &quot;ssim_u&quot;: 0.98913,
+    &quot;ssim_u_db&quot;: 19.637816,
+    &quot;ssim_v&quot;: 0.98969,
+    &quot;ssim_v_db&quot;: 19.867238,
+    &quot;ssim_all&quot;: 0.82789,
+    &quot;ssim_all_db&quot;: 7.64194
+  },
+  &quot;signals&quot;: {
+    &quot;actual_bitrate_within_10pct&quot;: true,
+    &quot;vmaf_ge_90&quot;: true,
+    &quot;psnr_avg_ge_35db&quot;: true
+  }
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T05:25:20-08:00</td><td><a class="exp-link" href="experiment-hwenc.html">hwenc</a></td><td><div class="app-name">ffmpeg (libx264)</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">h264 / 6M / preset=medium / rc=vbv_abr / gop=250 / yuv420p bt709 tv</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">encoder</span><span class="metric-value">libx264</span></span><span class="metric"><span class="metric-label">codec</span><span class="metric-value">h264</span></span><span class="metric"><span class="metric-label">target_bitrate</span><span class="metric-value">6M</span></span><span class="metric"><span class="metric-label">target_bitrate_bps</span><span class="metric-value">6000000</span></span><span class="metric"><span class="metric-label">actual_bitrate_bps</span><span class="metric-value">3803511</span></span><span class="metric"><span class="metric-label">actual_bitrate_mbps</span><span class="metric-value">3.804</span></span></div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;encoder&quot;: &quot;libx264&quot;,
+  &quot;codec&quot;: &quot;h264&quot;,
+  &quot;target_bitrate&quot;: &quot;6M&quot;,
+  &quot;target_bitrate_bps&quot;: 6000000,
+  &quot;settings&quot;: {
+    &quot;preset&quot;: &quot;medium&quot;,
+    &quot;rate_control&quot;: &quot;vbv_abr&quot;,
+    &quot;gop&quot;: 250,
+    &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+    &quot;color&quot;: &quot;bt709/tv&quot;,
+    &quot;maxrate&quot;: &quot;6M&quot;,
+    &quot;bufsize_bits&quot;: 12000000,
+    &quot;tune&quot;: null
+  },
+  &quot;ffmpeg_command&quot;: [
+    &quot;ffmpeg.EXE&quot;,
+    &quot;-y&quot;,
+    &quot;-hide_banner&quot;,
+    &quot;-loglevel&quot;,
+    &quot;error&quot;,
+    &quot;-nostdin&quot;,
+    &quot;-i&quot;,
+    &quot;assets/hwenc/source.mp4&quot;,
+    &quot;-map&quot;,
+    &quot;0:v:0&quot;,
+    &quot;-an&quot;,
+    &quot;-sn&quot;,
+    &quot;-dn&quot;,
+    &quot;-c:v&quot;,
+    &quot;libx264&quot;,
+    &quot;-preset&quot;,
+    &quot;medium&quot;,
+    &quot;-b:v&quot;,
+    &quot;6M&quot;,
+    &quot;-maxrate&quot;,
+    &quot;6M&quot;,
+    &quot;-bufsize&quot;,
+    &quot;12000000&quot;,
+    &quot;-g&quot;,
+    &quot;250&quot;,
+    &quot;-pix_fmt&quot;,
+    &quot;yuv420p&quot;,
+    &quot;-colorspace&quot;,
+    &quot;bt709&quot;,
+    &quot;-color_primaries&quot;,
+    &quot;bt709&quot;,
+    &quot;-color_trc&quot;,
+    &quot;bt709&quot;,
+    &quot;-color_range&quot;,
+    &quot;tv&quot;,
+    &quot;-movflags&quot;,
+    &quot;+faststart&quot;,
+    &quot;assets/hwenc/encodes/hwenc_libx264_6M_medium.mp4&quot;
+  ],
+  &quot;encoder_probe&quot;: {
+    &quot;ok&quot;: true,
+    &quot;probe_cmd&quot;: &quot;ffmpeg.EXE -hide_banner -loglevel error -nostdin -f lavfi -i testsrc=duration=0.1:size=1280x720:rate=30 -c:v libx264 -f null -&quot;,
+    &quot;returncode&quot;: 0,
+    &quot;error&quot;: &quot;&quot;
+  },
+  &quot;actual_bitrate_bps&quot;: 3803511,
+  &quot;actual_bitrate_mbps&quot;: 3.804,
+  &quot;container_bitrate_mbps&quot;: 3.809,
+  &quot;size_bytes&quot;: 1269667,
+  &quot;encode_seconds_runs&quot;: [
+    2.4183,
+    2.4173,
+    2.6146
+  ],
+  &quot;encode_seconds&quot;: 2.4183,
+  &quot;encode_fps&quot;: 33.08,
+  &quot;realtime_multiple&quot;: 1.1,
+  &quot;vmaf&quot;: {
+    &quot;min&quot;: 94.6054,
+    &quot;max&quot;: 98.328,
+    &quot;mean&quot;: 97.1855,
+    &quot;harmonic_mean&quot;: 97.1822,
+    &quot;frames&quot;: 80,
+    &quot;model&quot;: &quot;vmaf_v0.6.1&quot;
+  },
+  &quot;psnr&quot;: {
+    &quot;psnr_y_db&quot;: 33.262333,
+    &quot;psnr_u_db&quot;: 44.363419,
+    &quot;psnr_v_db&quot;: 44.070483,
+    &quot;psnr_avg_db&quot;: 34.852259,
+    &quot;psnr_min_db&quot;: 34.402494,
+    &quot;psnr_max_db&quot;: 36.247871
+  },
+  &quot;ssim&quot;: {
+    &quot;ssim_y&quot;: 0.737246,
+    &quot;ssim_y_db&quot;: 5.804513,
+    &quot;ssim_u&quot;: 0.984956,
+    &quot;ssim_u_db&quot;: 18.226443,
+    &quot;ssim_v&quot;: 0.986604,
+    &quot;ssim_v_db&quot;: 18.730203,
+    &quot;ssim_all&quot;: 0.820091,
+    &quot;ssim_all_db&quot;: 7.44947
+  },
+  &quot;signals&quot;: {
+    &quot;actual_bitrate_within_10pct&quot;: false,
+    &quot;vmaf_ge_90&quot;: true,
+    &quot;psnr_avg_ge_35db&quot;: false
+  }
+}</pre></details></td></tr></tbody></table></div>
+    </noscript>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

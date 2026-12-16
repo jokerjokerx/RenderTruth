@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "tool": "tools/regress.py",
+  "generated_at": "2026-12-16T05:42:31-08:00",
+  "old": "docs\\regression-demo\\fixtures\\fixture3_unpaired\\old\\record.json",
+  "new": "docs\\regression-demo\\fixtures\\fixture3_unpaired\\new\\record.json",
+  "thresholds": {
+    "file": "docs\\regression-demo\\thresholds.json",
+    "default": {
+      "abs": 0.1,
+      "rel": 0.05
+    },
+    "metrics": {
+      "mean_dE2000_vs_ref": {
+        "abs": 2.0,
+        "rel": null
+      },
+      "max_dE2000_vs_ref": {
+        "abs": 2.0,
+        "rel": null
+      },
+      "mean_dE2000_vs_nominal": {
+        "abs": 2.0,
+        "rel": null
+      },
+      "max_dE2000_vs_nominal": {
+        "abs": 2.0,
+        "rel": null
+      },
+      "hi_retention_vs_ref_db": {
+        "abs": 0.5,
+        "rel": null
+      },
+      "hi_deficit_vs_ref_db": {
+        "abs": 0.5,
+        "rel": null
+      },
+      "effective_content_fps": {
+        "abs": 0.5,
+        "rel": 0.02
+      },
+      "repeat_token_ratio": {
+        "abs": 0.02,
+        "rel": null
+      },
+      "pixel_duplicate_ratio": {
+        "abs": 0.02,
+        "rel": null
+      }
+    },
+    "ignore": [
+      "*.got_rgb",
+      "*.nominal_rgb",
+      "*.ref_rgb",
+      "*.dRGB_vs_nominal"
+    ],
+    "info": [
+      "custom_score"
+    ]
+  },
+  "summary": {
+    "old_valid_records": 1,
+    "new_valid_records": 1,
+    "paired": 0,
+    "unpaired": 2,
+    "pairs_with_regression": 0,
+    "regressions": 0,
+    "signal_regressions": 0,
+    "numeric_regressions": 0,
+    "verdict": "ok"
+  },
+  "pairs": [],
+  "unpaired": [
+    {
+      "side": "new",
+      "experiment": "color",
+      "app": "DemoEditor",
+      "version": "2.0",
+      "input": "sha:3c8bf841465d1ea9b65e7a64b434c10a25a3d98bfa6814e572b1835d19b18450",
+      "export": "demoeditor_export_v2.mp4",
+      "file": "docs\\regression-demo\\fixtures\\fixture3_unpaired\\new\\record.json"
+    },
+    {
+      "side": "old",
+      "experiment": "color",
+      "app": "DemoEditor",
+      "version": "1.0",
+      "input": "sha:3c8bf841465d1ea9b65e7a64b434c10a25a3d98bfa6814e572b1835d19b18450",
+      "export": "demoeditor_export.mp4",
+      "file": "docs\\regression-demo\\fixtures\\fixture3_unpaired\\old\\record.json"
+    }
+  ],
+  "regressions": [],
+  "duplicates": [],
+  "info": {
+    "skipped_files": []
+  }
+}
