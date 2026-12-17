@@ -84,7 +84,7 @@ python tools/exp_multigen.py --generations 1 --crf 15 --tag clean --out results/
 
 | 读数 | 含义 |
 |---|---|
-| gen1 PSNR-Y 只有 38.7 dB，而 gen1→gen10 只再掉 0.9 dB | 首次导出（crf20）是主要损失；多代损失是叠加在之上的小幅累积 |
+| gen1 PSNR-Y 只有 38.7 dB，而 gen1→gen10 只再掉 0.9 dB | 相对读数：相对 source，首代差距大、后续累积漂移小；不能把 source 自身 crf8 的编码损失计入「首代损失」 |
 | gen1→genN PSNR-Y 累计 > 0.5 dB，每步 0.1–0.2 dB | 逐代累积损失成立 → `generation_loss_gt_0.5db` |
 | gen2..genN 的 vs_prev PSNR-Y 很高（48–54 dB）但 VMAF/SSIM 仍持续微降 | 每一代相对上一代变化很小，但相对 source 的误差在缓慢叠加；不要只看 vs_prev |
 | VMAF 在 95+ 平台小幅波动（<1 分） | x264 crf20 下 VMAF 不敏感；VMAF 掉 2 分以上要更高压缩/更多代 |
@@ -99,12 +99,12 @@ python tools/exp_multigen.py --generations 1 --crf 15 --tag clean --out results/
 | chain（10 代 crf20） | 0.8996 | 0.8347 | 0.9792 | `generation_loss_gt_0.5db=true`, `banding_risk=true` |
 | 隔离性检查：chain crf30（`assets/multigen/chain_crf30.json`） | 0.0724 | 2.8076 | 2.0890 | `vmaf_drop_gt_2=true`, `bitrate_inflation=true`（此时 PSNR 信号反而不触发） |
 
-crf30 这一组说明：同一套信号在更低质量档位上 VMAF/码率会翻转；`generation_loss_gt_0.5db` 不触发是因为相对 source 的 PSNR 已被第一代量化误差主导（32.26 → 32.19），这是饱和效应，不是「无损失」。
+crf30 这一组说明：同一套信号在更低质量档位上 VMAF/码率会翻转；`generation_loss_gt_0.5db` 不触发是因为相对 source 的 PSNR 已被第一代量化误差主导（32.26 → 32.19），是阈值/基线原因，不是「无损失」。
 
 ## 已知陷阱
 
-- **PSNR 对 source 会饱和**：gen1 已经把 PSNR 拉到 38.7 dB，后面每代只掉 ~0.1 dB；阈值灵敏度与源编码 crf（基线 PSNR 高度）强相关。判据应比较「gen1 vs genN」，而不是「source vs genN」，否则把首次导出损失混进了多代损失。
-- **VMAF 饱和**：crf20 时 VMAF 在 94.9–95.7 之间，10 代只掉 0.83 分，`vmaf_drop_gt_2` 不触发。不要因为 VMAF 没动就认为没有退化（PSNR/SSIM 都在掉）。
+- **PSNR 基线偏高会使阈值不敏感**：gen1 已经把相对 source 的 PSNR 拉到 38.7 dB，后面每代只掉 ~0.1 dB；本文只测了单一 source（crf8），未做 source CRF 扫描，可能与源编码 baseline 高度有关。判据应比较「gen1 vs genN」，而不是「source vs genN」，否则把首次导出损失混进了多代损失。
+- **VMAF 未达阈值**：crf20 时 VMAF 在 94.9–95.7 之间，10 代只掉 0.83 分，`vmaf_drop_gt_2` 不触发；不要因为 VMAF 没动就认为没有退化（PSNR/SSIM 都在掉）。
 - **SSIM 饱和**：0.955–0.962 区间，10 代掉 0.0069；平面渐变+噪声源对 SSIM 不敏感。
 - **码率不等同画质**：crf20 下码率逐代略降（28.75→28.15 Mbps，-2%），因为先被平滑的噪声让后一代更好压。若只盯「码率膨胀」会漏掉退化。
 - **色带代理的低置信度**：ramp ROI 虽无噪声，但经 crf20 的 8-bit 量化后，平台长度只用 p95 单值跳变（4→5.5→6）区分；0.1 级的差异靠整数像素不可靠。只当提示，不作为硬门限；后续应换更平的 ramp 图案（更多像素/级）。

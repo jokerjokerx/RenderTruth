@@ -28,19 +28,19 @@
 | 4 | HDR | 位深/传递/原色/矩阵、ST2086、MaxCLL、高光裁切 | 真 0 条；SDR 8-bit 直切 10 条；仅去元数据 2 条；错标签 8 条 | `analyze_hdr.py F --ref R` · [04](specs/04-hdr.md) |
 | 5 | 音频 | 重采样/高频滚降/削波/声道交换 | 真 0 条；重采样 `hf −15.5 dB, bw −1453 Hz`；削波 `clip_ratio 0.184`；swap `cross 1.0` | `analyze_audio.py F --ref R` · [05](specs/05-audio.md) |
 | 6 | 多次编辑导出 | N 次重编码的画质漂移、码率膨胀 | 单代 `PSNR-Y 43.65`；10 代 crf20 `−0.90 dB / VMAF −0.83`；crf30 `VMAF −2.81, 码率 ×2.09` | `exp_multigen.py` · [06](specs/06-multigen.md) |
-| 7 | 硬件编码 | NVENC vs 软件编码（同目标码率） | x264 `3.804 Mbps / VMAF 97.19 / 34.85 dB`；nvenc `6.176 / 99.02 / 35.35`（码率不等，见 spec） | `exp_hwenc.py` · [07](specs/07-hwenc.md) |
-| 8 | 字幕渲染 | 时间轴、位置、透明度、字体回退 | clean `all_clear`；时间 `+400 ms`、位置 `dx −505 / dy −160`、alpha `ratio 0.478`、字体缺失回退 Arial（SHA 相等） | `analyze_subs.py` · [08](specs/08-subtitles.md) |
+| 7 | 硬件编码 | NVENC vs 软件编码（同目标码率） | x264 `3.804 Mbps / VMAF 97.19 / 34.85 dB`；nvenc-H.264 `6.176 / 99.02 / 35.35`（码率不等，见 spec） | `exp_hwenc.py` · [07](specs/07-hwenc.md) |
+| 8 | 字幕渲染 | 时间轴、位置、透明度、字体回退、整段缺失 | clean `all_clear`；时间 `+400 ms`、位置 `dx −505 / dy −160`、alpha `ratio 0.478`、字体缺失回退 Arial（SHA 相等）；缺 cue/无字幕轨 `missing_cue`（coverage 0.5 / 0.0） | `analyze_subs.py` · [08](specs/08-subtitles.md) |
 | 9 | 版本回归 | 同一素材新旧版本记录 diff | 3 组夹具：信号翻转 `exit 1`；小漂移 `exit 0`；未配对 `exit 0` 不误报 | `regress.py` · [09](specs/09-version-regression.md) |
 
 ## 端到端验证与报告站
 
 ```powershell
-python tools/verify_all.py        # 当前：71 PASS / 0 FAIL / 1 SKIP -> PASS
+python tools/verify_all.py        # 当前：77 PASS / 0 FAIL / 1 SKIP -> PASS
 python tools/verify_all.py --fast # 开发期快速检查
-python tools/build_site.py        # -> site/（当前 24 条记录、8 个实验、19 个软件名）
+python tools/build_site.py        # -> site/（当前 26 条记录、8 个实验、19 个软件名）
 ```
 
-- `verify_all.py`：素材预检、schema/sha256、signals 布尔性、文件名极性一致性、analyzer 重算一致（`abs ≤ max(0.05, 2%)`）、自发现 `analyze_*.py`。报告写入 `results/demo/verify_report.json`；新增实验只需按约定添 `analyze_<exp>.py` 即被自动发现（硬断言模板见 [docs/verify.md](docs/verify.md)）。
+- `verify_all.py`：素材预检、schema/sha256、signals 布尔性、文件名极性一致性、analyzer 重算一致（`abs ≤ max(0.05, 2%)`）、自发现 `analyze_*.py`。报告写入 `results/demo/verify_report.json`；新增实验只需按约定添 `analyze_<exp>.py` 即被自动发现（硬断言模板见 [docs/verify.md](docs/verify.md)）。重算覆盖有独立 analyzer 的实验（pseudo4k/fps/color/hdr/audio/subs）；`hwenc`/`multigen` 目前仅做 schema 校验，其对比指标由 `exp_*.py` 自行复算。
 - `build_site.py`：把 `results/**/*.json` 的记录生成**完全离线**的静态报告站（`file://` 可开），含按实验/软件/版本/信号筛选、搜索、排序、行内展开完整 metrics JSON；`node --check site/app.js` 与 `node --check site/data.js` 通过。用法与发布见 [docs/report-site.md](docs/report-site.md)。
 
 ## 目录
@@ -76,7 +76,7 @@ RenderTruth/
 
 ```powershell
 cd RenderTruth
-python tools/gen_assets.py all        # 需要 ffmpeg/ffprobe、numpy；hdr/subs 还需对应字体
+python tools/gen_assets.py all        # 需要 ffmpeg/ffprobe、numpy；subs 还需字体；会同时重建内置三项的 demo 导出夹具
 python tools/analyze.py fps assets/fps/source_60fps.mp4
 python tools/verify_all.py
 python tools/build_site.py
@@ -112,9 +112,9 @@ python tools/record.py --experiment color --app "CapCut" --version "6.0" `
 
 - 当前 demo 是 **ffmpeg 模拟导出**，不是剪映/Premiere/达芬奇的实测；它们只证明判据能翻转，不代表任何实际软件的结论。
 - HDR：x265/ffmpeg 在本机把 ST2086/MaxCLL 夹到 1000 nits，>1000 nits 元数据须另用支持的工具验证；素材逐帧相同，P 帧偏乐观。
-- 硬编：libx264 实际只到 3.804 Mbps（目标 6M 的 63%），nvenc 6.176 Mbps；**码率不等，不能直接当"NVENC 效率更高"**；80 帧短片，耗时不外推长片。
-- 多次导出：crf20 下 VMAF/码率信号是饱和而非无退化；crf30 才翻转；banding 只是低置信度代理。
-- 字幕：`font_fallback` 实为"渲染字形与名义字体不同"，显式 Arial 也会命中；阈值校准于 1280×720。
+- 硬编：libx264 实际只到 3.804 Mbps（目标 6M 的 63%），nvenc-H.264 6.176 Mbps；**码率不等，不能直接当"NVENC 效率更高"**；80 帧短片，耗时不外推长片。
+- 多次导出：crf20 下 VMAF/码率信号未达阈值（不是"无退化"）；crf30 才翻转；banding 只是低置信度代理。
+- 字幕：`font_fallback` 实为"渲染字形与名义字体不同"，显式 Arial 也会命中；`missing_cue` 只在有期望 cue 却检不到时触发（coverage<1.0）；阈值校准于 1280×720；`subs_true` 是与参考同文件的零差异自检，真正阴性由各 fake 配置与 harness 自造样例证明；clean 基准依赖本机 `msyh.ttc`/`arial.ttf`。
 - 音频：有损编码低通可能误报高频判据（低码率需同 codec 对照）；AAC 256k/48k 实测未触发。
 - 所有 demo 报告由 ffmpeg 模拟链路生成，`assets/` 不入库（`.gitignore`），可用 `python tools/gen_assets.py all` 重建。记录中的输入/导出路径在公开版本中已改写为仓库相对路径。
 

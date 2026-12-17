@@ -5,9 +5,17 @@ Generates (under assets/):
   pseudo4k/source_4k.mp4          3840x2160 30fps 1s, flat-spectrum luma noise
   pseudo4k/source_1080.mp4        1920x1080 30fps 1s, flat-spectrum noise, 1080p grid
   pseudo4k/upscale_reference.mp4  source_4k -> 1080p -> bicubic 4K (simulated fake 4K)
+  pseudo4k/_true_export.mp4       simulated true 4K export (demo fixture)
   fps/source_60fps.mp4            1280x720 60fps 2s, per-frame unique 10-bit token
+  fps/_true_60fps.mp4             simulated true 60fps export (demo fixture)
+  fps/_fake_60fps.mp4             simulated 30fps->60fps duplicate export (demo fixture)
   color/source_bars.mp4           1920x1080 30fps 1s, 16 patches
+  color/_shifted.mp4              simulated gamma/brightness shift (demo fixture)
   color/bars_nominal.json         patch name -> nominal RGB
+
+`all` then chains the plugin generators (gen_audio --demo-exports, gen_hdr
+--assets-only, gen_subs all), so every asset used by the analyzable demo
+records in results/demo/ exists after one command.
 
 Usage:  python tools/gen_assets.py all
 """
@@ -85,6 +93,12 @@ def gen_pseudo4k():
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
         "-color_range", "tv", str(out / "upscale_reference.mp4"),
     ])
+    # Simulated true 4K export; flags reproduce results/demo/pseudo4k_true.json.
+    run([
+        exe("ffmpeg"), "-y", "-loglevel", "error", "-i", str(out / "source_4k.mp4"),
+        "-c:v", "libx264", "-preset", "fast", "-crf", "12", "-pix_fmt", "yuv420p",
+        str(out / "_true_export.mp4"),
+    ])
     print("pseudo4k assets ->", out)
 
 
@@ -110,6 +124,20 @@ def gen_fps():
     out = ASSETS / "fps"
     frames = (fps_frame(n) for n in range(120))
     write_clip(out / "source_60fps.mp4", frames, FPS_W, FPS_H, 60, crf=12, gop=60)
+    src = str(out / "source_60fps.mp4")
+    # Simulated true 60fps export and 30fps-content-duplicated-to-60 export;
+    # flags reproduce results/demo/fps_true.json and fps_fake.json.
+    run([
+        exe("ffmpeg"), "-y", "-loglevel", "error", "-i", src,
+        "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
+        "-r", "60", str(out / "_true_60fps.mp4"),
+    ])
+    run([
+        exe("ffmpeg"), "-y", "-loglevel", "error", "-i", src,
+        "-vf", "fps=30", "-r", "60",
+        "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
+        str(out / "_fake_60fps.mp4"),
+    ])
     print("fps assets ->", out)
 
 
@@ -127,6 +155,13 @@ def gen_color():
     out.mkdir(parents=True, exist_ok=True)
     fr = color_frame()
     write_clip(out / "source_bars.mp4", (fr for _ in range(30)), 1920, 1080, 30, crf=8, gop=30)
+    # Simulated gamma/brightness-shifted export; flags reproduce color_shift.json.
+    run([
+        exe("ffmpeg"), "-y", "-loglevel", "error", "-i", str(out / "source_bars.mp4"),
+        "-vf", "eq=gamma=1.08:brightness=0.02",
+        "-c:v", "libx264", "-preset", "fast", "-crf", "12", "-pix_fmt", "yuv420p",
+        str(out / "_shifted.mp4"),
+    ])
     (out / "bars_nominal.json").write_text(
         json.dumps({n: list(c) for n, c in PATCHES}, indent=2), encoding="utf-8"
     )
@@ -151,9 +186,13 @@ def main():
         extras = []
     else:
         extras = [a.which]
+    # Extra generators take flags: gen_subs needs a sub-command, gen_audio only
+    # renders demo exports on request, and gen_hdr --assets-only avoids
+    # rewriting its tracked results JSON while regenerating assets.
+    extra_args = {"audio": ["--demo-exports"], "hdr": ["--assets-only"], "subs": ["all"]}
     for exp in extras:
         script = Path(__file__).resolve().parent / f"gen_{exp}.py"
-        r = subprocess.run([sys.executable, str(script)])
+        r = subprocess.run([sys.executable, str(script), *extra_args.get(exp, [])])
         if r.returncode != 0:
             raise SystemExit(f"gen_{exp}.py exited {r.returncode}")
 

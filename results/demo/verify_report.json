@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "kind": "verify_report",
-  "generated_at": "2026-12-16T07:33:04-08:00",
+  "generated_at": "2026-12-16T08:18:49-08:00",
   "fast_mode": false,
   "environment": {
     "python": "3.14.3",
@@ -14,11 +14,11 @@
     },
     "tools": {
       "ffmpeg": {
-        "path": "ffmpeg.EXE",
+        "path": "C:\\Users\\1\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg.Essentials_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-8.1.1-essentials_build\\bin\\ffmpeg.EXE",
         "version": "ffmpeg version 8.1.1-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
       },
       "ffprobe": {
-        "path": "ffprobe.EXE",
+        "path": "C:\\Users\\1\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg.Essentials_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-8.1.1-essentials_build\\bin\\ffprobe.EXE",
         "version": "ffprobe version 8.1.1-essentials_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
       }
     }
@@ -31,10 +31,10 @@
       "color/bars_nominal.json": true
     },
     "paths": {
-      "pseudo4k/source_4k.mp4": "assets\\pseudo4k\\source_4k.mp4",
-      "fps/source_60fps.mp4": "assets\\fps\\source_60fps.mp4",
-      "color/source_bars.mp4": "assets\\color\\source_bars.mp4",
-      "color/bars_nominal.json": "assets\\color\\bars_nominal.json"
+      "pseudo4k/source_4k.mp4": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\pseudo4k\\source_4k.mp4",
+      "fps/source_60fps.mp4": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\fps\\source_60fps.mp4",
+      "color/source_bars.mp4": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\color\\source_bars.mp4",
+      "color/bars_nominal.json": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\color\\bars_nominal.json"
     },
     "generated": false
   },
@@ -86,14 +86,14 @@
       "expected": "False (deficit > -10 dB)",
       "got": "False",
       "status": "PASS",
-      "detail": "hi_deficit_vs_ref_db=0.0 dB, encode 3.28s"
+      "detail": "hi_deficit_vs_ref_db=0.0 dB, encode 3.31s"
     },
     {
       "case": "pseudo4k/fake/signal",
       "expected": "True (deficit < -10 dB)",
       "got": "True",
       "status": "PASS",
-      "detail": "hi_deficit_vs_ref_db=-15.17 dB, encode 3.02s"
+      "detail": "hi_deficit_vs_ref_db=-15.17 dB, encode 3.06s"
     },
     {
       "case": "pseudo4k/deficit-gap",
@@ -107,7 +107,7 @@
       "expected": "< 0.05",
       "got": "0.0084",
       "status": "PASS",
-      "detail": "unique_tokens=120, frames=120, encode 0.34s"
+      "detail": "unique_tokens=120, frames=120, encode 0.35s"
     },
     {
       "case": "fps/fake/repeat_token_ratio",
@@ -135,14 +135,14 @@
       "expected": "False (mean dE2000_vs_ref <= 2)",
       "got": "False",
       "status": "PASS",
-      "detail": "mean_dE2000_vs_ref=0.0, encode 0.27s"
+      "detail": "mean_dE2000_vs_ref=0.0, encode 0.25s"
     },
     {
       "case": "color/fake/signal",
       "expected": "True (mean dE2000_vs_ref > 2)",
       "got": "True",
       "status": "PASS",
-      "detail": "mean_dE2000_vs_ref=3.408, encode 0.28s"
+      "detail": "mean_dE2000_vs_ref=3.408, encode 0.26s"
     },
     {
       "case": "color/fake/mean_dE2000_vs_ref",
@@ -462,7 +462,49 @@
     {
       "case": "demo-recompute:subs_alpha.json",
       "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
-      "got": "OK (55 leaves)",
+      "got": "OK (61 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_subs"
+    },
+    {
+      "case": "schema:subs_fake_nosubs.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:subs_fake_nosubs.json",
+      "expected": "True（至少一个信号）",
+      "got": "True (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=fake"
+    },
+    {
+      "case": "demo-recompute:subs_fake_nosubs.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (50 leaves)",
+      "status": "PASS",
+      "detail": "analyzer=analyze_subs"
+    },
+    {
+      "case": "schema:subs_fake_partial.json",
+      "expected": "schema==1 + 必填键 + sha256 64hex + signals bool",
+      "got": "OK",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "case": "demo-consistency:subs_fake_partial.json",
+      "expected": "True（至少一个信号）",
+      "got": "True (via metrics.signals (issue polarity))",
+      "status": "PASS",
+      "detail": "filename kind=fake"
+    },
+    {
+      "case": "demo-recompute:subs_fake_partial.json",
+      "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
+      "got": "OK (61 leaves)",
       "status": "PASS",
       "detail": "analyzer=analyze_subs"
     },
@@ -476,7 +518,7 @@
     {
       "case": "demo-recompute:subs_font.json",
       "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
-      "got": "OK (55 leaves)",
+      "got": "OK (61 leaves)",
       "status": "PASS",
       "detail": "analyzer=analyze_subs"
     },
@@ -490,7 +532,7 @@
     {
       "case": "demo-recompute:subs_margin.json",
       "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
-      "got": "OK (55 leaves)",
+      "got": "OK (61 leaves)",
       "status": "PASS",
       "detail": "analyzer=analyze_subs"
     },
@@ -504,7 +546,7 @@
     {
       "case": "demo-recompute:subs_pos.json",
       "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
-      "got": "OK (55 leaves)",
+      "got": "OK (61 leaves)",
       "status": "PASS",
       "detail": "analyzer=analyze_subs"
     },
@@ -518,7 +560,7 @@
     {
       "case": "demo-recompute:subs_time.json",
       "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
-      "got": "OK (55 leaves)",
+      "got": "OK (61 leaves)",
       "status": "PASS",
       "detail": "analyzer=analyze_subs"
     },
@@ -539,7 +581,7 @@
     {
       "case": "demo-recompute:subs_true.json",
       "expected": "重算 metrics 与记录一致（abs<=max(0.05, 2%)）",
-      "got": "OK (55 leaves)",
+      "got": "OK (61 leaves)",
       "status": "PASS",
       "detail": "analyzer=analyze_subs"
     }
@@ -552,7 +594,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\audio\\source.wav",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\audio\\source.wav",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -579,7 +621,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\audio\\source.wav",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\audio\\source.wav",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -606,7 +648,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\audio\\source.wav",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\audio\\source.wav",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -633,7 +675,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\audio\\source.wav",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\audio\\source.wav",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -660,7 +702,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\color\\source_bars.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\color\\source_bars.mp4",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -687,7 +729,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\color\\source_bars.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\color\\source_bars.mp4",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -714,7 +756,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\fps\\source_60fps.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\fps\\source_60fps.mp4",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -741,7 +783,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\fps\\source_60fps.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\fps\\source_60fps.mp4",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -768,11 +810,11 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\hdr\\source_hdr10.mkv",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\hdr\\source_hdr10.mkv",
         "source": "input.file"
       },
-      "sha256_export_matches": true,
-      "sha256_input_matches": true,
+      "sha256_export_matches": false,
+      "sha256_input_matches": false,
       "consistency": {
         "name_kind": "fake",
         "trigger": true,
@@ -786,7 +828,10 @@
         "analyzer": "analyze_hdr",
         "reference_source": "input.file"
       },
-      "warnings": []
+      "warnings": [
+        "export 记录 sha256 与实际文件不一致（文件可能在记录后被替换）",
+        "input 记录 sha256 与实际文件不一致（文件可能在记录后被替换）"
+      ]
     },
     {
       "file": "results\\demo\\hdr_true.json",
@@ -795,11 +840,11 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\hdr\\source_hdr10.mkv",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\hdr\\source_hdr10.mkv",
         "source": "input.file"
       },
-      "sha256_export_matches": true,
-      "sha256_input_matches": true,
+      "sha256_export_matches": false,
+      "sha256_input_matches": false,
       "consistency": {
         "name_kind": "true",
         "trigger": false,
@@ -813,7 +858,10 @@
         "analyzer": "analyze_hdr",
         "reference_source": "input.file"
       },
-      "warnings": []
+      "warnings": [
+        "export 记录 sha256 与实际文件不一致（文件可能在记录后被替换）",
+        "input 记录 sha256 与实际文件不一致（文件可能在记录后被替换）"
+      ]
     },
     {
       "file": "results\\demo\\hwenc_nvenc_h264.json",
@@ -822,7 +870,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\hwenc\\source.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\hwenc\\source.mp4",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -845,7 +893,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\hwenc\\source.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\hwenc\\source.mp4",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -868,7 +916,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\hwenc\\source.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\hwenc\\source.mp4",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -891,7 +939,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\hwenc\\source.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\hwenc\\source.mp4",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -914,7 +962,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\multigen\\source.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\multigen\\source.mp4",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -937,7 +985,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\multigen\\source.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\multigen\\source.mp4",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -960,7 +1008,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\pseudo4k\\source_4k.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\pseudo4k\\source_4k.mp4",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -987,7 +1035,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\pseudo4k\\source_4k.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\pseudo4k\\source_4k.mp4",
         "source": "input.file"
       },
       "sha256_export_matches": true,
@@ -1022,7 +1070,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\subs\\clean.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\subs\\clean.mp4",
         "source": "record.ref"
       },
       "sha256_export_matches": true,
@@ -1034,7 +1082,61 @@
       },
       "recompute": {
         "status": "PASS",
-        "compared": 55,
+        "compared": 61,
+        "analyzer": "analyze_subs",
+        "reference_source": "record.ref"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\subs_fake_nosubs.json",
+      "experiment": "subs",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\subs\\clean.mp4",
+        "source": "record.ref"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "fake",
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "True（至少一个信号）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 50,
+        "analyzer": "analyze_subs",
+        "reference_source": "record.ref"
+      },
+      "warnings": []
+    },
+    {
+      "file": "results\\demo\\subs_fake_partial.json",
+      "experiment": "subs",
+      "schema_ok": true,
+      "errors": [],
+      "export_exists": true,
+      "reference": {
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\subs\\clean.mp4",
+        "source": "record.ref"
+      },
+      "sha256_export_matches": true,
+      "sha256_input_matches": true,
+      "consistency": {
+        "name_kind": "fake",
+        "trigger": true,
+        "trigger_source": "metrics.signals (issue polarity)",
+        "expected": "True（至少一个信号）",
+        "pass": true
+      },
+      "recompute": {
+        "status": "PASS",
+        "compared": 61,
         "analyzer": "analyze_subs",
         "reference_source": "record.ref"
       },
@@ -1047,7 +1149,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\subs\\clean.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\subs\\clean.mp4",
         "source": "record.ref"
       },
       "sha256_export_matches": true,
@@ -1059,7 +1161,7 @@
       },
       "recompute": {
         "status": "PASS",
-        "compared": 55,
+        "compared": 61,
         "analyzer": "analyze_subs",
         "reference_source": "record.ref"
       },
@@ -1072,7 +1174,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\subs\\clean.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\subs\\clean.mp4",
         "source": "record.ref"
       },
       "sha256_export_matches": true,
@@ -1084,7 +1186,7 @@
       },
       "recompute": {
         "status": "PASS",
-        "compared": 55,
+        "compared": 61,
         "analyzer": "analyze_subs",
         "reference_source": "record.ref"
       },
@@ -1097,7 +1199,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\subs\\clean.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\subs\\clean.mp4",
         "source": "record.ref"
       },
       "sha256_export_matches": true,
@@ -1109,7 +1211,7 @@
       },
       "recompute": {
         "status": "PASS",
-        "compared": 55,
+        "compared": 61,
         "analyzer": "analyze_subs",
         "reference_source": "record.ref"
       },
@@ -1122,7 +1224,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\subs\\clean.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\subs\\clean.mp4",
         "source": "record.ref"
       },
       "sha256_export_matches": true,
@@ -1134,7 +1236,7 @@
       },
       "recompute": {
         "status": "PASS",
-        "compared": 55,
+        "compared": 61,
         "analyzer": "analyze_subs",
         "reference_source": "record.ref"
       },
@@ -1147,7 +1249,7 @@
       "errors": [],
       "export_exists": true,
       "reference": {
-        "file": "assets\\subs\\clean.mp4",
+        "file": "C:\\Users\\1\\Downloads\\视屏\\RenderTruth\\assets\\subs\\clean.mp4",
         "source": "record.ref"
       },
       "sha256_export_matches": true,
@@ -1161,7 +1263,7 @@
       },
       "recompute": {
         "status": "PASS",
-        "compared": 55,
+        "compared": 61,
         "analyzer": "analyze_subs",
         "reference_source": "record.ref"
       },
@@ -1176,15 +1278,18 @@
     "hdr": "analyze_hdr",
     "subs": "analyze_subs"
   },
-  "findings": [],
+  "findings": [
+    "export 记录 sha256 与实际文件不一致（文件可能在记录后被替换）",
+    "input 记录 sha256 与实际文件不一致（文件可能在记录后被替换）"
+  ],
   "temp": {
-    "dir": "%TEMP%\\rt_verify_3qx0qzis",
+    "dir": "C:\\Users\\1\\AppData\\Local\\Temp\\rt_verify_0gddeu9f",
     "kept": false,
     "removed": true
   },
   "summary": {
-    "assertions": 72,
-    "passed": 71,
+    "assertions": 78,
+    "passed": 77,
     "failed": 0,
     "skipped": 1
   },

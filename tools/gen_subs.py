@@ -10,6 +10,7 @@ Generates under assets/subs/:
   subs_margin.ass   MarginV 40 -> 200
   subs_alpha.ass    PrimaryColour alpha 00 -> 80 (about 50 % opacity)
   subs_font.ass     Fontname "RTNoSuchFontXYZ" (missing font -> libass fallback)
+  subs_partial.ass  only the first cue (second cue omitted)
   ref_arial.ass     reference render with Arial (different-font shape baseline)
   clean.mp4         TRUE export: ffmpeg -vf ass=subs.ass
   fake_time.mp4     fake export: ass=subs_time.ass
@@ -17,6 +18,8 @@ Generates under assets/subs/:
   fake_margin.mp4   fake export: ass=subs_margin.ass
   fake_alpha.mp4    fake export: ass=subs_alpha.ass
   fake_font.mp4     fake export: ass=subs_font.ass
+  fake_nosubs.mp4   fake export: subtitle track dropped (all cues missing)
+  fake_partial.mp4  fake export: ass=subs_partial.ass (second cue missing)
   ref_arial.mp4     reference export with Arial
 
 Usage:  python tools/gen_subs.py all
@@ -171,16 +174,22 @@ def write_ass_variants():
     (SUB_DIR / "subs_alpha.ass").write_text(
         ass_text(primary_colour="&H80FFFFFF"), encoding="utf-8")
     (SUB_DIR / "subs_font.ass").write_text(ass_text(font="RTNoSuchFontXYZ"), encoding="utf-8")
+    (SUB_DIR / "subs_partial.ass").write_text(ass_text(cues=CUES[:1]), encoding="utf-8")
     (SUB_DIR / "ref_arial.ass").write_text(ass_text(font="Arial"), encoding="utf-8")
 
 
 # ------------------------- libass burn-in -------------------------
 
-def burn(ass_name: str, out_name: str, loglevel: str = "error") -> subprocess.CompletedProcess:
-    """Burn ass_name (relative to assets/subs) over bg.mp4 -> out_name."""
-    cmd = [
-        exe("ffmpeg"), "-y", "-loglevel", loglevel,
-        "-i", "bg.mp4", "-vf", f"ass={ass_name}",
+def burn(ass_name: str | None, out_name: str, loglevel: str = "error") -> subprocess.CompletedProcess:
+    """Burn ass_name (relative to assets/subs) over bg.mp4 -> out_name.
+
+    ass_name=None re-encodes bg.mp4 without a subtitle filter (simulated export
+    whose subtitle track was dropped).
+    """
+    cmd = [exe("ffmpeg"), "-y", "-loglevel", loglevel, "-i", "bg.mp4"]
+    if ass_name is not None:
+        cmd += ["-vf", f"ass={ass_name}"]
+    cmd += [
         "-frames:v", str(N_FRAMES), "-r", str(FPS),
         "-c:v", "libx264", "-preset", "fast", "-crf", "12", "-pix_fmt", "yuv420p",
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
@@ -200,6 +209,8 @@ def render_all(verbose: bool = False):
         ("subs_margin.ass", "fake_margin.mp4"),
         ("subs_alpha.ass", "fake_alpha.mp4"),
         ("subs_font.ass", "fake_font.mp4"),
+        (None, "fake_nosubs.mp4"),
+        ("subs_partial.ass", "fake_partial.mp4"),
         ("ref_arial.ass", "ref_arial.mp4"),
     ]
     for ass, out in jobs:

@@ -33,7 +33,7 @@
     <div id="table-wrap"></div>
     <noscript>
       <p class="noscript-note">浏览器禁用了脚本：下方是全部记录的静态表，筛选、搜索、排序不可用。</p>
-      <div class="table-scroll"><table class="records fallback"><thead><tr><th>时间</th><th>实验</th><th>软件 / 版本</th><th>导出参数</th><th>关键指标摘要</th><th>信号</th><th>完整 metrics</th></tr></thead><tbody><tr class="record-row"><td>2026-12-16T06:09:08-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=subs_alpha.ass; PrimaryColour alpha 00 -&gt; 80; expected_issues=[opacity_error]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+      <div class="table-scroll"><table class="records fallback"><thead><tr><th>时间</th><th>实验</th><th>软件 / 版本</th><th>导出参数</th><th>关键指标摘要</th><th>信号</th><th>完整 metrics</th></tr></thead><tbody><tr class="record-row"><td>2026-12-16T08:16:18-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=subs_alpha.ass; PrimaryColour alpha 00 -&gt; 80; expected_issues=[opacity_error]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
   &quot;video&quot;: {
     &quot;path&quot;: &quot;assets\\subs\\fake_alpha.mp4&quot;,
     &quot;width&quot;: 1280,
@@ -69,6 +69,7 @@
     &quot;timing_tolerance_ms&quot;: 33.333,
     &quot;position_tolerance_px&quot;: 5.0,
     &quot;opacity_tolerance&quot;: 0.1,
+    &quot;cue_coverage_required&quot;: 1.0,
     &quot;font_width_tolerance&quot;: 0.06,
     &quot;font_height_tolerance&quot;: 0.06,
     &quot;font_ink_ratio_tolerance&quot;: 0.12
@@ -421,6 +422,12 @@
     }
   ],
   &quot;checks&quot;: {
+    &quot;cues&quot;: {
+      &quot;expected_count&quot;: 2,
+      &quot;detected_count&quot;: 2,
+      &quot;missing_count&quot;: 0,
+      &quot;coverage&quot;: 1.0
+    },
     &quot;timing&quot;: {
       &quot;tolerance_ms&quot;: 33.333,
       &quot;max_abs_start_error_ms&quot;: 0.0,
@@ -456,6 +463,7 @@
     &quot;opacity_error&quot;
   ],
   &quot;signals&quot;: {
+    &quot;missing_cue&quot;: false,
     &quot;timing_shift&quot;: false,
     &quot;position_shift&quot;: false,
     &quot;opacity_error&quot;: true,
@@ -463,7 +471,648 @@
     &quot;all_clear&quot;: false,
     &quot;reference_used&quot;: true
   }
-}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T06:09:08-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=subs_font.ass; Fontname=RTNoSuchFontXYZ; expected_issues=[font_fallback]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T08:16:18-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=none; subtitle track dropped; expected_issues=[missing_cue]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;video&quot;: {
+    &quot;path&quot;: &quot;assets\\subs\\fake_nosubs.mp4&quot;,
+    &quot;width&quot;: 1280,
+    &quot;height&quot;: 720,
+    &quot;fps&quot;: 30.0,
+    &quot;frames&quot;: 75,
+    &quot;duration_s&quot;: 2.5,
+    &quot;probe&quot;: {
+      &quot;width&quot;: 1280,
+      &quot;height&quot;: 720,
+      &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+      &quot;codec&quot;: &quot;h264&quot;,
+      &quot;r_frame_rate&quot;: &quot;30/1&quot;,
+      &quot;avg_frame_rate&quot;: &quot;30/1&quot;,
+      &quot;nb_read_frames&quot;: &quot;75&quot;,
+      &quot;bit_rate&quot;: &quot;979222&quot;,
+      &quot;duration&quot;: 2.5,
+      &quot;color_range&quot;: &quot;tv&quot;,
+      &quot;color_space&quot;: &quot;bt709&quot;,
+      &quot;color_transfer&quot;: null,
+      &quot;color_primaries&quot;: null,
+      &quot;bits_per_raw_sample&quot;: &quot;8&quot;,
+      &quot;audio_streams&quot;: []
+    }
+  },
+  &quot;thresholds&quot;: {
+    &quot;active_peak_minus_bg&quot;: 25.0,
+    &quot;mask_frac&quot;: 0.35,
+    &quot;ink_frac&quot;: 0.7,
+    &quot;roi_top_frac&quot;: 0.4,
+    &quot;peak_percentile&quot;: 99.95,
+    &quot;timing_frame_ms&quot;: 33.333,
+    &quot;timing_tolerance_ms&quot;: 33.333,
+    &quot;position_tolerance_px&quot;: 5.0,
+    &quot;opacity_tolerance&quot;: 0.1,
+    &quot;cue_coverage_required&quot;: 1.0,
+    &quot;font_width_tolerance&quot;: 0.06,
+    &quot;font_height_tolerance&quot;: 0.06,
+    &quot;font_ink_ratio_tolerance&quot;: 0.12
+  },
+  &quot;spec&quot;: {
+    &quot;ass&quot;: &quot;assets\\subs\\subs.ass&quot;,
+    &quot;title&quot;: &quot;RenderTruth subtitle test&quot;,
+    &quot;font&quot;: &quot;Microsoft YaHei&quot;,
+    &quot;fontsize&quot;: 48.0,
+    &quot;alignment&quot;: 2,
+    &quot;marginl&quot;: 40,
+    &quot;marginr&quot;: 40,
+    &quot;marginv&quot;: 40,
+    &quot;primary_colour&quot;: &quot;&amp;H00FFFFFF&quot;,
+    &quot;outline&quot;: 2.0,
+    &quot;outline_colour&quot;: &quot;&amp;H00000000&quot;,
+    &quot;shadow&quot;: 1.0,
+    &quot;cues&quot;: [
+      {
+        &quot;index&quot;: 0,
+        &quot;text&quot;: &quot;RT-SUB-01&quot;,
+        &quot;start_s&quot;: 0.5,
+        &quot;end_s&quot;: 1.5,
+        &quot;expected_start_frame&quot;: 15,
+        &quot;expected_end_frame_exclusive&quot;: 45
+      },
+      {
+        &quot;index&quot;: 1,
+        &quot;text&quot;: &quot;RT-SUB-02 SECOND&quot;,
+        &quot;start_s&quot;: 1.5,
+        &quot;end_s&quot;: 2.0,
+        &quot;expected_start_frame&quot;: 45,
+        &quot;expected_end_frame_exclusive&quot;: 60
+      }
+    ]
+  },
+  &quot;detected&quot;: {
+    &quot;active_spans&quot;: [],
+    &quot;segments&quot;: []
+  },
+  &quot;reference&quot;: {
+    &quot;path&quot;: &quot;assets\\subs\\clean.mp4&quot;,
+    &quot;width&quot;: 1280,
+    &quot;height&quot;: 720,
+    &quot;fps&quot;: 30.0,
+    &quot;frames&quot;: 75,
+    &quot;segments&quot;: [
+      {
+        &quot;start_frame&quot;: 15,
+        &quot;end_frame_exclusive&quot;: 45,
+        &quot;start_time_s&quot;: 0.5,
+        &quot;end_time_s&quot;: 1.5,
+        &quot;frames&quot;: 30,
+        &quot;bbox&quot;: [
+          548.0,
+          643.0,
+          726.0,
+          670.0
+        ],
+        &quot;center&quot;: [
+          637.0,
+          656.5
+        ],
+        &quot;size&quot;: [
+          179,
+          28
+        ],
+        &quot;mask_pixels&quot;: 1492,
+        &quot;ink_pixels&quot;: 1282,
+        &quot;ink_luma&quot;: 255.0,
+        &quot;peak_luma&quot;: 255.0,
+        &quot;bg_luma&quot;: 25.29,
+        &quot;primary_rgb&quot;: [
+          255.0,
+          254.0,
+          255.0
+        ]
+      },
+      {
+        &quot;start_frame&quot;: 45,
+        &quot;end_frame_exclusive&quot;: 60,
+        &quot;start_time_s&quot;: 1.5,
+        &quot;end_time_s&quot;: 2.0,
+        &quot;frames&quot;: 15,
+        &quot;bbox&quot;: [
+          467.0,
+          642.0,
+          814.0,
+          670.0
+        ],
+        &quot;center&quot;: [
+          640.5,
+          656.0
+        ],
+        &quot;size&quot;: [
+          348,
+          29
+        ],
+        &quot;mask_pixels&quot;: 3093,
+        &quot;ink_pixels&quot;: 2506,
+        &quot;ink_luma&quot;: 255.0,
+        &quot;peak_luma&quot;: 255.0,
+        &quot;bg_luma&quot;: 25.29,
+        &quot;primary_rgb&quot;: [
+          253.0,
+          254.0,
+          255.0
+        ]
+      }
+    ]
+  },
+  &quot;cues&quot;: [
+    {
+      &quot;index&quot;: 0,
+      &quot;text&quot;: &quot;RT-SUB-01&quot;,
+      &quot;expected_start_s&quot;: 0.5,
+      &quot;expected_end_s&quot;: 1.5,
+      &quot;expected_start_frame&quot;: 15,
+      &quot;expected_end_frame_exclusive&quot;: 45,
+      &quot;detected&quot;: null,
+      &quot;reference&quot;: {
+        &quot;start_frame&quot;: 15,
+        &quot;end_frame_exclusive&quot;: 45,
+        &quot;start_time_s&quot;: 0.5,
+        &quot;end_time_s&quot;: 1.5,
+        &quot;frames&quot;: 30,
+        &quot;bbox&quot;: [
+          548.0,
+          643.0,
+          726.0,
+          670.0
+        ],
+        &quot;center&quot;: [
+          637.0,
+          656.5
+        ],
+        &quot;size&quot;: [
+          179,
+          28
+        ],
+        &quot;mask_pixels&quot;: 1492,
+        &quot;ink_pixels&quot;: 1282,
+        &quot;ink_luma&quot;: 255.0,
+        &quot;peak_luma&quot;: 255.0,
+        &quot;bg_luma&quot;: 25.29,
+        &quot;primary_rgb&quot;: [
+          255.0,
+          254.0,
+          255.0
+        ]
+      },
+      &quot;differences&quot;: null
+    },
+    {
+      &quot;index&quot;: 1,
+      &quot;text&quot;: &quot;RT-SUB-02 SECOND&quot;,
+      &quot;expected_start_s&quot;: 1.5,
+      &quot;expected_end_s&quot;: 2.0,
+      &quot;expected_start_frame&quot;: 45,
+      &quot;expected_end_frame_exclusive&quot;: 60,
+      &quot;detected&quot;: null,
+      &quot;reference&quot;: {
+        &quot;start_frame&quot;: 45,
+        &quot;end_frame_exclusive&quot;: 60,
+        &quot;start_time_s&quot;: 1.5,
+        &quot;end_time_s&quot;: 2.0,
+        &quot;frames&quot;: 15,
+        &quot;bbox&quot;: [
+          467.0,
+          642.0,
+          814.0,
+          670.0
+        ],
+        &quot;center&quot;: [
+          640.5,
+          656.0
+        ],
+        &quot;size&quot;: [
+          348,
+          29
+        ],
+        &quot;mask_pixels&quot;: 3093,
+        &quot;ink_pixels&quot;: 2506,
+        &quot;ink_luma&quot;: 255.0,
+        &quot;peak_luma&quot;: 255.0,
+        &quot;bg_luma&quot;: 25.29,
+        &quot;primary_rgb&quot;: [
+          253.0,
+          254.0,
+          255.0
+        ]
+      },
+      &quot;differences&quot;: null
+    }
+  ],
+  &quot;checks&quot;: {
+    &quot;cues&quot;: {
+      &quot;expected_count&quot;: 2,
+      &quot;detected_count&quot;: 0,
+      &quot;missing_count&quot;: 2,
+      &quot;coverage&quot;: 0.0
+    },
+    &quot;timing&quot;: {
+      &quot;tolerance_ms&quot;: 33.333,
+      &quot;max_abs_start_error_ms&quot;: null,
+      &quot;max_abs_end_error_ms&quot;: null,
+      &quot;max_abs_error_ms&quot;: null
+    },
+    &quot;position&quot;: {
+      &quot;tolerance_px&quot;: 5.0,
+      &quot;max_abs_center_dx_px&quot;: null,
+      &quot;max_abs_center_dy_px&quot;: null,
+      &quot;max_center_delta_px&quot;: null,
+      &quot;reference_used&quot;: true
+    },
+    &quot;opacity&quot;: {
+      &quot;tolerance_ratio&quot;: 0.1,
+      &quot;ratios&quot;: [],
+      &quot;min_ratio&quot;: null,
+      &quot;max_ratio&quot;: null
+    },
+    &quot;font_shape&quot;: {
+      &quot;width_ratio_tolerance&quot;: 0.06,
+      &quot;height_ratio_tolerance&quot;: 0.06,
+      &quot;ink_pixels_ratio_tolerance&quot;: 0.12,
+      &quot;max_width_ratio_deviation&quot;: null,
+      &quot;max_height_ratio_deviation&quot;: null,
+      &quot;max_ink_pixels_ratio_deviation&quot;: null
+    }
+  },
+  &quot;issues&quot;: [
+    &quot;missing_cue&quot;
+  ],
+  &quot;signals&quot;: {
+    &quot;missing_cue&quot;: true,
+    &quot;timing_shift&quot;: false,
+    &quot;position_shift&quot;: false,
+    &quot;opacity_error&quot;: false,
+    &quot;font_fallback&quot;: false,
+    &quot;all_clear&quot;: false,
+    &quot;reference_used&quot;: true
+  }
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T08:16:18-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=subs_partial.ass; second cue omitted; expected_issues=[missing_cue]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+  &quot;video&quot;: {
+    &quot;path&quot;: &quot;assets\\subs\\fake_partial.mp4&quot;,
+    &quot;width&quot;: 1280,
+    &quot;height&quot;: 720,
+    &quot;fps&quot;: 30.0,
+    &quot;frames&quot;: 75,
+    &quot;duration_s&quot;: 2.5,
+    &quot;probe&quot;: {
+      &quot;width&quot;: 1280,
+      &quot;height&quot;: 720,
+      &quot;pix_fmt&quot;: &quot;yuv420p&quot;,
+      &quot;codec&quot;: &quot;h264&quot;,
+      &quot;r_frame_rate&quot;: &quot;30/1&quot;,
+      &quot;avg_frame_rate&quot;: &quot;30/1&quot;,
+      &quot;nb_read_frames&quot;: &quot;75&quot;,
+      &quot;bit_rate&quot;: &quot;995046&quot;,
+      &quot;duration&quot;: 2.5,
+      &quot;color_range&quot;: &quot;tv&quot;,
+      &quot;color_space&quot;: &quot;bt709&quot;,
+      &quot;color_transfer&quot;: null,
+      &quot;color_primaries&quot;: null,
+      &quot;bits_per_raw_sample&quot;: &quot;8&quot;,
+      &quot;audio_streams&quot;: []
+    }
+  },
+  &quot;thresholds&quot;: {
+    &quot;active_peak_minus_bg&quot;: 25.0,
+    &quot;mask_frac&quot;: 0.35,
+    &quot;ink_frac&quot;: 0.7,
+    &quot;roi_top_frac&quot;: 0.4,
+    &quot;peak_percentile&quot;: 99.95,
+    &quot;timing_frame_ms&quot;: 33.333,
+    &quot;timing_tolerance_ms&quot;: 33.333,
+    &quot;position_tolerance_px&quot;: 5.0,
+    &quot;opacity_tolerance&quot;: 0.1,
+    &quot;cue_coverage_required&quot;: 1.0,
+    &quot;font_width_tolerance&quot;: 0.06,
+    &quot;font_height_tolerance&quot;: 0.06,
+    &quot;font_ink_ratio_tolerance&quot;: 0.12
+  },
+  &quot;spec&quot;: {
+    &quot;ass&quot;: &quot;assets\\subs\\subs.ass&quot;,
+    &quot;title&quot;: &quot;RenderTruth subtitle test&quot;,
+    &quot;font&quot;: &quot;Microsoft YaHei&quot;,
+    &quot;fontsize&quot;: 48.0,
+    &quot;alignment&quot;: 2,
+    &quot;marginl&quot;: 40,
+    &quot;marginr&quot;: 40,
+    &quot;marginv&quot;: 40,
+    &quot;primary_colour&quot;: &quot;&amp;H00FFFFFF&quot;,
+    &quot;outline&quot;: 2.0,
+    &quot;outline_colour&quot;: &quot;&amp;H00000000&quot;,
+    &quot;shadow&quot;: 1.0,
+    &quot;cues&quot;: [
+      {
+        &quot;index&quot;: 0,
+        &quot;text&quot;: &quot;RT-SUB-01&quot;,
+        &quot;start_s&quot;: 0.5,
+        &quot;end_s&quot;: 1.5,
+        &quot;expected_start_frame&quot;: 15,
+        &quot;expected_end_frame_exclusive&quot;: 45
+      },
+      {
+        &quot;index&quot;: 1,
+        &quot;text&quot;: &quot;RT-SUB-02 SECOND&quot;,
+        &quot;start_s&quot;: 1.5,
+        &quot;end_s&quot;: 2.0,
+        &quot;expected_start_frame&quot;: 45,
+        &quot;expected_end_frame_exclusive&quot;: 60
+      }
+    ]
+  },
+  &quot;detected&quot;: {
+    &quot;active_spans&quot;: [
+      [
+        15,
+        45
+      ]
+    ],
+    &quot;segments&quot;: [
+      {
+        &quot;start_frame&quot;: 15,
+        &quot;end_frame_exclusive&quot;: 45,
+        &quot;start_time_s&quot;: 0.5,
+        &quot;end_time_s&quot;: 1.5,
+        &quot;frames&quot;: 30,
+        &quot;bbox&quot;: [
+          548.0,
+          643.0,
+          726.0,
+          670.0
+        ],
+        &quot;center&quot;: [
+          637.0,
+          656.5
+        ],
+        &quot;size&quot;: [
+          179,
+          28
+        ],
+        &quot;mask_pixels&quot;: 1492,
+        &quot;ink_pixels&quot;: 1282,
+        &quot;ink_luma&quot;: 255.0,
+        &quot;peak_luma&quot;: 255.0,
+        &quot;bg_luma&quot;: 25.29,
+        &quot;primary_rgb&quot;: [
+          255.0,
+          254.0,
+          255.0
+        ]
+      }
+    ]
+  },
+  &quot;reference&quot;: {
+    &quot;path&quot;: &quot;assets\\subs\\clean.mp4&quot;,
+    &quot;width&quot;: 1280,
+    &quot;height&quot;: 720,
+    &quot;fps&quot;: 30.0,
+    &quot;frames&quot;: 75,
+    &quot;segments&quot;: [
+      {
+        &quot;start_frame&quot;: 15,
+        &quot;end_frame_exclusive&quot;: 45,
+        &quot;start_time_s&quot;: 0.5,
+        &quot;end_time_s&quot;: 1.5,
+        &quot;frames&quot;: 30,
+        &quot;bbox&quot;: [
+          548.0,
+          643.0,
+          726.0,
+          670.0
+        ],
+        &quot;center&quot;: [
+          637.0,
+          656.5
+        ],
+        &quot;size&quot;: [
+          179,
+          28
+        ],
+        &quot;mask_pixels&quot;: 1492,
+        &quot;ink_pixels&quot;: 1282,
+        &quot;ink_luma&quot;: 255.0,
+        &quot;peak_luma&quot;: 255.0,
+        &quot;bg_luma&quot;: 25.29,
+        &quot;primary_rgb&quot;: [
+          255.0,
+          254.0,
+          255.0
+        ]
+      },
+      {
+        &quot;start_frame&quot;: 45,
+        &quot;end_frame_exclusive&quot;: 60,
+        &quot;start_time_s&quot;: 1.5,
+        &quot;end_time_s&quot;: 2.0,
+        &quot;frames&quot;: 15,
+        &quot;bbox&quot;: [
+          467.0,
+          642.0,
+          814.0,
+          670.0
+        ],
+        &quot;center&quot;: [
+          640.5,
+          656.0
+        ],
+        &quot;size&quot;: [
+          348,
+          29
+        ],
+        &quot;mask_pixels&quot;: 3093,
+        &quot;ink_pixels&quot;: 2506,
+        &quot;ink_luma&quot;: 255.0,
+        &quot;peak_luma&quot;: 255.0,
+        &quot;bg_luma&quot;: 25.29,
+        &quot;primary_rgb&quot;: [
+          253.0,
+          254.0,
+          255.0
+        ]
+      }
+    ]
+  },
+  &quot;cues&quot;: [
+    {
+      &quot;index&quot;: 0,
+      &quot;text&quot;: &quot;RT-SUB-01&quot;,
+      &quot;expected_start_s&quot;: 0.5,
+      &quot;expected_end_s&quot;: 1.5,
+      &quot;expected_start_frame&quot;: 15,
+      &quot;expected_end_frame_exclusive&quot;: 45,
+      &quot;detected&quot;: {
+        &quot;start_frame&quot;: 15,
+        &quot;end_frame_exclusive&quot;: 45,
+        &quot;start_time_s&quot;: 0.5,
+        &quot;end_time_s&quot;: 1.5,
+        &quot;start_error_ms&quot;: 0.0,
+        &quot;end_error_ms&quot;: 0.0,
+        &quot;bbox&quot;: [
+          548.0,
+          643.0,
+          726.0,
+          670.0
+        ],
+        &quot;center&quot;: [
+          637.0,
+          656.5
+        ],
+        &quot;size&quot;: [
+          179,
+          28
+        ],
+        &quot;mask_pixels&quot;: 1492,
+        &quot;ink_pixels&quot;: 1282,
+        &quot;ink_luma&quot;: 255.0,
+        &quot;peak_luma&quot;: 255.0,
+        &quot;bg_luma&quot;: 25.29,
+        &quot;primary_rgb&quot;: [
+          255.0,
+          254.0,
+          255.0
+        ]
+      },
+      &quot;reference&quot;: {
+        &quot;start_frame&quot;: 15,
+        &quot;end_frame_exclusive&quot;: 45,
+        &quot;start_time_s&quot;: 0.5,
+        &quot;end_time_s&quot;: 1.5,
+        &quot;frames&quot;: 30,
+        &quot;bbox&quot;: [
+          548.0,
+          643.0,
+          726.0,
+          670.0
+        ],
+        &quot;center&quot;: [
+          637.0,
+          656.5
+        ],
+        &quot;size&quot;: [
+          179,
+          28
+        ],
+        &quot;mask_pixels&quot;: 1492,
+        &quot;ink_pixels&quot;: 1282,
+        &quot;ink_luma&quot;: 255.0,
+        &quot;peak_luma&quot;: 255.0,
+        &quot;bg_luma&quot;: 25.29,
+        &quot;primary_rgb&quot;: [
+          255.0,
+          254.0,
+          255.0
+        ]
+      },
+      &quot;differences&quot;: {
+        &quot;center_dx_px&quot;: 0.0,
+        &quot;center_dy_px&quot;: 0.0,
+        &quot;width_ratio&quot;: 1.0,
+        &quot;height_ratio&quot;: 1.0,
+        &quot;ink_pixels_ratio&quot;: 1.0,
+        &quot;opacity_ratio&quot;: 1.0,
+        &quot;primary_rgb_delta&quot;: [
+          0.0,
+          0.0,
+          0.0
+        ],
+        &quot;primary_rgb_delta_max&quot;: 0.0
+      }
+    },
+    {
+      &quot;index&quot;: 1,
+      &quot;text&quot;: &quot;RT-SUB-02 SECOND&quot;,
+      &quot;expected_start_s&quot;: 1.5,
+      &quot;expected_end_s&quot;: 2.0,
+      &quot;expected_start_frame&quot;: 45,
+      &quot;expected_end_frame_exclusive&quot;: 60,
+      &quot;detected&quot;: null,
+      &quot;reference&quot;: {
+        &quot;start_frame&quot;: 45,
+        &quot;end_frame_exclusive&quot;: 60,
+        &quot;start_time_s&quot;: 1.5,
+        &quot;end_time_s&quot;: 2.0,
+        &quot;frames&quot;: 15,
+        &quot;bbox&quot;: [
+          467.0,
+          642.0,
+          814.0,
+          670.0
+        ],
+        &quot;center&quot;: [
+          640.5,
+          656.0
+        ],
+        &quot;size&quot;: [
+          348,
+          29
+        ],
+        &quot;mask_pixels&quot;: 3093,
+        &quot;ink_pixels&quot;: 2506,
+        &quot;ink_luma&quot;: 255.0,
+        &quot;peak_luma&quot;: 255.0,
+        &quot;bg_luma&quot;: 25.29,
+        &quot;primary_rgb&quot;: [
+          253.0,
+          254.0,
+          255.0
+        ]
+      },
+      &quot;differences&quot;: null
+    }
+  ],
+  &quot;checks&quot;: {
+    &quot;cues&quot;: {
+      &quot;expected_count&quot;: 2,
+      &quot;detected_count&quot;: 1,
+      &quot;missing_count&quot;: 1,
+      &quot;coverage&quot;: 0.5
+    },
+    &quot;timing&quot;: {
+      &quot;tolerance_ms&quot;: 33.333,
+      &quot;max_abs_start_error_ms&quot;: 0.0,
+      &quot;max_abs_end_error_ms&quot;: 0.0,
+      &quot;max_abs_error_ms&quot;: 0.0
+    },
+    &quot;position&quot;: {
+      &quot;tolerance_px&quot;: 5.0,
+      &quot;max_abs_center_dx_px&quot;: 0.0,
+      &quot;max_abs_center_dy_px&quot;: 0.0,
+      &quot;max_center_delta_px&quot;: 0.0,
+      &quot;reference_used&quot;: true
+    },
+    &quot;opacity&quot;: {
+      &quot;tolerance_ratio&quot;: 0.1,
+      &quot;ratios&quot;: [
+        1.0
+      ],
+      &quot;min_ratio&quot;: 1.0,
+      &quot;max_ratio&quot;: 1.0
+    },
+    &quot;font_shape&quot;: {
+      &quot;width_ratio_tolerance&quot;: 0.06,
+      &quot;height_ratio_tolerance&quot;: 0.06,
+      &quot;ink_pixels_ratio_tolerance&quot;: 0.12,
+      &quot;max_width_ratio_deviation&quot;: 0.0,
+      &quot;max_height_ratio_deviation&quot;: 0.0,
+      &quot;max_ink_pixels_ratio_deviation&quot;: 0.0
+    }
+  },
+  &quot;issues&quot;: [
+    &quot;missing_cue&quot;
+  ],
+  &quot;signals&quot;: {
+    &quot;missing_cue&quot;: true,
+    &quot;timing_shift&quot;: false,
+    &quot;position_shift&quot;: false,
+    &quot;opacity_error&quot;: false,
+    &quot;font_fallback&quot;: false,
+    &quot;all_clear&quot;: false,
+    &quot;reference_used&quot;: true
+  }
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T08:16:18-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=subs_font.ass; Fontname=RTNoSuchFontXYZ; expected_issues=[font_fallback]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
   &quot;video&quot;: {
     &quot;path&quot;: &quot;assets\\subs\\fake_font.mp4&quot;,
     &quot;width&quot;: 1280,
@@ -499,6 +1148,7 @@
     &quot;timing_tolerance_ms&quot;: 33.333,
     &quot;position_tolerance_px&quot;: 5.0,
     &quot;opacity_tolerance&quot;: 0.1,
+    &quot;cue_coverage_required&quot;: 1.0,
     &quot;font_width_tolerance&quot;: 0.06,
     &quot;font_height_tolerance&quot;: 0.06,
     &quot;font_ink_ratio_tolerance&quot;: 0.12
@@ -851,6 +1501,12 @@
     }
   ],
   &quot;checks&quot;: {
+    &quot;cues&quot;: {
+      &quot;expected_count&quot;: 2,
+      &quot;detected_count&quot;: 2,
+      &quot;missing_count&quot;: 0,
+      &quot;coverage&quot;: 1.0
+    },
     &quot;timing&quot;: {
       &quot;tolerance_ms&quot;: 33.333,
       &quot;max_abs_start_error_ms&quot;: 0.0,
@@ -886,6 +1542,7 @@
     &quot;font_fallback&quot;
   ],
   &quot;signals&quot;: {
+    &quot;missing_cue&quot;: false,
     &quot;timing_shift&quot;: false,
     &quot;position_shift&quot;: false,
     &quot;opacity_error&quot;: false,
@@ -893,7 +1550,7 @@
     &quot;all_clear&quot;: false,
     &quot;reference_used&quot;: true
   }
-}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T06:09:08-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=subs_margin.ass; MarginV 40 -&gt; 200; expected_issues=[position_shift]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T08:16:18-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=subs_margin.ass; MarginV 40 -&gt; 200; expected_issues=[position_shift]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
   &quot;video&quot;: {
     &quot;path&quot;: &quot;assets\\subs\\fake_margin.mp4&quot;,
     &quot;width&quot;: 1280,
@@ -929,6 +1586,7 @@
     &quot;timing_tolerance_ms&quot;: 33.333,
     &quot;position_tolerance_px&quot;: 5.0,
     &quot;opacity_tolerance&quot;: 0.1,
+    &quot;cue_coverage_required&quot;: 1.0,
     &quot;font_width_tolerance&quot;: 0.06,
     &quot;font_height_tolerance&quot;: 0.06,
     &quot;font_ink_ratio_tolerance&quot;: 0.12
@@ -1281,6 +1939,12 @@
     }
   ],
   &quot;checks&quot;: {
+    &quot;cues&quot;: {
+      &quot;expected_count&quot;: 2,
+      &quot;detected_count&quot;: 2,
+      &quot;missing_count&quot;: 0,
+      &quot;coverage&quot;: 1.0
+    },
     &quot;timing&quot;: {
       &quot;tolerance_ms&quot;: 33.333,
       &quot;max_abs_start_error_ms&quot;: 0.0,
@@ -1316,6 +1980,7 @@
     &quot;position_shift&quot;
   ],
   &quot;signals&quot;: {
+    &quot;missing_cue&quot;: false,
     &quot;timing_shift&quot;: false,
     &quot;position_shift&quot;: true,
     &quot;opacity_error&quot;: false,
@@ -1323,7 +1988,7 @@
     &quot;all_clear&quot;: false,
     &quot;reference_used&quot;: true
   }
-}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T06:09:08-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=subs_pos.ass; Alignment 2 -&gt; 1; expected_issues=[position_shift]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T08:16:18-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=subs_pos.ass; Alignment 2 -&gt; 1; expected_issues=[position_shift]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
   &quot;video&quot;: {
     &quot;path&quot;: &quot;assets\\subs\\fake_pos.mp4&quot;,
     &quot;width&quot;: 1280,
@@ -1359,6 +2024,7 @@
     &quot;timing_tolerance_ms&quot;: 33.333,
     &quot;position_tolerance_px&quot;: 5.0,
     &quot;opacity_tolerance&quot;: 0.1,
+    &quot;cue_coverage_required&quot;: 1.0,
     &quot;font_width_tolerance&quot;: 0.06,
     &quot;font_height_tolerance&quot;: 0.06,
     &quot;font_ink_ratio_tolerance&quot;: 0.12
@@ -1711,6 +2377,12 @@
     }
   ],
   &quot;checks&quot;: {
+    &quot;cues&quot;: {
+      &quot;expected_count&quot;: 2,
+      &quot;detected_count&quot;: 2,
+      &quot;missing_count&quot;: 0,
+      &quot;coverage&quot;: 1.0
+    },
     &quot;timing&quot;: {
       &quot;tolerance_ms&quot;: 33.333,
       &quot;max_abs_start_error_ms&quot;: 0.0,
@@ -1746,6 +2418,7 @@
     &quot;position_shift&quot;
   ],
   &quot;signals&quot;: {
+    &quot;missing_cue&quot;: false,
     &quot;timing_shift&quot;: false,
     &quot;position_shift&quot;: true,
     &quot;opacity_error&quot;: false,
@@ -1753,7 +2426,7 @@
     &quot;all_clear&quot;: false,
     &quot;reference_used&quot;: true
   }
-}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T06:09:08-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=subs_time.ass; cue times +0.4 s; expected_issues=[timing_shift]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T08:16:18-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=subs_time.ass; cue times +0.4 s; expected_issues=[timing_shift]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
   &quot;video&quot;: {
     &quot;path&quot;: &quot;assets\\subs\\fake_time.mp4&quot;,
     &quot;width&quot;: 1280,
@@ -1789,6 +2462,7 @@
     &quot;timing_tolerance_ms&quot;: 33.333,
     &quot;position_tolerance_px&quot;: 5.0,
     &quot;opacity_tolerance&quot;: 0.1,
+    &quot;cue_coverage_required&quot;: 1.0,
     &quot;font_width_tolerance&quot;: 0.06,
     &quot;font_height_tolerance&quot;: 0.06,
     &quot;font_ink_ratio_tolerance&quot;: 0.12
@@ -2141,6 +2815,12 @@
     }
   ],
   &quot;checks&quot;: {
+    &quot;cues&quot;: {
+      &quot;expected_count&quot;: 2,
+      &quot;detected_count&quot;: 2,
+      &quot;missing_count&quot;: 0,
+      &quot;coverage&quot;: 1.0
+    },
     &quot;timing&quot;: {
       &quot;tolerance_ms&quot;: 33.333,
       &quot;max_abs_start_error_ms&quot;: 400.0,
@@ -2176,6 +2856,7 @@
     &quot;timing_shift&quot;
   ],
   &quot;signals&quot;: {
+    &quot;missing_cue&quot;: false,
     &quot;timing_shift&quot;: true,
     &quot;position_shift&quot;: false,
     &quot;opacity_error&quot;: false,
@@ -2183,7 +2864,7 @@
     &quot;all_clear&quot;: false,
     &quot;reference_used&quot;: true
   }
-}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T06:09:08-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=subs.ass; font=Microsoft YaHei 48; Alignment=2; MarginV=40; PrimaryColour=&amp;H00FFFFFF; Outline=2; expected_issues=[]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T08:16:18-08:00</td><td><a class="exp-link" href="experiment-subs.html">subs</a></td><td><div class="app-name">FFmpeg libass</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div></td><td><div class="params">ass=subs.ass; font=Microsoft YaHei 48; Alignment=2; MarginV=40; PrimaryColour=&amp;H00FFFFFF; Outline=2; expected_issues=[]</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
   &quot;video&quot;: {
     &quot;path&quot;: &quot;assets\\subs\\clean.mp4&quot;,
     &quot;width&quot;: 1280,
@@ -2219,6 +2900,7 @@
     &quot;timing_tolerance_ms&quot;: 33.333,
     &quot;position_tolerance_px&quot;: 5.0,
     &quot;opacity_tolerance&quot;: 0.1,
+    &quot;cue_coverage_required&quot;: 1.0,
     &quot;font_width_tolerance&quot;: 0.06,
     &quot;font_height_tolerance&quot;: 0.06,
     &quot;font_ink_ratio_tolerance&quot;: 0.12
@@ -2571,6 +3253,12 @@
     }
   ],
   &quot;checks&quot;: {
+    &quot;cues&quot;: {
+      &quot;expected_count&quot;: 2,
+      &quot;detected_count&quot;: 2,
+      &quot;missing_count&quot;: 0,
+      &quot;coverage&quot;: 1.0
+    },
     &quot;timing&quot;: {
       &quot;tolerance_ms&quot;: 33.333,
       &quot;max_abs_start_error_ms&quot;: 0.0,
@@ -2604,6 +3292,7 @@
   },
   &quot;issues&quot;: [],
   &quot;signals&quot;: {
+    &quot;missing_cue&quot;: false,
     &quot;timing_shift&quot;: false,
     &quot;position_shift&quot;: false,
     &quot;opacity_error&quot;: false,

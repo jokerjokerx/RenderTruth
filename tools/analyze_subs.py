@@ -484,7 +484,15 @@ def analyze_subs(path, ass_spec=None, ref=None) -> dict:
         or (max_idev is not None and max_idev > FONT_INK_TOL)
     )
 
+    expected_count = len(cues_out)
+    detected_count = sum(1 for c in cues_out if c.get("detected") is not None)
+    missing_count = expected_count - detected_count
+    coverage = round(detected_count / expected_count, 4) if expected_count else None
+    missing_cue = missing_count > 0
+
     issues = []
+    if missing_cue:
+        issues.append("missing_cue")
     if timing_shift:
         issues.append("timing_shift")
     if position_shift:
@@ -495,6 +503,12 @@ def analyze_subs(path, ass_spec=None, ref=None) -> dict:
         issues.append("font_fallback")
 
     checks = {
+        "cues": {
+            "expected_count": expected_count,
+            "detected_count": detected_count,
+            "missing_count": missing_count,
+            "coverage": coverage,
+        },
         "timing": {
             "tolerance_ms": round(timing_tol_ms, 3),
 
@@ -526,6 +540,7 @@ def analyze_subs(path, ass_spec=None, ref=None) -> dict:
     }
 
     signals = {
+        "missing_cue": missing_cue,
         "timing_shift": timing_shift,
         "position_shift": position_shift,
         "opacity_error": opacity_error,
@@ -555,6 +570,7 @@ def analyze_subs(path, ass_spec=None, ref=None) -> dict:
             "timing_tolerance_ms": round(timing_tol_ms, 3),
             "position_tolerance_px": POS_TOL_PX,
             "opacity_tolerance": OPACITY_TOL,
+            "cue_coverage_required": 1.0,
             "font_width_tolerance": FONT_WIDTH_TOL,
             "font_height_tolerance": FONT_HEIGHT_TOL,
             "font_ink_ratio_tolerance": FONT_INK_TOL,
@@ -627,6 +643,12 @@ CASES = [
     ("font", "fake_font.mp4", "subs_font.ass", ["font_fallback"],
      "ass=subs_font.ass; Fontname=RTNoSuchFontXYZ; expected_issues=[font_fallback]",
      "missing font -> libass fallback"),
+    ("fake_nosubs", "fake_nosubs.mp4", "subs.ass", ["missing_cue"],
+     "ass=none; subtitle track dropped; expected_issues=[missing_cue]",
+     "negative control: export has no subtitle cues at all"),
+    ("fake_partial", "fake_partial.mp4", "subs_partial.ass", ["missing_cue"],
+     "ass=subs_partial.ass; second cue omitted; expected_issues=[missing_cue]",
+     "negative control: only 1 of 2 cues burned"),
 ]
 
 

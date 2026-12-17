@@ -1,7 +1,7 @@
 {
   "app_count": 19,
   "apps": {
-    "FFmpeg libass": 6,
+    "FFmpeg libass": 8,
     "ffmpeg (h264_nvenc)": 1,
     "ffmpeg (hevc_nvenc)": 1,
     "ffmpeg (libx264)": 1,
@@ -41,12 +41,60 @@
     "hwenc": 4,
     "multigen": 2,
     "pseudo4k": 2,
-    "subs": 6
+    "subs": 8
   },
   "generator": "tools/build_site.py",
   "kind": "site_manifest",
-  "record_count": 24,
+  "record_count": 26,
   "records": [
+    {
+      "experiment": "subs",
+      "id": "20261216-081618_subs_alpha",
+      "sha256": "245fff3b2f141e51ab6c90dac10e050bb964d6c2f48bb2eb98bd3701b0af22ed",
+      "source": "demo/subs_alpha.json"
+    },
+    {
+      "experiment": "subs",
+      "id": "20261216-081618_subs_fake_nosubs",
+      "sha256": "2744c97c4c14385266df0e45a47d6c2f6b6f99cb10665e5a53f43261cbee21b2",
+      "source": "demo/subs_fake_nosubs.json"
+    },
+    {
+      "experiment": "subs",
+      "id": "20261216-081618_subs_fake_partial",
+      "sha256": "94f4e24f0c36caeaaeba56f237ada0e560d40b2495d015d390847a4d042d4b01",
+      "source": "demo/subs_fake_partial.json"
+    },
+    {
+      "experiment": "subs",
+      "id": "20261216-081618_subs_font",
+      "sha256": "921ddc78756efede7209038f251fd4d613c4f61216e7c1a6727e9989278ef9df",
+      "source": "demo/subs_font.json"
+    },
+    {
+      "experiment": "subs",
+      "id": "20261216-081618_subs_margin",
+      "sha256": "1f6f9914ef3a3b2f18e39c1bf74937419f15d5612dd5d08f0a212442691a06e6",
+      "source": "demo/subs_margin.json"
+    },
+    {
+      "experiment": "subs",
+      "id": "20261216-081618_subs_pos",
+      "sha256": "5f18e69f21a6c51fe85edd953d575e7fa20ddbf37b9e6d283e1a672b5c92a876",
+      "source": "demo/subs_pos.json"
+    },
+    {
+      "experiment": "subs",
+      "id": "20261216-081618_subs_time",
+      "sha256": "cf712089d4896fdaa0185cb9759e18f30656a2c4b784755d0ec6b8f012d6644a",
+      "source": "demo/subs_time.json"
+    },
+    {
+      "experiment": "subs",
+      "id": "20261216-081618_subs_true",
+      "sha256": "77529820fa2c91fd7796e75a794bc5926aa97111a8b87d7ef141bd966c5ff8d3",
+      "source": "demo/subs_true.json"
+    },
     {
       "experiment": "fps",
       "id": "20261216-062134_fps_ffmpeg-(simulated-30fps-duplicated-to-60)",
@@ -58,42 +106,6 @@
       "id": "20261216-062131_fps_ffmpeg-(simulated-true-60fps)",
       "sha256": "677038b5479b4cff898f0c00e4b5610d19e85bf2c3fd057b9b7c0238f78f2a12",
       "source": "demo/fps_true.json"
-    },
-    {
-      "experiment": "subs",
-      "id": "20261216-060908_subs_alpha",
-      "sha256": "be163400574b71b30b5d8fe17d93a69f1b0e24a9e4706c4195ac09aba45f5997",
-      "source": "demo/subs_alpha.json"
-    },
-    {
-      "experiment": "subs",
-      "id": "20261216-060908_subs_font",
-      "sha256": "52b9200570ec9206f125b4a4ff87dfdef6405bcd83ded6d9e1658a12ab5d0a25",
-      "source": "demo/subs_font.json"
-    },
-    {
-      "experiment": "subs",
-      "id": "20261216-060908_subs_margin",
-      "sha256": "cd60a96e0e7775e364fc8653cbdd6f9a119fcef53ac120e5f728047de14bf8a4",
-      "source": "demo/subs_margin.json"
-    },
-    {
-      "experiment": "subs",
-      "id": "20261216-060908_subs_pos",
-      "sha256": "10e3898943d6b4a82d5e1b05f1ba4eb75eb8648ab032431cfcf5e83a7fbe3b41",
-      "source": "demo/subs_pos.json"
-    },
-    {
-      "experiment": "subs",
-      "id": "20261216-060908_subs_time",
-      "sha256": "f52f78036b3df40f695389df8ed284204670f3d745f8945df79d1d705f5dd954",
-      "source": "demo/subs_time.json"
-    },
-    {
-      "experiment": "subs",
-      "id": "20261216-060908_subs_true",
-      "sha256": "99d016808a8baa779071fbf963ff93037312758ebdbff50a4e74441cb1a5b54e",
-      "source": "demo/subs_true.json"
     },
     {
       "experiment": "hdr",
@@ -200,7 +212,7 @@
   "version_count": 2,
   "versions": {
     "8.1.1": 10,
-    "8.1.1-essentials_build-www.gyan.dev": 14
+    "8.1.1-essentials_build-www.gyan.dev": 16
   },
   "written_files": [
     "app.js",

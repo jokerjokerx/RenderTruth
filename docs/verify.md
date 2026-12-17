@@ -106,8 +106,8 @@ JSON 解析失败仍 FAIL。
 - **reference 解析优先级**（`resolve_reference`）：记录顶层 `ref` 字段 → `metrics.reference`
   （dict 取 `path` / `video` / `file`；或字符串）→ `input.file`。只有能解析到实际文件的路径才采用；
   解析结果与来源写入 `verify_report.json` 的 `demo_records[].reference` 与 `recompute.reference_source`。
-  素材 ≠ 参考基线的实验（如 subs 的 `--ref assets\subs\clean.mp4`）必须在记录顶层写 `ref`；
-  `record.py` 目前不保存 `--ref`，可在记录后补这个字段（或让 `metrics.reference` 含 `path`/`video`），
+  素材 ≠ 参考基线的实验（如 subs 的 `--ref assets/subs/clean.mp4`）必须在记录顶层写 `ref`；
+  `record.py --ref ...` 现在会把该参数写入顶层 `ref` 与 `ref_sha256`，缺失时可记录后补这个字段（或让 `metrics.reference` 含 `path`/`video`），
   否则重算只能退回 `input.file`，可能产生 MISMATCH。
 - 一致 → PASS；不一致 → 打印 `MISMATCH …` 并 FAIL；无 analyzer / 无 export 文件 / 调用异常 /
   无可比叶子 → 写入 `demo_records[].recompute` 的 SKIP 原因，不 FAIL；
@@ -186,8 +186,8 @@ def section_new(tmp, rows):
 | fps 真 / 假 effective_content_fps | 约 59.5 / 约 29.5 | PASS |
 | color 真 / 假 signal | False / True | PASS |
 | color 假 mean_dE2000_vs_ref | 约 3.4 | PASS |
-| results/demo 记录 | schema/一致性/重算均 PASS；`fps` 记录缺 `signals` 仅有 warning | PASS |
+| results/demo 记录 | schema/一致性/重算均 PASS；新增 `subs_fake_nosubs` / `subs_fake_partial` 的 `missing_cue` 负例重算通过 | PASS |
 
 **2026-12-16 全量实测**（Python 3.14.3 / ffmpeg 8.1.1 / RTX 3060）：
-`71 PASS, 0 FAIL, 1 SKIP -> PASS`（SKIP = `regression_demo.json` 属非 record 报告产物），退出码 0；
+`77 PASS, 0 FAIL, 1 SKIP -> PASS`（SKIP = `regression_demo.json` 属非 record 报告产物），退出码 0；
 报告见 [results/demo/verify_report.json](../results/demo/verify_report.json)。以实际运行输出为准，上表只是本机一次快照。

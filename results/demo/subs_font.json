@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "id": "20261216-060908_subs_font",
-  "captured_at": "2026-12-16T06:09:08-08:00",
+  "id": "20261216-081618_subs_font",
+  "captured_at": "2026-12-16T08:16:18-08:00",
   "experiment": "subs",
   "app": {
     "name": "FFmpeg libass",
@@ -75,6 +75,7 @@
       "timing_tolerance_ms": 33.333,
       "position_tolerance_px": 5.0,
       "opacity_tolerance": 0.1,
+      "cue_coverage_required": 1.0,
       "font_width_tolerance": 0.06,
       "font_height_tolerance": 0.06,
       "font_ink_ratio_tolerance": 0.12
@@ -427,6 +428,12 @@
       }
     ],
     "checks": {
+      "cues": {
+        "expected_count": 2,
+        "detected_count": 2,
+        "missing_count": 0,
+        "coverage": 1.0
+      },
       "timing": {
         "tolerance_ms": 33.333,
         "max_abs_start_error_ms": 0.0,
@@ -462,6 +469,7 @@
       "font_fallback"
     ],
     "signals": {
+      "missing_cue": false,
       "timing_shift": false,
       "position_shift": false,
       "opacity_error": false,
