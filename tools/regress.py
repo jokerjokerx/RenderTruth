@@ -10,7 +10,7 @@ Reads every record JSON (schema=1) under OLD/NEW, pairs records by
 compares scalar metrics (recursively) and `signals` booleans.
 
 Verdict:
-  * signal False -> True                    => regression (kind=signal)
+  * defect signal appears / pass signal lost => regression (kind=signal)
   * numeric |delta| over threshold          => suspected regression (kind=numeric)
   * metric present on only one side         => info (never a regression)
   * missing pair                            => unpaired (never a regression)
@@ -62,6 +62,15 @@ import sys
 from pathlib import Path
 
 DEFAULT_THRESHOLD = {"abs": 0.1, "rel": 0.05}
+
+# Only the documented built-in pass criteria are inverted. Plugin signals and
+# arbitrary nested names retain the original defect-flag convention.
+PASS_SIGNALS = {
+    ("hwenc", "signals.actual_bitrate_within_10pct"),
+    ("hwenc", "signals.vmaf_ge_90"),
+    ("hwenc", "signals.psnr_avg_ge_35db"),
+    ("subs", "signals.all_clear"),
+}
 
 DEFAULT_IGNORE_LEAVES = {
     "probe",
@@ -414,6 +423,18 @@ def walk_signals(obj, path="signals"):
                 yield from walk_signals(v, p)
 
 
+def collect_signals(record):
+    metrics = record["metrics"]
+    flags = dict(walk_signals(metrics.get("signals")))
+    # Older hwenc records serialized an unavailable mean as a False flag.
+    if record["experiment"] == "hwenc" and "signals.vmaf_ge_90" in flags:
+        vmaf = metrics.get("vmaf")
+        mean = vmaf.get("mean") if isinstance(vmaf, dict) else None
+        if type(mean) not in (int, float) or not math.isfinite(mean):
+            del flags["signals.vmaf_ge_90"]
+    return flags
+
+
 def collect_numbers(metrics, cfg):
     out = {}
     for path, val in walk_numbers(metrics):
@@ -471,10 +492,8 @@ def compare_pair(pair, cfg):
         if res["status"] == "regression":
             regressions.append(res)
 
-    old_sig = old_metrics.get("signals")
-    new_sig = new_metrics.get("signals")
-    old_sigs = dict(walk_signals(old_sig)) if isinstance(old_sig, dict) else {}
-    new_sigs = dict(walk_signals(new_sig)) if isinstance(new_sig, dict) else {}
+    old_sigs = collect_signals(old_rec)
+    new_sigs = collect_signals(new_rec)
 
     signals = []
     for path in sorted(set(old_sigs) | set(new_sigs)):
@@ -494,12 +513,16 @@ def compare_pair(pair, cfg):
             info.append({"kind": "info", "path": path, "note": note})
             continue
         o, n = old_sigs[path], new_sigs[path]
-        if not o and n:
-            status = "regression"
-        elif o and not n:
-            status = "improved"
-        else:
+        key = (old_rec["experiment"], path)
+        if o == n:
             status = "ok"
+        elif key == ("subs", "signals.reference_used"):
+            status = "info"
+            info.append({"kind": "info", "path": path, "note": "reference usage changed"})
+        else:
+            # Preserve the raw old/new values in the report.
+            bad_value = key not in PASS_SIGNALS
+            status = "regression" if n == bad_value else "improved"
         entry = {
             "kind": "signal",
             "path": path,

@@ -453,9 +453,10 @@ def run_experiment(encoder: str, bitrate_label: str, out_path, source_path=None,
     psnr_avg = psnr.get("psnr_avg_db")
     signals = {
         "actual_bitrate_within_10pct": abs(actual_bps - bps) <= 0.10 * bps,
-        "vmaf_ge_90": bool(vmaf_mean is not None and vmaf_mean >= 90.0),
         "psnr_avg_ge_35db": bool(psnr_avg is None or psnr_avg >= 35.0),
     }
+    if vmaf_mean is not None and math.isfinite(vmaf_mean):
+        signals["vmaf_ge_90"] = vmaf_mean >= 90.0
     metrics = {
         "encoder": encoder,
         "codec": codec,

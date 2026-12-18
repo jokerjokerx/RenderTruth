@@ -78,7 +78,8 @@ python tools/regress.py --old docs/regression-demo/fixtures/fixture1_signal_flip
 单个配对内：
 
 - numeric：`status="regression"` 当越阈，否则 `"ok"`；`suspected` 与之一致。
-- signal：`False -> True` 判 `regression`；`True -> False` 判 `improved`（不触发退出码 1）；两侧相同为 `ok`；只在一侧出现为 `info_only_old/new`，不判回归。
+- signal：默认是异常标记，`False -> True` 判 `regression`，反向判 `improved`。实验 hwenc 的 `actual_bitrate_within_10pct`、`vmaf_ge_90`、`psnr_avg_ge_35db` 和 subs 的 `all_clear` 为达标标记，方向相反。subs 的 `reference_used` 仅表示是否使用参考，不触发回归。
+- 两侧相同为 `ok`；仅一侧有测量为 `info_only_old/new`，两侧均不存在则不比较。无有效 VMAF 均值时不比较其达标标记，兼容旧版 hwenc 将未测写成 false 的记录。原始标志值不反转。
 - pair 的 `status`：任一 regression 即 `"regression"`，否则 `"ok"`。
 
 全局：
@@ -106,7 +107,7 @@ python tools/regress.py --old docs/regression-demo/fixtures/fixture1_signal_flip
 | 退出码 | 含义 | CI 处理 |
 |---|---|---|
 | 0 | 无回归（`verdict=ok`；仍可能有 unpaired / skipped） | 通过 |
-| 1 | 至少发现一条回归（signal `False -> True` 或 numeric 越阈） | 失败 / 阻断合并，展示 JSON 与表格 |
+| 1 | 至少发现一条回归（signal 从好变坏或 numeric 越阈） | 失败 / 阻断合并，展示 JSON 与表格 |
 | 2 | 输入或配置错误（路径不存在、无可用 schema=1 记录、阈值文件非法） | 失败，但标记为基础设施错误而非画质回归 |
 
 `--out FILE` 写出完整 JSON；`--json-only` 只把 JSON 打到 stdout（便于管道）。默认 stdout 是可读表格。
