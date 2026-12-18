@@ -1,4 +1,10 @@
-# RenderTruth
+# RenderTruth：视频导出检测 / Video Export Benchmark
+
+用可复现的测试素材检查视频导出：检测重复帧、测量有效帧率，并分析伪 4K（低分辨率放大）、HDR 和色偏。
+
+Reproducible video export verification: detect duplicate frames, measure effective FPS, and check for upscaled 4K, HDR metadata and clipping, and color shifts.
+
+> **当前结果范围：** 仓库中的 Demo 均由 FFmpeg 模拟，用于验证检测方法，不是剪映（CapCut）、Premiere Pro 或达芬奇（DaVinci Resolve）的实测结果。
 
 **视频编辑器渲染真实性实验室。** 研究对象不是软件宣传的参数，而是导出文件的像素（和样本）里实际发生了什么。
 
