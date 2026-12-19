@@ -21,7 +21,7 @@ class ArchivedEvidence(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name) / "checkout"
+        self.root = Path(tmp.name).resolve() / "checkout"
         self.demo = self.root / "results/demo"
         self.demo.mkdir(parents=True)
         (self.root / "assets").mkdir()

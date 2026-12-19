@@ -15,7 +15,7 @@ TOOLS = Path(__file__).resolve().parents[1] / "tools"
 class VerificationReportPaths(unittest.TestCase):
     def test_cli_preflight_failure_preserves_old_evidence_across_two_runs(self):
         with tempfile.TemporaryDirectory() as tmp:
-            checkout = Path(tmp)
+            checkout = Path(tmp).resolve()
             shutil.copytree(TOOLS, checkout / "tools", ignore=shutil.ignore_patterns("__pycache__"))
             archive = checkout / "results" / "demo" / "verify_report.json"
             archive.parent.mkdir(parents=True)
