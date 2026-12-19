@@ -58,10 +58,12 @@ from __future__ import annotations
 import argparse
 import datetime
 import fnmatch
+from itertools import chain
 import json
 import math
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 DEFAULT_THRESHOLD = {"abs": 0.1, "rel": 0.05}
@@ -749,6 +751,48 @@ def build_report(old_arg, new_arg, cfg, old_count, new_count, skipped, duplicate
     }
 
 
+def report_destination(out, old, new, thresholds, entries):
+    """Keep output separate from explicit inputs and recursively discovered JSON."""
+    named = Path(out)
+    target = named.resolve()
+    if target.exists() and not target.is_file():
+        raise RegressError("report destination is not a regular file: %s" % out)
+    for value in (old, new, thresholds):
+        if value is None:
+            continue
+        source = Path(value).resolve()
+        if source == target or (source.is_file() and target.is_file() and source.samefile(target)):
+            raise RegressError("report destination is also an input: %s" % value)
+        if source.is_dir():
+            # Check the filename seen by the scanner as well as the final target.
+            for path in (named.parent.resolve() / named.name, target):
+                if path.suffix.lower() == ".json" and source in path.parents:
+                    raise RegressError("place the JSON report outside input directory %s" % source)
+    if target.is_file():
+        # A scanned record may be a file link to a shared baseline outside the tree.
+        for entry in entries:
+            if target.samefile(entry["file"]):
+                raise RegressError("report destination is a scanned input: %s" % entry["file"])
+    return target
+
+
+def write_report(path, report):
+    """Replace a report only after writing and closing its complete JSON."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         prefix=".rendertruth-", suffix=".tmp", delete=False) as file:
+            temp_path = Path(file.name)
+            json.dump(report, file, ensure_ascii=False, indent=2)
+        if path.exists():
+            temp_path.chmod(path.stat().st_mode & 0o777)
+        temp_path.replace(path)
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="RenderTruth version regression diff")
     ap.add_argument("--old", required=True, help="old record directory or single JSON file")
@@ -757,7 +801,8 @@ def main(argv=None):
     ap.add_argument("--min-pairs", type=int, default=0, metavar="N",
                     help="require at least N paired records to pass (default: 0); "
                          "exit 3 if too few and no regression was found")
-    ap.add_argument("--out", default=None, help="write the JSON report to this path")
+    ap.add_argument("--out", default=None, help="write the report outside scanned JSON directories;"
+                    " must not overwrite an input or thresholds file")
     ap.add_argument("--json-only", action="store_true", help="print JSON to stdout instead of the table")
     args = ap.parse_args(argv)
     if args.min_pairs < 0:
@@ -801,9 +846,13 @@ def main(argv=None):
             summary["verdict"] = "insufficient_pairs"
 
     if args.out:
-        out = Path(args.out)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        try:
+            out = report_destination(args.out, args.old, args.new, args.thresholds,
+                                     chain(old_records, new_records, old_skipped, new_skipped))
+            write_report(out, report)
+        except (RegressError, OSError, RuntimeError) as exc:
+            print("regress.py: error: --out %s: %s" % (args.out, exc), file=sys.stderr)
+            return 2
 
     if args.json_only:
         print(json.dumps(report, ensure_ascii=False, indent=2))
