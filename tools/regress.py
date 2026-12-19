@@ -442,7 +442,10 @@ def collect_signals(record):
     return flags
 
 
-def collect_numbers(metrics, cfg):
+def collect_numbers(metrics, cfg, experiment=None):
+    # FPS run coordinates are location evidence, not aligned quality measurements.
+    if experiment == "fps" and "repeat_token_runs" in metrics:
+        metrics = {k: v for k, v in metrics.items() if k != "repeat_token_runs"}
     out = {}
     for path, val in walk_numbers(metrics):
         if is_ignored(path, cfg):
@@ -478,8 +481,8 @@ def compare_pair(pair, cfg):
     new_rec = pair["new"]["record"]
     old_metrics, new_metrics = old_rec["metrics"], new_rec["metrics"]
 
-    old_nums = collect_numbers(old_metrics, cfg)
-    new_nums = collect_numbers(new_metrics, cfg)
+    old_nums = collect_numbers(old_metrics, cfg, old_rec["experiment"])
+    new_nums = collect_numbers(new_metrics, cfg, new_rec["experiment"])
 
     results, info, regressions = [], [], []
     for path in sorted(set(old_nums) | set(new_nums)):
