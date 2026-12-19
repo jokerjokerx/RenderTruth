@@ -24,9 +24,10 @@ Usage:  python tools/gen_assets.py all
 from __future__ import annotations
 
 import argparse
+import errno
 import json
 import math
-import shutil
+import os
 import subprocess
 import sys
 import tempfile
@@ -185,7 +186,7 @@ def gen_color():
 
 
 def create_missing_source(path, write_source):
-    """Finish encoding in a staging directory, then create the final path exclusively."""
+    """Finish encoding next to the destination and atomically publish without replacing it."""
     if path.is_file():
         return False
     if path.exists() or path.is_symlink():
@@ -197,17 +198,23 @@ def create_missing_source(path, write_source):
         if not staged.is_file() or not staged.stat().st_size:
             raise OSError(f"no usable source was generated: {path}")
         try:
-            output = path.open("xb")
+            if os.name == "nt":
+                # Windows rename fails rather than replacing an existing file.
+                os.rename(staged, path)
+            else:
+                # POSIX rename could replace the destination; a hard link will not.
+                os.link(staged, path)
         except FileExistsError:
             if path.is_file():
                 return False  # Another run finished first; preserve its file.
             raise
-        try:
-            with output, staged.open("rb") as original:
-                shutil.copyfileobj(original, output)
-        except BaseException:
-            path.unlink(missing_ok=True)
-            raise
+        except OSError as error:
+            unsupported = {errno.EXDEV, errno.ENOSYS, errno.EPERM,
+                           getattr(errno, "ENOTSUP", -1), getattr(errno, "EOPNOTSUPP", -1)}
+            if error.errno not in unsupported:
+                raise
+            raise OSError(f"cannot atomically publish {path}: {error}; "
+                          "use a local filesystem that supports atomic new-file promotion") from error
     return True
 
 

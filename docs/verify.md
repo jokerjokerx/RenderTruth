@@ -45,6 +45,7 @@ GitHub 托管的 Ubuntu 24.04 和 Windows Server 2025 各确认 NumPy、音频�
 
    只有必需依赖全部通过，才会自动生成缺失素材。`--fast` 调用 `python tools/gen_assets.py missing-core`，
    只补这四项里缺少的文件，不重编码已有源，不生成音频/HDR/字幕或演示导出。
+   素材生成完成后才原子写入目标路径；若挂载的文件系统不支持该操作，请使用支持原子新建的本地磁盘，程序不会留下半成品。
    默认全量验证保持 `python tools/gen_assets.py all`：若任一核心素材缺失，会重建完整合成素材和演示夹具；
    要保留已有媒体时，建议先备份，或先手动运行 `missing-core` 后按需生成其他实验的素材。
 

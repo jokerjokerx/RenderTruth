@@ -1,6 +1,8 @@
 """Fast verification fills only required missing sources; no unrelated renders."""
+import errno
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -50,6 +52,41 @@ class MissingCoreAssets(unittest.TestCase):
                 raise OSError("test encoder failure")
             with self.assertRaisesRegex(OSError, "test encoder failure"):
                 create_missing_source(out, broken)
+            self.assertEqual(list(out.parent.iterdir()), [])
+
+    def test_source_appears_only_through_complete_staged_promotion(self):
+        from gen_assets import create_missing_source
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp).resolve() / "source.mp4"
+            source_bytes = b"header-and-complete-video"
+            path_open = Path.open
+
+            def guard(path, mode="r", *args, **kwargs):
+                if path == out and any(ch in mode for ch in "wax+"):
+                    self.fail("the final path may not be opened for a streaming copy")
+                return path_open(path, mode, *args, **kwargs)
+
+            def generate(path):
+                with path.open("wb") as f:
+                    f.write(b"header-")
+                    f.flush()
+                    self.assertFalse(out.exists())
+                    f.write(b"and-complete-video")
+                self.assertFalse(out.exists())
+
+            with patch.object(Path, "open", guard):
+                self.assertTrue(create_missing_source(out, generate))
+                self.assertEqual(out.read_bytes(), source_bytes)
+            self.assertEqual(list(out.parent.iterdir()), [out])
+
+    def test_unsupported_atomic_promotion_leaves_no_partial_file(self):
+        from gen_assets import create_missing_source
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "source.mp4"
+            primitive = "rename" if os.name == "nt" else "link"
+            with patch.object(os, primitive, side_effect=OSError(errno.EXDEV, "unsupported")):
+                with self.assertRaisesRegex(OSError, "cannot atomically publish.*use a local filesystem"):
+                    create_missing_source(out, lambda path: path.write_bytes(b"complete source"))
             self.assertEqual(list(out.parent.iterdir()), [])
 
     def test_missing_source_created_by_another_run_is_not_overwritten(self):
