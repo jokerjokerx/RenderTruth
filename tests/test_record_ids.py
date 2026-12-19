@@ -33,10 +33,10 @@ class CaptureIds(unittest.TestCase):
         stack.enter_context(mock.patch.object(record, 'RESULTS', self.root / 'results'))
         stack.enter_context(mock.patch.dict(sys.modules, {'analyze': analyzer}))
 
-    def capture(self, instant, destination=None):
+    def capture(self, instant, destination=None, app="test app"):
         stdout = io.StringIO()
         args = SimpleNamespace(expect_input_sha256=None, input=str(self.source), out=destination,
-                               export=str(self.export), experiment='fps', app='test app', ref=None,
+                               export=str(self.export), experiment='fps', app=app, ref=None,
                                version='test', params='', machine='test', notes='')
         clock = mock.Mock()
         clock.datetime.now.return_value = instant
@@ -71,3 +71,21 @@ class CaptureIds(unittest.TestCase):
         self.assertEqual(regress.primary_key(earlier), regress.primary_key(later))
         self.assertLess(regress.rec_sort_key(earlier)[0], regress.rec_sort_key(later)[0])
         self.assertEqual(datetime.datetime.fromisoformat(earlier['captured_at']), self.time)
+
+    def test_app_name_stays_intact_but_default_filename_is_portable_and_bounded(self):
+        for app, expected in (("Studio / Preview: V2", "Studio-Preview-V2"),
+                              ("剪映 专业版", "剪映-专业版"), ("!", "app"),
+                              ("编辑器" * 100, None)):
+            with self.subTest(app=app):
+                path, rec = self.capture(self.time, app=app)
+                self.assertEqual(path.parent, self.root / 'results' / 'fps')
+                self.assertEqual(rec['app']['name'], app)
+                slug = path.stem.split('_fps_', 1)[1].rsplit('_', 1)[0]
+                self.assertLessEqual(len(slug.encode('utf-8')), 64)
+                if expected is not None:
+                    self.assertEqual(slug, expected)
+        # Sanitizing app labels never renames an explicit output file.
+        dest = self.root / 'my custom result.json'
+        path, rec = self.capture(self.time, dest, app='My App / Preview: V3')
+        self.assertEqual(path, dest)
+        self.assertEqual(rec['app']['name'], 'My App / Preview: V3')

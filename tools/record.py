@@ -17,6 +17,7 @@ import json
 import platform
 import re
 import sys
+import unicodedata
 import uuid
 from pathlib import Path
 
@@ -43,6 +44,13 @@ def sha256_argument(value):
     if not re.fullmatch("[0-9a-fA-F]{64}", value):
         raise argparse.ArgumentTypeError("expected exactly 64 hexadecimal digits")
     return value.lower()
+
+
+def app_slug(name):
+    """Filename-only label: preserve Unicode words, not separators or device punctuation."""
+    label = re.sub(r"[^\w.-]+", "-", unicodedata.normalize("NFC", name)).strip("._-")
+    # Bound bytes, not characters, so long CJK names also fit a path component.
+    return label.encode("utf-8")[:64].decode("utf-8", errors="ignore").rstrip("._-") or "app"
 
 
 def source_stamp(path):
@@ -105,7 +113,7 @@ def capture(a):
 
     now = datetime.datetime.now().astimezone()
     # Parallel captures may finish at the same clock tick, even with different exports.
-    rid = f"{now:%Y%m%d-%H%M%S}_{a.experiment}_{a.app.replace(' ', '-')}_{uuid.uuid4().hex}"
+    rid = f"{now:%Y%m%d-%H%M%S}_{a.experiment}_{app_slug(a.app)}_{uuid.uuid4().hex}"
     rec = {
         "schema": 1,
         "id": rid,
