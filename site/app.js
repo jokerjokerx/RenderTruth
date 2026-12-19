@@ -153,8 +153,8 @@
   function badgeFor(r) {
     var cls = r.signal_state === 'fail' ? 'fail'
       : (r.signal_state === 'pass' ? 'pass' : 'unknown');
-    var label = r.signal_state === 'fail' ? 'FAIL · 信号触发'
-      : (r.signal_state === 'pass' ? 'PASS · 未触发'
+    var label = r.signal_state === 'fail' ? 'FAIL · 有判据未通过'
+      : (r.signal_state === 'pass' ? 'PASS · 已测判据通过'
         : (r.skipped ? '未判定 · 已跳过' : '未判定'));
     return make('span', 'badge badge-' + cls, label);
   }
@@ -188,9 +188,7 @@
       var ul = document.createElement('ul');
       for (var m = 0; m < r.signals.length; m++) {
         var s = r.signals[m] || {};
-        var trig = '未判定';
-        if (s.triggered === true) trig = '触发';
-        else if (s.triggered === false) trig = '未触发';
+        var trig = s.note || (s.triggered === true ? '未通过' : (s.triggered === false ? '通过' : '未判定'));
         var valText;
         try { valText = JSON.stringify(s.value); } catch (e) { valText = String(s.value); }
         ul.appendChild(make('li', '', textOf(s.name) + ' = ' + textOf(valText) + '（' + trig + '）'));
@@ -372,7 +370,7 @@
       var sigs = records[i].signals;
       for (var j = 0; j < sigs.length; j++) {
         var s = sigs[j];
-        if (!s || typeof s !== 'object') continue;
+        if (!s || typeof s !== 'object' || s.info_only) continue;
         var name = textOf(s.name);
         if (!counts[name]) counts[name] = { t: 0, f: 0, u: 0 };
         if (s.triggered === true) counts[name].t++;
@@ -390,7 +388,7 @@
       var li = document.createElement('li');
       li.appendChild(make('code', '', names[k]));
       var c = counts[names[k]];
-      li.appendChild(make('span', 's-counts', '触发 ' + c.t + ' · 未触发 ' + c.f + ' · 未判定 ' + c.u));
+      li.appendChild(make('span', 's-counts', '未通过 ' + c.t + ' · 通过 ' + c.f + ' · 未判定 ' + c.u));
       ul.appendChild(li);
     }
     block.appendChild(ul);
@@ -431,8 +429,8 @@
     sigBlock.appendChild(make('h3', '', '信号状态'));
     var opts = [
       ['all', '全部', null],
-      ['fail', '触发（FAIL）', 'fail'],
-      ['pass', '未触发（PASS）', 'pass'],
+      ['fail', '有判据未通过（FAIL）', 'fail'],
+      ['pass', '已测判据通过（PASS）', 'pass'],
       ['unknown', '未判定', 'unknown']
     ];
     for (var i = 0; i < opts.length; i++) {

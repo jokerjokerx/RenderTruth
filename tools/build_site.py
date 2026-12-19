@@ -36,6 +36,11 @@ import sys
 from pathlib import Path
 from string import Template
 
+if __package__:
+    from .regress import PASS_SIGNALS
+else:
+    from regress import PASS_SIGNALS
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RESULTS = ROOT / "results"
 DEFAULT_SITE = ROOT / "site"
@@ -184,12 +189,37 @@ def _triggered(value):
     return None
 
 
-def _signals_from(raw):
+def _signal(name, value, experiment, metrics, *, meaning="raw"):
+    """Keep the supplied value; interpret only explicitly scoped built-ins."""
+    name = str(name)
+    result = {"name": name, "value": value, "triggered": _triggered(value)}
+    key = (experiment, "signals." + name)
+    if key == ("subs", "signals.reference_used"):
+        result.update(triggered=None, info_only=True, note="参考信息，不参与判定")
+        return result
+    if key == ("hwenc", "signals.vmaf_ge_90"):
+        vmaf = metrics.get("vmaf") if isinstance(metrics, dict) else None
+        mean = vmaf.get("mean") if isinstance(vmaf, dict) else None
+        if type(mean) not in (int, float) or not math.isfinite(mean):
+            result.update(triggered=None, note="缺少有效 VMAF 均值，未判定")
+            return result
+    # Explicit triggered/failed or passed/ok are already directional. Only a
+    # raw Boolean (including serialized Boolean text) needs the built-in map.
+    bool_like = isinstance(value, bool) or (isinstance(value, str) and
+                 value.strip().lower() in ("true", "false", "yes", "no", "1", "0"))
+    if meaning == "passed" and result["triggered"] is not None:
+        result["triggered"] = not result["triggered"]
+    elif bool_like and meaning == "raw" and key in PASS_SIGNALS:
+        result["triggered"] = not result["triggered"]
+    return result
+
+
+def _signals_from(raw, experiment, metrics):
     """Normalise signals given as dict {name: bool} or list of objects."""
     out = []
     if isinstance(raw, dict):
         for key, value in raw.items():
-            out.append({"name": str(key), "value": value, "triggered": _triggered(value)})
+            out.append(_signal(key, value, experiment, metrics))
     elif isinstance(raw, list):
         for item in raw:
             if isinstance(item, dict):
@@ -197,26 +227,21 @@ def _signals_from(raw):
                 if name is None:
                     name = _truncate(json.dumps(item, ensure_ascii=False, sort_keys=True), 48)
                 if "triggered" in item:
-                    value = item.get("triggered")
-                    trig = _triggered(value)
+                    value, meaning = item["triggered"], "triggered"
                 elif "value" in item:
-                    value = item.get("value")
-                    trig = _triggered(value)
+                    value, meaning = item["value"], "raw"
                 elif "passed" in item or "pass" in item or "ok" in item:
-                    ok = item.get("passed", item.get("pass", item.get("ok")))
-                    ok_t = _triggered(ok)
-                    value = ok
-                    trig = (not ok_t) if ok_t is not None else None
+                    value, meaning = item.get("passed", item.get("pass", item.get("ok"))), "passed"
                 else:
-                    value = item
-                    trig = None
-                out.append({"name": str(name), "value": value, "triggered": trig})
+                    out.append({"name": str(name), "value": item, "triggered": None})
+                    continue
+                out.append(_signal(name, value, experiment, metrics, meaning=meaning))
             else:
-                out.append({"name": str(item), "value": item, "triggered": _triggered(item)})
+                out.append(_signal(item, item, experiment, metrics))
     return out
 
 
-def _extract_signals(rec, metrics):
+def _extract_signals(rec, metrics, experiment):
     candidates = []
     if isinstance(metrics, dict):
         candidates.append(metrics.get("signals"))
@@ -224,7 +249,7 @@ def _extract_signals(rec, metrics):
     for cand in candidates:
         if cand in (None, {}, []):
             continue
-        got = _signals_from(cand)
+        got = _signals_from(cand, experiment, metrics)
         if got:
             return got
     return []
@@ -368,12 +393,12 @@ def _normalize_record(rec, path: Path, results_root: Path) -> dict:
     rid = _to_text(rid_raw).strip() or path.stem
 
     metrics = rec.get("metrics")
-    signals = _extract_signals(rec, metrics)
+    signals = _extract_signals(rec, metrics, experiment)
     skipped = _is_skipped(rec)
     if skipped:
         state = "unknown"
     else:
-        triggered = [s.get("triggered") for s in signals]
+        triggered = [s.get("triggered") for s in signals if not s.get("info_only")]
         if any(t is True for t in triggered):
             state = "fail"
         elif triggered and all(t is False for t in triggered):
@@ -491,9 +516,9 @@ def _esc(value, quote: bool = True) -> str:
 def _signal_badge_text(r) -> str:
     st = r.get("signal_state")
     if st == "fail":
-        return "FAIL · 信号触发"
+        return "FAIL · 有判据未通过"
     if st == "pass":
-        return "PASS · 未触发"
+        return "PASS · 已测判据通过"
     if r.get("skipped"):
         return "未判定 · 已跳过"
     return "未判定"
@@ -899,8 +924,8 @@ _APP_JS = r'''/* RenderTruth report viewer - generated by tools/build_site.py
   function badgeFor(r) {
     var cls = r.signal_state === 'fail' ? 'fail'
       : (r.signal_state === 'pass' ? 'pass' : 'unknown');
-    var label = r.signal_state === 'fail' ? 'FAIL · 信号触发'
-      : (r.signal_state === 'pass' ? 'PASS · 未触发'
+    var label = r.signal_state === 'fail' ? 'FAIL · 有判据未通过'
+      : (r.signal_state === 'pass' ? 'PASS · 已测判据通过'
         : (r.skipped ? '未判定 · 已跳过' : '未判定'));
     return make('span', 'badge badge-' + cls, label);
   }
@@ -935,7 +960,7 @@ _APP_JS = r'''/* RenderTruth report viewer - generated by tools/build_site.py
       var ul = document.createElement('ul');
       for (var i = 0; i < r.signals.length; i++) {
         var s = r.signals[i] || {};
-        var trig = s.triggered === true ? '触发' : (s.triggered === false ? '未触发' : '未判定');
+        var trig = s.note || (s.triggered === true ? '未通过' : (s.triggered === false ? '通过' : '未判定'));
         var valText;
         try { valText = JSON.stringify(s.value); } catch (e) { valText = String(s.value); }
         ul.appendChild(make('li', '', textOf(s.name) + ' = ' + textOf(valText) + '（' + trig + '）'));
@@ -1129,7 +1154,7 @@ _APP_JS = r'''/* RenderTruth report viewer - generated by tools/build_site.py
       var sigs = records[i].signals;
       for (var j = 0; j < sigs.length; j++) {
         var s = sigs[j];
-        if (!s || typeof s !== 'object') continue;
+        if (!s || typeof s !== 'object' || s.info_only) continue;
         var name = textOf(s.name);
         if (!counts[name]) counts[name] = { t: 0, f: 0, u: 0 };
         if (s.triggered === true) counts[name].t++;
@@ -1147,7 +1172,7 @@ _APP_JS = r'''/* RenderTruth report viewer - generated by tools/build_site.py
       var li = document.createElement('li');
       li.appendChild(make('code', '', names[z]));
       var c = counts[names Mercer fingers z];
-      var cnt = make('span', 's-counts', '触发 ' + c.t + ' · 未触发 ' + c.f + ' · 未判定 ' + c.u);
+      var cnt = make('span', 's-counts', '未通过 ' + c.t + ' · 通过 ' + c.f + ' · 未判定 ' + c.u);
       li.appendChild(cnt);
       ul智慧.appendChild(li);
     }
@@ -1193,8 +1218,8 @@ _APP_JS = r'''/* RenderTruth report viewer - generated by tools/build_site.py
     sigBlock.appendChild(make('h3', '', '信号状态'));
     var opts = [
       ['all', '全部', null],
-      ['fail', '触发（FAIL）', 'fail'],
-      ['pass', '未触发（PASS）', 'pass'],
+      ['fail', '有判据未通过（FAIL）', 'fail'],
+      ['pass', '已测判据通过（PASS）', 'pass'],
       ['karate['unknown', '未判定', 'unknown']
     ];
     for (var i = 0; i < opts.length; i++) {
