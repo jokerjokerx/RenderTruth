@@ -4,7 +4,7 @@
 
 一键验证「分析器 + 测试素材 + 真假导出判据 + results/demo 记录 schema」：
 
-  1. 前置检测：python 依赖、ffmpeg/ffprobe、素材（缺失时自动运行 gen_assets.py all）。
+  1. 前置检测：Python 依赖、ffmpeg/ffprobe、素材（--fast 仅补缺失核心源；默认全量生成）。
   2. 对 pseudo4k / fps / color 三个实验，从素材重新编码构造「真导出 / 假导出」
      （放在 tempfile 临时目录，--keep 可保留）并调用 tools/analyze.py 的 analyzer，
      断言真/假信号与关键读数符合 spec。
@@ -231,17 +231,18 @@ def preflight(report, rows):
 
     missing = [rel for rel in NEEDED_ASSETS if not (ASSETS / rel).is_file()]
     generated = False
-    if missing:
-        print(f"缺少素材 {missing}，自动运行: python tools/gen_assets.py all")
+    generator = "missing-core" if report.get("fast_mode") else "all"
+    if missing and not errors:
+        print(f"缺少素材 {missing}，自动运行: python tools/gen_assets.py {generator}")
         gen = subprocess.run(
-            [sys.executable, str(TOOLS / "gen_assets.py"), "all"],
+            [sys.executable, str(TOOLS / "gen_assets.py"), generator],
             cwd=str(ROOT), capture_output=True,
         )
         generated = True
         if gen.returncode != 0:
             errors.append(
-                "gen_assets.py all 失败（exit %s）:\n%s"
-                % (gen.returncode, gen.stderr.decode(errors="replace")[-1200:])
+                f"gen_assets.py {generator} 失败（exit {gen.returncode}）:\n"
+                + gen.stderr.decode(errors="replace")[-1200:]
             )
         still = [rel for rel in NEEDED_ASSETS if not (ASSETS / rel).is_file()]
         if still:
@@ -251,10 +252,11 @@ def preflight(report, rows):
         "present": present,
         "paths": {rel: str(ASSETS / rel) for rel in NEEDED_ASSETS},
         "generated": generated,
+        "generator": generator if generated else None,
     }
     add_row(
         rows, "preflight:assets",
-        "source 素材齐全（缺则自动 gen_assets.py all）",
+        f"source 素材齐全（依赖可用且缺失时运行 gen_assets.py {generator}）",
         f"missing={[rel for rel, ok in present.items() if not ok]}; generated={generated}",
         ok=all(present.values()),
     )
