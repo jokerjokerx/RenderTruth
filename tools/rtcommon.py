@@ -13,6 +13,10 @@ ASSETS = ROOT / "assets"
 RESULTS = ROOT / "results"
 
 
+class OptionalDependencyError(ValueError):
+    """An experiment needs a Python package not required by the core CLI."""
+
+
 def exe(name: str) -> str:
     env = os.environ.get("RT_" + name.upper())
     if env:

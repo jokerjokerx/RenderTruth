@@ -38,11 +38,11 @@ jobs:
           persist-credentials: false
       - name: Ensure media tools are available
         run: |
-          if ! { test -x "$RT_FFMPEG" && test -x "$RT_FFPROBE" && /usr/bin/python3 -c "import numpy"; }; then
+          if ! { test -x "$RT_FFMPEG" && test -x "$RT_FFPROBE" && /usr/bin/python3 -c "import numpy; from scipy.signal import welch"; }; then
             sudo apt-get -qq update
-            sudo apt-get install -y --no-install-recommends ffmpeg python3-numpy
+            sudo apt-get install -y --no-install-recommends ffmpeg python3-numpy python3-scipy
           fi
-          /usr/bin/python3 -c 'import sys, numpy; print(f"Python {sys.version}; NumPy {numpy.__version__}")'
+          /usr/bin/python3 -c 'import sys, numpy, scipy; print(f"Python {sys.version}; NumPy {numpy.__version__}; SciPy {scipy.__version__}")'
           "$RT_FFMPEG" -version | sed -n '1p'
           "$RT_FFPROBE" -version | sed -n '1p'
           "$RT_FFMPEG" -hide_banner -encoders 2>/dev/null | awk '$2 == "libx264" { found=1; print } END { exit !found }'

@@ -23,6 +23,10 @@
 
 设计注意：扫频只在左声道。参考素材的 L/R 零延迟相关是 0.633（不是 0，来自 1.8-2.5 s 双声道同相 500 Hz 与冲击）；±20 ms 内最优跨声道相关可达 0.849（±384 采样 = 4 个 500 Hz 周期）。所以换声道判定必须相对参考矩阵。
 
+## 音频专用依赖
+
+音频频谱使用 SciPy 的 Welch 算法。运行本实验前，请在执行分析命令的 Python 环境中安装：`python -m pip install numpy scipy`，并确认 FFmpeg/ffprobe 可用。仅运行 FPS 对照不需要 SciPy。
+
 ## 步骤
 
 1. 生成素材与对照导出：`python tools/gen_audio.py --demo-exports`

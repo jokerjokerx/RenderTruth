@@ -21,7 +21,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fps_tokens import repeat_token_runs
-from rtcommon import PATCHES, exe, ffprobe_json, patch_rects, spectral_crop_size, video_stream
+from rtcommon import OptionalDependencyError, PATCHES, exe, ffprobe_json, patch_rects, spectral_crop_size, video_stream
 
 # ------------------------- shared decode -------------------------
 
@@ -376,6 +376,8 @@ def main():
         fn = load_analyzer(a.experiment)
         try:
             r = fn(a.file, ref=a.ref)
+        except OptionalDependencyError as error:
+            ap.exit(2, f"analyze.py: {error}\n")
         except TypeError:
             r = fn(a.file) if a.ref is None else fn(a.file, a.ref)
     try:

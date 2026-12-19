@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rtcommon import exe, ffprobe_json
+from rtcommon import OptionalDependencyError, exe, ffprobe_json
 
 try:
     from gen_audio import PEAK_TONE
@@ -158,13 +158,12 @@ def _levels(x: np.ndarray) -> dict:
     }
 
 
-def _spectral(x: np.ndarray, sr: int) -> dict:
+def _spectral(x: np.ndarray, sr: int, welch) -> dict:
     """Welch PSD pooled over all channels (channel-swap invariant)."""
     if len(x) < 64 or sr <= 0:
         return {"welch_nperseg": None, "hf_band_hz": list(HF_BAND_HZ),
                 "hf_band_ratio_db": None, "bandwidth_60db_hz": None,
                 "bandwidth_60db_rel_db": BANDWIDTH_60DB_REL_DB}
-    from scipy.signal import welch
     nper = min(8192, len(x))
     noverlap = nper // 2
     f = None
@@ -303,10 +302,18 @@ def _empty_signals() -> dict:
 
 def analyze_audio(path, ref=None) -> dict:
     """Analyze one audio export; compare against ref when supplied."""
+    # Import only for audio; the video experiments do not require SciPy.
+    try:
+        from scipy.signal import welch
+    except ModuleNotFoundError as error:
+        if error.name not in ("scipy", "scipy.signal"):
+            raise
+        raise OptionalDependencyError("audio spectrum analysis requires SciPy; "
+                                      "install it with: python -m pip install scipy") from error
     oprobe = audio_probe(path)
     sr, out_ch, x = decode_audio(path)
     levels = _levels(x)
-    spectrum = _spectral(x, sr)
+    spectrum = _spectral(x, sr, welch)
     thd = _thd_peak_tone(x, sr, 0)
     if out_ch >= 2 and len(x):
         out_lr = _pearson(x[:, 0], x[:, 1])
@@ -341,7 +348,7 @@ def analyze_audio(path, ref=None) -> dict:
     rprobe = audio_probe(ref)
     rsr, rch, rx = decode_audio(ref)
     rlevels = _levels(rx)
-    rspectrum = _spectral(rx, rsr)
+    rspectrum = _spectral(rx, rsr, welch)
     r_lr = _pearson(rx[:, 0], rx[:, 1]) if rch >= 2 and len(rx) else None
 
     max_lag = int(round(MAX_LAG_S * (rsr or sr)))
@@ -426,7 +433,10 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--ref", default=None,
                     help="reference file (normally assets/audio/source.wav)")
     a = ap.parse_args(argv)
-    result = analyze_audio(a.file, a.ref)
+    try:
+        result = analyze_audio(a.file, a.ref)
+    except OptionalDependencyError as error:
+        ap.exit(2, f"analyze_audio.py: {error}\n")
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
