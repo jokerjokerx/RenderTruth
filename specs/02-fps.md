@@ -23,8 +23,9 @@ python tools/analyze.py fps EXPORT.mp4
 ## 指标
 
 - 逐帧解码 gray，读 10-bit token 序列；
-- `frames_with_changed_token`、`repeat_token_ratio`（相邻帧 token 相同的比例）；
-- `effective_content_fps = frames_with_changed_token / duration`；
+- `frames_with_changed_token` 是相邻帧之间 token 发生变化的次数，不包含首帧。若解码了 N 帧，有 N−1 对相邻帧；
+- `repeat_token_ratio` = token 相同的相邻帧对数 / 相邻帧对总数；少于两帧时约定为 0（没有可观察到的重复）；
+- `effective_content_fps` = 连续相同 token 的段数 / 时长（秒）；非空视频的段数为 1 + `frames_with_changed_token`，因为首帧也算一段；
 - `pixel_duplicate_ratio`（相邻帧平均绝对差 < 1 的比例，交叉验证）；
 - `missing_tokens`（0..119 中没出现过的帧号）、`non_monotonic_token_steps`（帧号回退/不增的步数）。
 
@@ -37,7 +38,9 @@ python tools/analyze.py fps EXPORT.mp4
 | 缺失 token | 丢帧 |
 | 帧号回退 | 重排/变速 |
 
-实测（ffmpeg 模拟）：真 60fps → `repeat_token_ratio 0.0084`，`effective_content_fps 59.5`；`fps=30` 再 `-r 60` → `0.5126`，`29.5`。
+FFmpeg 合成对照（2 秒，120 帧）：原生 60fps 有 0/119 对重复，`repeat_token_ratio = 0`，`effective_content_fps = 60`；先转 30fps 再重复补到 60fps，有 60/119 对重复（`0.5042`），有效帧率为 30。
+
+旧版把首帧误计为一次重复，同时漏算首帧对有效帧率的贡献。`results/demo/fps_*.json` 和由它们生成的静态报告保留了历史结果：`0.0084 / 59.5` 和 `0.5126 / 29.5`。比较新旧导出时请用同一版分析器重测两份文件；这些数据都不是剪映等真实编辑器的导出。
 
 ### signals（metrics.signals，全部 bool）
 
