@@ -2,6 +2,8 @@
 
 这是 **Blender 4.3.2 视频序列编辑器（VSE）对合成标记素材的实际导出**。使用后台模式先通过 Blender 自带导入操作保存两个原生工程，再由新的 Blender 进程打开工程并渲染 VSE 时间线。实际输出来自 Blender 的时间线和内置 H.264/FFmpeg 编码器，不是用独立 FFmpeg 命令代替编辑器。没有点 GUI，也没有测试剪映、Premiere Pro 或达芬奇；未改动报告站的 26 条 FFmpeg 演示记录。
 
+同源的 [Kdenlive 后台导出观察](kdenlive-fps-timing.md) 单独记录，不混入下列对照。
+
 ## 本次读数
 
 | 输入 / 输出方式 | 输出标称 fps | 解码帧 | 不同帧号 | 有效标记 fps | 相邻帧对重复 |
