@@ -45,6 +45,9 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RESULTS = ROOT / "results"
 DEFAULT_SITE = ROOT / "site"
 MANIFEST_FILENAME = "site_manifest.json"
+BLENDER_VSE_EXPERIMENT_URL = (
+    "https://github.com/jokerjokerx/RenderTruth/blob/main/docs/experiments/blender-vse-fps.md"
+)
 
 # ---------------------------------------------------------------------------
 # schema-tolerant extraction helpers
@@ -549,6 +552,17 @@ def _evidence_banner(records) -> str:
             '<strong>数据来源</strong> · ' + text + '</aside>')
 
 
+def _editor_experiment_banner() -> str:
+    """Link separately to the editor experiment without changing the archive."""
+    return ('<aside class="page-banner editor-experiment" aria-label="独立编辑器实验">'
+            '<strong>独立编辑器实验</strong> · '
+            '<a href="' + _esc(BLENDER_VSE_EXPERIMENT_URL) + '">'
+            'Blender 4.3.2 VSE 后台导出对照</a>'
+            '（GitHub，需联网）。两段合成素材经 Blender 本体导出，'
+            '对比 60 fps 输出的不同帧号和重复位置。此实验不计入本页记录，'
+            '也不是剪映实测。</aside>')
+
+
 def _render_fallback_table(records, caption: str = "") -> str:
     """Fully escaped static table shown when JavaScript is disabled."""
     if not records:
@@ -747,14 +761,16 @@ def build(results_dir=None, site_dir=None) -> dict:
 
     written = {}
     written["index.html"] = _render_page(
-        "RenderTruth 实测报告", "", _evidence_banner(records), _render_fallback_table(records)
+        "RenderTruth 实测报告", "", _evidence_banner(records) + _editor_experiment_banner(),
+        _render_fallback_table(records)
     )
     for exp in experiments:
         subset = [r for r in records if r["experiment"] == exp]
         written[page_for[exp]] = _render_page(
             "RenderTruth 实测报告 · " + exp,
             exp,
-            _exp_banner(exp) + _evidence_banner(subset),
+            _exp_banner(exp) + _evidence_banner(subset)
+            + (_editor_experiment_banner() if exp == "fps" else ""),
             _render_fallback_table(subset),
         )
     written["data.js"] = _data_js(records)
