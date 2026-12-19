@@ -14,7 +14,7 @@
   </div>
   <nav class="site-nav" aria-label="站点导航"><a href="index.html">全部记录</a></nav>
 </header>
-<div class="page-banner">当前实验：<strong>pseudo4k</strong> · <a href="index.html">查看全部记录</a></div>
+<div class="page-banner">当前实验：<strong>pseudo4k</strong> · <a href="index.html">查看全部记录</a></div><aside class="page-banner evidence-scope" aria-label="数据来源"><strong>数据来源</strong> · 本页收录的 2 条记录全部来自示例集。它们演示测量方法，不能据此评价剪映、Premiere 或 DaVinci Resolve 的导出表现。</aside>
 <main class="layout">
   <aside id="sidebar" class="sidebar" aria-label="筛选"></aside>
   <section class="content">
@@ -33,7 +33,7 @@
     <div id="table-wrap"></div>
     <noscript>
       <p class="noscript-note">浏览器禁用了脚本：下方是全部记录的静态表，筛选、搜索、排序不可用。</p>
-      <div class="table-scroll"><table class="records fallback"><thead><tr><th>时间</th><th>实验</th><th>软件 / 版本</th><th>导出参数</th><th>关键指标摘要</th><th>信号</th><th>完整 metrics</th></tr></thead><tbody><tr class="record-row"><td>2026-12-16T03:34:35-08:00</td><td><a class="exp-link" href="experiment-pseudo4k.html">pseudo4k</a></td><td><div class="app-name">ffmpeg (simulated fake 4K upscale)</div><div class="app-version">8.1.1</div></td><td><div class="params">4K / 30fps / 1080p area down + bicubic up</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">高频亏损（相对参考）</span><span class="metric-value">-15.17 dB</span></span><span class="metric"><span class="metric-label">高频 / 低频</span><span class="metric-value">-15.22 dB</span></span><span class="metric"><span class="metric-label">高频保留率</span><span class="metric-value">-15.18 dB</span></span><span class="metric"><span class="metric-label">FFT 尺寸</span><span class="metric-value">2048</span></span></div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><pre class="json">{
+      <div class="table-scroll"><table class="records fallback"><thead><tr><th>时间</th><th>实验</th><th>软件 / 版本</th><th>导出参数</th><th>关键指标摘要</th><th>信号</th><th>完整 metrics</th></tr></thead><tbody><tr class="record-row"><td>2026-12-16T03:34:35-08:00</td><td><a class="exp-link" href="experiment-pseudo4k.html">pseudo4k</a></td><td><div class="app-name">ffmpeg (simulated fake 4K upscale)</div><div class="app-version">8.1.1</div><span class="badge badge-unknown evidence-label">示例集</span></td><td><div class="params">4K / 30fps / 1080p area down + bicubic up</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">高频亏损（相对参考）</span><span class="metric-value">-15.17 dB</span></span><span class="metric"><span class="metric-label">高频 / 低频</span><span class="metric-value">-15.22 dB</span></span><span class="metric"><span class="metric-label">高频保留率</span><span class="metric-value">-15.18 dB</span></span><span class="metric"><span class="metric-label">FFT 尺寸</span><span class="metric-value">2048</span></span></div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><p class="detail-meta">来源文件：demo/pseudo4k_fake.json</p><pre class="json">{
   &quot;crop_size&quot;: 2048,
   &quot;bands_linear&quot;: {
     &quot;low&quot;: 49956.215882611854,
@@ -69,7 +69,7 @@
     &quot;bits_per_raw_sample&quot;: &quot;8&quot;,
     &quot;audio_streams&quot;: []
   }
-}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T03:34:24-08:00</td><td><a class="exp-link" href="experiment-pseudo4k.html">pseudo4k</a></td><td><div class="app-name">ffmpeg (simulated true 4K re-encode)</div><div class="app-version">8.1.1</div></td><td><div class="params">4K / 30fps / libx264 crf12</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">高频亏损（相对参考）</span><span class="metric-value">0 dB</span></span><span class="metric"><span class="metric-label">高频 / 低频</span><span class="metric-value">-0.03 dB</span></span><span class="metric"><span class="metric-label">高频保留率</span><span class="metric-value">-0.01 dB</span></span><span class="metric"><span class="metric-label">FFT 尺寸</span><span class="metric-value">2048</span></span></div></td><td><span class="badge badge-pass">PASS · 未触发</span></td><td><details><summary>展开</summary><pre class="json">{
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T03:34:24-08:00</td><td><a class="exp-link" href="experiment-pseudo4k.html">pseudo4k</a></td><td><div class="app-name">ffmpeg (simulated true 4K re-encode)</div><div class="app-version">8.1.1</div><span class="badge badge-unknown evidence-label">示例集</span></td><td><div class="params">4K / 30fps / libx264 crf12</div></td><td><div class="metrics"><span class="metric"><span class="metric-label">高频亏损（相对参考）</span><span class="metric-value">0 dB</span></span><span class="metric"><span class="metric-label">高频 / 低频</span><span class="metric-value">-0.03 dB</span></span><span class="metric"><span class="metric-label">高频保留率</span><span class="metric-value">-0.01 dB</span></span><span class="metric"><span class="metric-label">FFT 尺寸</span><span class="metric-value">2048</span></span></div></td><td><span class="badge badge-pass">PASS · 未触发</span></td><td><details><summary>展开</summary><p class="detail-meta">来源文件：demo/pseudo4k_true.json</p><pre class="json">{
   &quot;crop_size&quot;: 2048,
   &quot;bands_linear&quot;: {
     &quot;low&quot;: 49672.70320781291,

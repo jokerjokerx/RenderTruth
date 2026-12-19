@@ -234,6 +234,8 @@
     var tdApp = make('td', 'cell-app');
     tdApp.appendChild(make('span', 'app-name', r.app_name));
     tdApp.appendChild(make('span', 'app-version', r.app_version || '—'));
+    tdApp.appendChild(make('span', 'badge badge-unknown evidence-label',
+                           r.in_demo_set === true ? '示例集' : '其他来源 · 待核对'));
     tr.appendChild(tdApp);
 
     var tdParams = make('td', 'cell-params');
