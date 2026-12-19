@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fps_tokens import repeat_token_runs
 from rtcommon import PATCHES, exe, ffprobe_json, patch_rects, spectral_crop_size, video_stream
 
 # ------------------------- shared decode -------------------------
@@ -238,7 +239,8 @@ def analyze_fps(path) -> dict:
     v = video_stream(info)
     w, h = int(v["width"]), int(v["height"])
     p = subprocess.Popen(
-        [exe("ffmpeg"), "-v", "error", "-i", str(path), "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+        [exe("ffmpeg"), "-v", "error", "-i", str(path), "-map", f"0:{v['index']}",
+         "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
         stdout=subprocess.PIPE)
     size = w * h
     prev_gray = None
@@ -257,6 +259,8 @@ def analyze_fps(path) -> dict:
     finally:
         p.stdout.close()
         p.wait()
+    if p.returncode:
+        raise RuntimeError(f"FFmpeg frame decode failed (exit code {p.returncode})")
 
     dur = float(info["format"].get("duration", 0) or 0)
     n = len(tokens)
@@ -279,6 +283,7 @@ def analyze_fps(path) -> dict:
         "unique_tokens": len(uniq),
         "token_range": [uniq[0], uniq[-1]] if uniq else None,
         "frames_with_changed_token": changes,
+        "repeat_token_runs": repeat_token_runs(tokens),
         "repeat_token_ratio": round((pairs - changes) / pairs, 4) if pairs else 0.0,
         "effective_content_fps": round(content_frames / dur, 2) if dur else None,
         "pixel_duplicate_ratio": round(len(dup_pixel) / max(len(diffs), 1), 4),
