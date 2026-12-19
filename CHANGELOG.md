@@ -27,4 +27,4 @@
 - 索引页和各实验页会标出来源和记录数，关闭 JavaScript 时也能看到每行的演示标记。归入 demo 目录的记录是演示；其他目录不因此成为经过验证的编辑器实测。帧率页面区分编号重复与像素近似静止。现有站点由 26 条记录生成 8 个实验页及 1 个索引页，不改写原始 JSON。（[#7](https://github.com/jokerjokerx/RenderTruth/pull/7)）
 - 通过型指标不再被误算为缺陷；未测得的 VMAF 显示未知。CI 会比对重建与仓库内待发布的页面、数据和清单，捕捉过期、缺失或多余的实验页。（[#10](https://github.com/jokerjokerx/RenderTruth/pull/10)、[#11](https://github.com/jokerjokerx/RenderTruth/pull/11)）
 
-**验证边界：** [#18](https://github.com/jokerjokerx/RenderTruth/pull/18) 的完整媒体 CI 为 62 项通过、零跳过；原有三组版本回归夹具的退出码仍为 `1 / 0 / 0`。这些媒体对照来自 FFmpeg，不是剪映、Premiere Pro 或 DaVinci Resolve 实测。
+**验证边界：** [#20](https://github.com/jokerjokerx/RenderTruth/pull/20) 修复帧率演示在重定向时打印中文路径的编码错误。[合并后的 Ubuntu 和 Windows 托管 CI](https://github.com/jokerjokerx/RenderTruth/actions/runs/50446564590) 各 63 项通过、零跳过；原有三组版本回归夹具的退出码仍为 `1 / 0 / 0`。这些媒体对照来自 FFmpeg，不是剪映、Premiere Pro 或 DaVinci Resolve 实测。
