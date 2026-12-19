@@ -35,4 +35,4 @@ ffprobe -v error -count_frames -show_streams -show_format -of json source-30-def
 python "$RENDERTRUTH/tools/analyze.py" fps source-30-default.mp4
 ```
 
-第二次在隔离目录重新导出四份，均逐字节匹配第一次保存的文件；另外重新解码，确认四份帧号和灰度帧摘要相同。手上有文件时，可用 `sha256sum` 核对 JSON 的 `input_mp4_sha256`、`replay_output_mp4_sha256`；`archived_measurement_json_sha256` 只对应归档的**原始测量记录**，不是公开摘录的摘要。仅凭摘录不能核验一份未持有的媒体。此观察不计入报告站的 26 条历史演示。
+第二次在隔离目录重新导出四份，均逐字节匹配第一次保存的文件；另外重新解码，确认每份复跑导出的帧号与灰度帧摘要，都与第一次的对应文件相同。手上有文件时，可用 `sha256sum` 核对 JSON 的 `input_mp4_sha256`、`replay_output_mp4_sha256`；`archived_measurement_json_sha256` 只对应归档的**原始测量记录**，不是公开摘录的摘要。仅凭摘录不能核验一份未持有的媒体。此观察不计入报告站的 26 条历史演示。
