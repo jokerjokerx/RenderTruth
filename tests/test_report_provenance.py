@@ -1,5 +1,6 @@
 """Evidence labels must come from the collection, not producer names or claims."""
 import json
+from html.parser import HTMLParser
 from pathlib import Path
 import sys
 import tempfile
@@ -54,3 +55,45 @@ class EvidenceScope(unittest.TestCase):
         page = self.page()
         self.assertIn("1 条记录全部来自示例集", page)
         self.assertLess(page.index("数据来源"), page.index("<noscript>"))
+
+    def test_editor_experiment_link_is_static_and_not_counted_as_a_record(self):
+        self.record("demo/one.json", "fps")
+        self.record("demo/two.json", "color")
+        stats = build(self.results, self.site)
+        url = ("https://github.com/jokerjokerx/RenderTruth/blob/main/"
+               "docs/experiments/blender-vse-fps.md")
+
+        class Links(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.in_noscript = False
+                self.experiment_links = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == "noscript":
+                    self.in_noscript = True
+                if tag == "a" and dict(attrs).get("href") == url:
+                    self.experiment_links.append(self.in_noscript)
+
+            def handle_endtag(self, tag):
+                if tag == "noscript":
+                    self.in_noscript = False
+
+        for name in ("index.html", "experiment-fps.html", "experiment-color.html"):
+            with self.subTest(name=name):
+                page = self.page(name)
+                parser = Links()
+                parser.feed(page)
+                if name == "experiment-color.html":
+                    self.assertEqual(parser.experiment_links, [])
+                else:
+                    self.assertEqual(parser.experiment_links, [False])
+                    self.assertIn("不是剪映实测", page)
+                    self.assertIn("不计入本页记录", page)
+
+        self.assertEqual(stats["record_count"], 2)
+        self.assertEqual(stats["experiments"], {"color": 1, "fps": 1})
+        self.assertNotIn(url, self.page("data.js"))
+        manifest = json.loads(self.page("site_manifest.json"))
+        self.assertEqual(manifest["record_count"], 2)
+        self.assertEqual(manifest["experiment_count"], 2)
