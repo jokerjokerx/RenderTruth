@@ -29,7 +29,7 @@ python tools/verify_all.py --keep   # 保留临时导出目录
 
 ## GitHub CI 的媒体校验
 
-Ubuntu 的 Python 回归检查会确认 NumPy、音频测试的 SciPy、FFmpeg、ffprobe 与 libx264 可用，然后只运行一次完整单元测试。CI 要求零跳过，并检查原生 60fps / 30→60fps 的端到端合成对照确实执行成功。已安装媒体依赖的本机可在仓库根目录运行 `python .github/scripts/run_media_checks.py` 复跑同一门槛；普通 `unittest discover` 仍可在没有媒体依赖时跳过对应测试。该 CI 不等同于下文需要全部素材的 `verify_all.py`。
+GitHub 托管的 Ubuntu 24.04 和 Windows Server 2025 各确认 NumPy、音频测试的 SciPy、FFmpeg、ffprobe 与 libx264 可用，然后各运行一次相同的完整测试。CI 要求零跳过，实际生成并解码原生 60fps / 30→60fps 合成对照；还检查含中文、空格的媒体路径、默认记录文件名和重定向后的 UTF-8 输出。Windows 使用固定版本且下载后校验摘要的 Gyan 构建（[FFmpeg 官网所列的第三方 Windows 构建](https://ffmpeg.org/download.html#build-windows)）。已安装媒体依赖的本机可在仓库根目录运行 `python .github/scripts/run_media_checks.py` 复跑同一门槛；普通 `unittest discover` 仍可在没有媒体依赖时跳过对应测试。该 CI 不等同于下文需要全部素材的 `verify_all.py`。
 
 ## 前置检测（失败即 exit 1，不再往下跑）
 
