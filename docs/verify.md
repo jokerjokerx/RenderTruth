@@ -28,11 +28,11 @@ python tools/verify_all.py --keep   # 保留临时导出目录
 
 ## GitHub CI 的媒体校验
 
-Ubuntu 的 Python 回归检查会确认 NumPy、FFmpeg、ffprobe 与 libx264 可用，然后只运行一次完整单元测试。CI 要求零跳过，并检查原生 60fps / 30→60fps 的端到端合成对照确实执行成功。已安装媒体依赖的本机可在仓库根目录运行 `python .github/scripts/run_media_checks.py` 复跑同一门槛；普通 `unittest discover` 仍可在没有媒体依赖时跳过对应测试。该 CI 不等同于下文需要全部素材的 `verify_all.py`。
+Ubuntu 的 Python 回归检查会确认 NumPy、音频测试的 SciPy、FFmpeg、ffprobe 与 libx264 可用，然后只运行一次完整单元测试。CI 要求零跳过，并检查原生 60fps / 30→60fps 的端到端合成对照确实执行成功。已安装媒体依赖的本机可在仓库根目录运行 `python .github/scripts/run_media_checks.py` 复跑同一门槛；普通 `unittest discover` 仍可在没有媒体依赖时跳过对应测试。该 CI 不等同于下文需要全部素材的 `verify_all.py`。
 
 ## 前置检测（失败即 exit 1，不再往下跑）
 
-1. **Python 依赖**：`numpy` 必须可导入（缺 → 报错）；`cv2 / PIL / scipy` 只记录版本，不作为硬失败。
+1. **Python 依赖**：`numpy` 必须可导入（缺 → 报错）；`cv2 / PIL / scipy` 的缺失不会让整个预检失败；音频 Welch 频谱重算单独需要 SciPy（`python -m pip install scipy`）。仅复跑 FPS 无须安装 SciPy。
    `tools/analyze.py` 导入失败也算前置失败，并给出真实异常。
 2. **ffmpeg / ffprobe**：通过 `rtcommon.exe()` 解析（PATH 或 `RT_FFMPEG` / `RT_FFPROBE`），
    各自 `-version` 必须可运行。
