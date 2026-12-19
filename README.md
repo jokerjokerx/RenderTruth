@@ -12,7 +12,9 @@ Reproducible video export verification: detect duplicate frames, measure effecti
 
 ## 一条命令看懂重复帧
 
-在仓库根目录运行（需要 Python、NumPy、FFmpeg/ffprobe，FFmpeg 须支持 libx264）：
+只想看结果，不用安装：[打开在线报告](https://jokerjokerx.github.io/RenderTruth/) · [直接看帧率对照](https://jokerjokerx.github.io/RenderTruth/experiment-fps.html)。
+
+要自己复跑：在仓库根目录运行。需要 Python 和带 libx264 的 FFmpeg/ffprobe；若当前 Python 环境还没装 NumPy，先执行 `python -m pip install numpy`。
 
 ```console
 python tools/fps_demo.py
@@ -53,12 +55,12 @@ python tools/fps_demo.py
 ## 端到端验证与报告站
 
 ```powershell
-python tools/verify_all.py        # 当前：77 PASS / 0 FAIL / 1 SKIP -> PASS
+python tools/verify_all.py        # 全量核验，终端打印本次报告路径和实际 PASS / FAIL / SKIP
 python tools/verify_all.py --fast # 开发期快速检查
 python tools/build_site.py        # -> site/（当前 26 条记录、8 个实验、19 个软件名）
 ```
 
-- `verify_all.py`：素材预检、schema/sha256、signals 布尔性、文件名极性一致性、analyzer 重算一致（`abs ≤ max(0.05, 2%)`）、自发现 `analyze_*.py`。报告写入 `results/demo/verify_report.json`；新增实验只需按约定添 `analyze_<exp>.py` 即被自动发现（硬断言模板见 [docs/verify.md](docs/verify.md)）。重算覆盖有独立 analyzer 的实验（pseudo4k/fps/color/hdr/audio/subs）；`hwenc`/`multigen` 目前仅做 schema 校验，其对比指标由 `exp_*.py` 自行复算。
+- `verify_all.py`：素材预检、schema/sha256、signals 布尔性、文件名极性一致性、analyzer 重算一致（`abs ≤ max(0.05, 2%)`）、自发现 `analyze_*.py`。新报告写入 `verification-reports/verify-*.json`（终端打印本次完整路径），不会覆盖已归档的 `results/demo/verify_report.json`；新增实验只需按约定添 `analyze_<exp>.py` 即被自动发现（硬断言模板见 [docs/verify.md](docs/verify.md)）。重算覆盖有独立 analyzer 的实验（pseudo4k/fps/color/hdr/audio/subs）；`hwenc`/`multigen` 目前仅做 schema 校验，其对比指标由 `exp_*.py` 自行复算。
 - `build_site.py`：把 `results/**/*.json` 的记录生成**完全离线**的静态报告站（`file://` 可开），含按实验/软件/版本/信号筛选、搜索、排序、行内展开完整 metrics JSON；`node --check site/app.js` 与 `node --check site/data.js` 通过。用法与发布见 [docs/report-site.md](docs/report-site.md)。
 
 ## 目录
@@ -143,7 +145,7 @@ python tools/record.py --experiment color --app "CapCut" --version "6.0" `
 ## Roadmap（按价值排序）
 
 1. **真实编辑器实测**：把 `adapters/` 里的自动化配方变成实际记录——Resolve 脚本渲染队列、Premiere ExtendScript + AME watch folder、剪映/CapCut 半自动固定步骤；先跑九项实验的 `true/fake` 对照，再贡献公开结果库。
-2. **发布报告站**：GitHub Pages 发布 `site/`（`python tools/build_site.py --out docs`），CI 门禁跑 `verify_all.py`；把阈值模板前升为 `specs/thresholds.json`。
+2. **验证与发布**：[GitHub Pages 报告站](https://jokerjokerx.github.io/RenderTruth/) 已上线。后续在 CI 增加完整素材的端到端验证，并整理阈值模板。
 3. **版本回归**：同一软件多个版本用同一批素材重跑，`regress.py` 出 diff。
 4. **素材扩充**：运动素材、自然影像、低照度/噪声、HDR 长片、VFR 时间线。
 5. **测试台自动化**：批量录制 + 环境信息自动采集 + 版本捕获。

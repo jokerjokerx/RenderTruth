@@ -18,13 +18,13 @@ python tools/verify_all.py --keep   # 保留临时导出目录
 |---|---|
 | 默认 | 前置检测 → 三项真/假断言 → demo 记录 schema/一致性/重算 → 额外 analyzer 冒烟 |
 | `--fast` | **跳过** demo metrics 重算与 `tools/analyze_*.py` 额外 analyzer 冒烟；前置检测、三项核心断言、schema 与命名一致性仍执行 |
-| `--keep` | 不删 `tempfile` 临时目录，路径写到 `results/demo/verify_report.json` 的 `temp.dir` |
+| `--keep` | 不删 `tempfile` 临时目录，路径写到本次报告的 `temp.dir` |
 
 - **退出码**：0 = 没有 FAIL；1 = 有断言 FAIL，或前置检测失败。`SKIP` 不是失败。
-- **落档**：每次运行覆盖写 `results/demo/verify_report.json`（`schema=1`、`kind=verify_report`），
-  含 `environment / assets / assertions[] / demo_records[] / analyzers / findings / temp / summary / overall` 等键。
+- **落档**：每次运行新建 `verification-reports/verify-<UTC时间>-<唯一后缀>.json`（`schema=1`、`kind=verify_report`），
+  含 `environment / assets / assertions[] / demo_records[] / analyzers / findings / temp / summary / overall` 等键。成功与预检失败均在终端最后打印本次路径；该目录不纳入 Git，也不进入报告站输入。读取旧固定路径的脚本应改用本次打印的路径。
 - **stdout**：每条断言一行表格 `case | expected | got | PASS/FAIL`；有重算不一致时额外打印
-  `MISMATCH <文件名>: …`。`SKIP` 的断言同样出现在表格与 `verify_report.json` 里。
+  `MISMATCH <文件名>: …`。`SKIP` 的断言同样出现在表格与本次验证报告里。
 
 ## 前置检测（失败即 exit 1，不再往下跑）
 
@@ -105,7 +105,7 @@ JSON 解析失败仍 FAIL。
   **数值/bool 叶子**，差值 ≤ `max(0.05, 0.02 × 两个值绝对值的较大者)` 算一致；
 - **reference 解析优先级**（`resolve_reference`）：记录顶层 `ref` 字段 → `metrics.reference`
   （dict 取 `path` / `video` / `file`；或字符串）→ `input.file`。只有能解析到实际文件的路径才采用；
-  解析结果与来源写入 `verify_report.json` 的 `demo_records[].reference` 与 `recompute.reference_source`。
+  解析结果与来源写入本次验证报告的 `demo_records[].reference` 与 `recompute.reference_source`。
   素材 ≠ 参考基线的实验（如 subs 的 `--ref assets/subs/clean.mp4`）必须在记录顶层写 `ref`；
   `record.py --ref ...` 现在会把该参数写入顶层 `ref` 与 `ref_sha256`，缺失时可记录后补这个字段（或让 `metrics.reference` 含 `path`/`video`），
   否则重算只能退回 `input.file`，可能产生 MISMATCH。
@@ -190,4 +190,4 @@ def section_new(tmp, rows):
 
 **2026-12-16 全量实测**（Python 3.14.3 / ffmpeg 8.1.1 / RTX 3060）：
 `77 PASS, 0 FAIL, 1 SKIP -> PASS`（SKIP = `regression_demo.json` 属非 record 报告产物），退出码 0；
-报告见 [results/demo/verify_report.json](../results/demo/verify_report.json)。以实际运行输出为准，上表只是本机一次快照。
+历史快照见 [results/demo/verify_report.json](../results/demo/verify_report.json)。以实际运行输出为准，上表只是本机一次快照。
