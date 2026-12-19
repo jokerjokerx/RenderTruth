@@ -20,6 +20,8 @@
 
 - [Kdenlive 后台导出观察](docs/experiments/kdenlive-fps-timing.md) 用两种音轨预设独立复跑同一批合成帧号素材：视频流均为 2.000 秒，带静音 AAC 的容器为 2.005 秒；公开测量摘录，不提供工程或媒体，不计入历史演示。
 
+- `fps_demo.py --out-dir` 在暂存区完成两段编码与帧号核验后才创建目标。编码或核验失败可用原路径重试；不覆盖既有文件。Linux/macOS 在不支持硬链接的文件系统上会给出换目录提示。（[#30](https://github.com/jokerjokerx/RenderTruth/pull/30)）
+
 ### 采集与复核
 
 - `record.py --expect-input-sha256` 可按上一次的输入摘要确认素材。每次采集生成独立编号，同一时刻可保存多条；默认文件名保留可读中文，JSON 里的软件名不改。`--out` 拒绝覆盖已有文件。[实测投稿表单](https://github.com/jokerjokerx/RenderTruth/issues/new?template=editor-measurement.yml) 列出软件版本、实际设置、读数和复现步骤。（[#12](https://github.com/jokerjokerx/RenderTruth/pull/12)、[#15](https://github.com/jokerjokerx/RenderTruth/pull/15)、[#18](https://github.com/jokerjokerx/RenderTruth/pull/18)）
