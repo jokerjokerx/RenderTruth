@@ -1,0 +1,44 @@
+name: 编辑器导出实测
+description: 记录一次实际编辑器导出，让别人能按相同设置复核。
+title: "导出实测："
+body:
+  - type: markdown
+    attributes:
+      value: |
+        仅在你亲自用编辑器导出并测量过时填写。可以用合成素材做实验；只跑过 FFmpeg 对照、看过他人结果或打算测试，都不要标为编辑器实测。
+        这是公开记录，请勿上传私有素材、账号信息、完整本机路径或客户机密。一次测量说明的是这个版本、素材和设置下的结果，不能据此断言厂商欺骗用户。
+  - type: input
+    id: editor_version
+    attributes:
+      label: 软件名称与版本
+      description: 按编辑器中显示的名称和版本填写；若能看到构建号，也可写上。
+    validations:
+      required: true
+  - type: textarea
+    id: export_settings
+    attributes:
+      label: 实际使用的导出设置
+      description: 写下时间线与导出的设置，例如两者各自的分辨率、帧率，以及所选编码或预设。看不到的选项写「未显示」，不要猜。
+    validations:
+      required: true
+  - type: textarea
+    id: measurement
+    attributes:
+      label: 输入、导出文件与测量结果
+      description: 不用贴文件。说明输入是怎样的素材、导出文件的规格，以及实际测到的指标和单位。若可公开，可附输入和导出文件各自的 SHA-256。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 如何复现
+      description: 按顺序说明如何取得或合成输入、如何在编辑器中导出，以及如何测量。命令中的私有路径请替换成示例路径。
+    validations:
+      required: true
+  - type: textarea
+    id: public_evidence
+    attributes:
+      label: 可公开的证据（选填）
+      description: 只贴你愿意且有权公开的内容，例如合成素材的生成方法、脱敏后的 JSON 片段或读数截图。请先检查其中的文件路径和账号信息；不方便公开就留空。
+    validations:
+      required: false
