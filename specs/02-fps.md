@@ -25,9 +25,11 @@ python tools/analyze.py fps EXPORT.mp4
 - 逐帧解码 gray，读 10-bit token 序列；
 - `frames_with_changed_token` 是相邻帧之间 token 发生变化的次数，不包含首帧。若解码了 N 帧，有 N−1 对相邻帧；
 - `repeat_token_ratio` = token 相同的相邻帧对数 / 相邻帧对总数；少于两帧时约定为 0（没有可观察到的重复）；
-- `effective_content_fps` = 连续相同 token 的段数 / 时长（秒）；非空视频的段数为 1 + `frames_with_changed_token`，因为首帧也算一段；
+- `effective_content_fps` = 连续相同 token 的段数 / `fps_timing.duration_seconds`；非空视频的段数为 1 + `frames_with_changed_token`，因为首帧也算一段；
 - `pixel_duplicate_ratio`（相邻帧平均绝对差 < 1 的比例，交叉验证）；
 - `missing_tokens`（0..119 中没出现过的帧号）、`non_monotonic_token_steps`（帧号回退/不增的步数）。
+
+`fps_timing.source` 指明分母来源：`video_stream` 使用所选视频流的 `duration_ts × time_base` 或其秒数时长，不受尾部音频和非零视频起点影响；`container_fallback` 表示流时长缺失，使用整个文件的时长，音频更长时可能低估；`unknown` 表示二者都不可用，有效 fps 返回 `null`。不从标称 fps 猜测变帧率时长，也不新增全流扫描。原有 `metrics.duration` 仍是用于兼容的容器时长。
 
 ## 定位重复发生在哪几帧
 

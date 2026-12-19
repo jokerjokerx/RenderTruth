@@ -11,6 +11,7 @@ Every subcommand prints one JSON object to stdout.
 from __future__ import annotations
 
 import argparse
+from fractions import Fraction
 import json
 import math
 import subprocess
@@ -234,6 +235,33 @@ def _decode_token(gray, w, h):
     return val
 
 
+def positive_duration(value):
+    try:
+        seconds = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return seconds if math.isfinite(seconds) and seconds > 0 else None
+
+
+def fps_timing(video, container):
+    """Prefer the selected video's elapsed time; the container may include an audio tail."""
+    stream_duration = None
+    try:
+        ticks = int(str(video.get("duration_ts")))
+        time_base = Fraction(str(video.get("time_base")))
+        if ticks > 0 and time_base > 0:
+            stream_duration = positive_duration(ticks * time_base)
+    except (ValueError, ZeroDivisionError, OverflowError):
+        pass
+    stream_duration = stream_duration or positive_duration(video.get("duration"))
+    if stream_duration is not None:
+        return {"duration_seconds": stream_duration, "source": "video_stream"}
+    container_duration = positive_duration(container.get("duration"))
+    if container_duration is not None:
+        return {"duration_seconds": container_duration, "source": "container_fallback"}
+    return {"duration_seconds": None, "source": "unknown"}
+
+
 def analyze_fps(path) -> dict:
     info = ffprobe_json(path)
     v = video_stream(info)
@@ -262,7 +290,10 @@ def analyze_fps(path) -> dict:
     if p.returncode:
         raise RuntimeError(f"FFmpeg frame decode failed (exit code {p.returncode})")
 
-    dur = float(info["format"].get("duration", 0) or 0)
+    container = info.get("format", {})
+    duration = positive_duration(container.get("duration"))
+    timing = fps_timing(v, container)
+    elapsed = timing["duration_seconds"]
     n = len(tokens)
     changes = 0
     for i in range(1, n):
@@ -277,7 +308,8 @@ def analyze_fps(path) -> dict:
     dup_pixel = [d for d in diffs if d < 1.0]
     out = {
         "frames_decoded": n,
-        "duration": round(dur, 4),
+        "duration": round(duration or 0.0, 4),
+        "fps_timing": timing,
         "nominal_fps": v.get("avg_frame_rate"),
         "tokens_first16": tokens[:16],
         "unique_tokens": len(uniq),
@@ -285,7 +317,7 @@ def analyze_fps(path) -> dict:
         "frames_with_changed_token": changes,
         "repeat_token_runs": repeat_token_runs(tokens),
         "repeat_token_ratio": round((pairs - changes) / pairs, 4) if pairs else 0.0,
-        "effective_content_fps": round(content_frames / dur, 2) if dur else None,
+        "effective_content_fps": round(content_frames / elapsed, 2) if elapsed else None,
         "pixel_duplicate_ratio": round(len(dup_pixel) / max(len(diffs), 1), 4),
         "adjacent_mean_abs_diff_min": round(min(diffs), 3) if diffs else None,
         "non_monotonic_token_steps": len(seq_break),
