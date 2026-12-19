@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-command offline comparison of two synthetic 60 fps exports."""
 import argparse
-from contextlib import nullcontext
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -10,13 +10,14 @@ import tempfile
 
 from rtcommon import exe
 
+CLIP_NAMES = ("native-60.mp4", "duplicated-30-to-60.mp4")
+
 
 def run_demo(directory, ffmpeg):
     from analyze import analyze_fps
     from gen_assets import fps_frame, write_clip
 
-    native = directory / "native-60.mp4"
-    doubled = directory / "duplicated-30-to-60.mp4"
+    native, doubled = (directory / name for name in CLIP_NAMES)
     # Downsample the existing marked source spatially, not temporally:
     # all 120 frame IDs survive. This is a lightweight control, not editor data.
     try:
@@ -46,6 +47,69 @@ def run_demo(directory, ffmpeg):
     return 0 if ok else 1
 
 
+def staging_parent(destination):
+    """Stage on the destination volume without creating the requested directories."""
+    parent = destination.absolute().parent
+    while not parent.is_dir():
+        if parent.exists() or parent.is_symlink() or parent == parent.parent:
+            raise NotADirectoryError(f"not a usable output parent: {parent}")
+        parent = parent.parent
+    return parent
+
+
+def promote_clip(source, target):
+    if os.name == "nt":
+        os.rename(source, target)  # Windows must not replace a destination.
+    else:
+        os.link(source, target)  # POSIX rename could replace a destination.
+
+
+def same_published_file(first, second):
+    return (os.path.samestat(first, second) and first.st_mode == second.st_mode
+            and first.st_size == second.st_size and first.st_mtime_ns == second.st_mtime_ns)
+
+
+def rollback_publication(destination, owner, published):
+    # Only remove files this invocation published and an empty directory it made.
+    try:
+        if not os.path.samestat(owner, destination.lstat()):
+            return
+    except OSError:
+        return
+    for path, previous in published:
+        try:
+            if same_published_file(previous, path.lstat()):
+                path.unlink()
+        except OSError:
+            pass  # Do not mask the original publication error.
+    try:
+        if os.path.samestat(owner, destination.lstat()):
+            destination.rmdir()
+    except OSError:
+        pass  # A concurrent writer's files keep the directory nonempty.
+
+
+def publish_verified_clips(directory, destination):
+    sources = [(directory / name, (directory / name).lstat()) for name in CLIP_NAMES]
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        destination.mkdir()
+    except FileExistsError as error:
+        raise RuntimeError(f"--out-dir already exists; choose a new path: {destination}") from error
+    owner = destination.lstat()
+    published = []
+    try:
+        for source, original in sources:
+            if not os.path.samestat(owner, destination.lstat()):
+                raise RuntimeError("output directory changed during publication")
+            target = destination / source.name
+            promote_clip(source, target)
+            published.append((target, original))
+    except (OSError, RuntimeError, KeyboardInterrupt):
+        rollback_publication(destination, owner, published)
+        raise
+
+
 def main(argv=None):
     # A redirected Windows stream can otherwise use a legacy code page.
     if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
@@ -54,7 +118,7 @@ def main(argv=None):
     parser.add_argument("--out-dir", type=Path, metavar="NEW_DIR",
                         help="keep both clips in a new directory; existing paths are not reused")
     args = parser.parse_args(argv)
-    if args.out_dir is not None and args.out_dir.exists():
+    if args.out_dir is not None and (args.out_dir.exists() or args.out_dir.is_symlink()):
         parser.exit(2, f"fps_demo: --out-dir already exists; choose a new path: {args.out_dir}\n")
     try:
         programs = {}
@@ -67,14 +131,11 @@ def main(argv=None):
         except ImportError:
             parser.exit(2, "fps_demo: numpy is required; install it with python -m pip install numpy\n")
 
-        if args.out_dir is None:
-            workspace = tempfile.TemporaryDirectory(prefix="rendertruth-fps-")
-        else:
-            args.out_dir.mkdir(parents=True, exist_ok=False)
-            workspace = nullcontext(args.out_dir)
-        with workspace as directory:
+        parent = staging_parent(args.out_dir) if args.out_dir is not None else None
+        with tempfile.TemporaryDirectory(prefix="rendertruth-fps-", dir=parent) as directory:
             status = run_demo(Path(directory), programs["ffmpeg"])
-            if args.out_dir:
+            if status == 0 and args.out_dir is not None:
+                publish_verified_clips(Path(directory), args.out_dir)
                 print(f"Clips: {args.out_dir.resolve()}")
             return status
     except (OSError, subprocess.CalledProcessError, RuntimeError) as error:

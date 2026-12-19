@@ -1,5 +1,7 @@
 """Public CLI checks for the offline, self-contained FPS quick start."""
+import contextlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -7,7 +9,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 
 CLI = Path(__file__).resolve().parents[1] / "tools" / "fps_demo.py"
@@ -94,3 +98,130 @@ class FpsDemo(unittest.TestCase):
             self.assertEqual(saved["input"]["file"], str(native))
             self.assertEqual(saved["export"]["file"], str(doubled))
             self.assertEqual(saved["metrics"]["effective_content_fps"], 30)
+
+
+class OutputPublication(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(CLI.parent))
+        self.addCleanup(sys.path.remove, str(CLI.parent))
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.target = self.root / "新父目录" / "合成 输出"
+
+    def invoke(self, run_demo):
+        import fps_demo
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr), \
+                patch.object(fps_demo, "run_demo", run_demo), \
+                patch.object(fps_demo, "exe", lambda name: name), \
+                patch.object(fps_demo, "shutil", SimpleNamespace(which=lambda name: name)), \
+                patch.dict(sys.modules, {"numpy": SimpleNamespace()}):
+            try:
+                code = fps_demo.main(["--out-dir", str(self.target)])
+            except SystemExit as error:
+                code = error.code
+        return code, stdout.getvalue(), stderr.getvalue()
+
+    @staticmethod
+    def successful_encode(directory, _):
+        (directory / "native-60.mp4").write_bytes(b"complete native")
+        (directory / "duplicated-30-to-60.mp4").write_bytes(b"complete doubled")
+        return 0
+
+    def test_encoder_failure_cleans_staging_and_same_destination_can_be_retried(self):
+        def failed_encode(directory, program):
+            (directory / "native-60.mp4").write_bytes(b"unfinished output")
+            raise OSError("simulated write failure")
+
+        result, _, stderr = self.invoke(failed_encode)
+        self.assertEqual(result, 2)
+        self.assertIn("simulated write failure", stderr)
+        self.assertFalse(self.target.exists())
+        self.assertFalse(self.target.parent.exists())
+        self.assertEqual(list(self.root.iterdir()), [])
+        result, stdout, stderr = self.invoke(self.successful_encode)
+        self.assertEqual(result, 0, stderr)
+        self.assertIn("Clips: ", stdout)
+        self.assertEqual((self.target / "native-60.mp4").read_bytes(), b"complete native")
+        self.assertEqual((self.target / "duplicated-30-to-60.mp4").read_bytes(), b"complete doubled")
+
+    def test_failed_frame_validation_does_not_publish_even_when_both_clips_exist(self):
+        def failed_validation(directory, program):
+            self.successful_encode(directory, program)
+            return 1
+
+        result, stdout, _ = self.invoke(failed_validation)
+        self.assertEqual(result, 1)
+        self.assertNotIn("Clips: ", stdout)
+        self.assertFalse(self.target.exists())
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_destination_created_during_render_is_not_modified(self):
+        def finished_with_competitor(directory, program):
+            self.successful_encode(directory, program)
+            self.target.mkdir(parents=True, exist_ok=True)
+            (self.target / "untouched.txt").write_bytes(b"someone else's file")
+            return 0
+
+        result, stdout, stderr = self.invoke(finished_with_competitor)
+        self.assertEqual(result, 2)
+        self.assertIn("already exists", stderr)
+        self.assertNotIn("Clips: ", stdout)
+        expected = self.target / "untouched.txt"
+        self.assertEqual(list(self.target.iterdir()), [expected])
+        self.assertEqual(expected.read_bytes(), b"someone else's file")
+
+    def test_publish_failure_removes_only_our_clip_and_allows_retry(self):
+        import fps_demo
+        promote = fps_demo.promote_clip
+
+        def fail_second(source, target):
+            if target.name == "duplicated-30-to-60.mp4":
+                self.assertEqual((self.target / "native-60.mp4").read_bytes(), b"complete native")
+                raise OSError("simulated publication failure")
+            promote(source, target)
+
+        with patch.object(fps_demo, "promote_clip", side_effect=fail_second):
+            result, stdout, stderr = self.invoke(self.successful_encode)
+        self.assertEqual(result, 2)
+        self.assertIn("simulated publication failure", stderr)
+        self.assertNotIn("Clips: ", stdout)
+        self.assertFalse(self.target.exists())
+        result, _, stderr = self.invoke(self.successful_encode)
+        self.assertEqual(result, 0, stderr)
+
+    def test_competing_output_file_is_never_overwritten_or_cleaned_up(self):
+        import fps_demo
+        promote = fps_demo.promote_clip
+
+        def collision(source, target):
+            if target.name == "duplicated-30-to-60.mp4":
+                target.write_bytes(b"the other process's output")
+            promote(source, target)
+
+        with patch.object(fps_demo, "promote_clip", side_effect=collision):
+            result, _, _ = self.invoke(self.successful_encode)
+        self.assertEqual(result, 2)
+        foreign = self.target / "duplicated-30-to-60.mp4"
+        self.assertEqual(list(self.target.iterdir()), [foreign])
+        self.assertEqual(foreign.read_bytes(), b"the other process's output")
+
+    def test_cleanup_does_not_delete_a_file_that_replaced_ours(self):
+        import fps_demo
+        promote = fps_demo.promote_clip
+
+        def replace_first(source, target):
+            if target.name == "duplicated-30-to-60.mp4":
+                previous = self.target / "native-60.mp4"
+                previous.unlink()
+                previous.write_bytes(b"a replacement created by another writer")
+                raise OSError("simulated publication failure")
+            promote(source, target)
+
+        with patch.object(fps_demo, "promote_clip", side_effect=replace_first):
+            result, _, _ = self.invoke(self.successful_encode)
+        self.assertEqual(result, 2)
+        foreign = self.target / "native-60.mp4"
+        self.assertEqual(list(self.target.iterdir()), [foreign])
+        self.assertEqual(foreign.read_bytes(), b"a replacement created by another writer")
