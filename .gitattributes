@@ -1,0 +1,7 @@
+# Evidence records are hashed byte-for-byte; never translate their line endings.
+results/**/*.json -text
+results/*.json -text
+# The report builder writes its generated text files with LF on every platform.
+site/*.html text eol=lf
+site/data.js text eol=lf
+site/site_manifest.json text eol=lf

@@ -5,11 +5,17 @@ on:
     branches: [main]
     paths:
       - '**/*.py'
+      - 'results/**'
+      - 'site/**'
+      - '.gitattributes'
       - '.github/workflows/python-checks.yml'
   pull_request:
     branches: [main]
     paths:
       - '**/*.py'
+      - 'results/**'
+      - 'site/**'
+      - '.gitattributes'
       - '.github/workflows/python-checks.yml'
 
 permissions:

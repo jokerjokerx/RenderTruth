@@ -86,6 +86,7 @@ node --check site/app.js
 node --check site/data.js
 ```
 
+- **已提交的站点是否过期**：运行 `python -m unittest discover -s tests -p "test_report_assets.py" -v`。测试从干净目录重建，逐字节比对首页、实验页、数据和清单，并列出缺失、过期或多余的实验页；不会修改你的工作目录。CI 会在 `results/` 或 `site/` 单独变更时运行这个检查。若失败，运行 `python tools/build_site.py` 并提交对应产物。不要手动更改历史记录的换行以消除差异，原始记录的字节也是哈希证据。
 - **幂等性**：输入不变时连续两次构建，`site/` 下所有文件字节完全一致（写入前比较内容，无时间戳）。若同时有其它 agent 正在写入 `results/`，两次构建之间记录数变化会导致产物变化，这是输入变化而非构建器非确定性。
 - **XSS/转义**：`data.js` 把 `< > &` 转成 `\u003c \u003e \u0026`（并转义 U+2028/U+2029）；HTML 兜底表与页面文本全部走 `html.escape`；客户端渲染只使用 `textContent`/`setAttribute`，不拼 `innerHTML`。可在临时 results 目录放一条 metrics 含 `<script>` 的记录做回归。
 - **数据文件大小**：所有记录内嵌在 `data.js`；离线站点适合 `file://`。记录达到数千条时初始加载/筛选会变慢（纯客户端全量渲染），但功能不受影响。
