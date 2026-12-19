@@ -37,10 +37,10 @@ from pathlib import Path
 from string import Template
 
 if __package__:
-    from .regress import PASS_SIGNALS
+    from .signal_rules import signal_rule
     from .rtcommon import nonfinite_json_path
 else:
-    from regress import PASS_SIGNALS
+    from signal_rules import signal_rule
     from rtcommon import nonfinite_json_path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -200,23 +200,20 @@ def _signal(name, value, experiment, metrics, *, meaning="raw"):
     """Keep the supplied value; interpret only explicitly scoped built-ins."""
     name = str(name)
     result = {"name": name, "value": value, "triggered": _triggered(value)}
-    key = (experiment, "signals." + name)
-    if key == ("subs", "signals.reference_used"):
+    rule = signal_rule(experiment, "signals." + name, metrics)
+    if rule == "informational":
         result.update(triggered=None, info_only=True, note="参考信息，不参与判定")
         return result
-    if key == ("hwenc", "signals.vmaf_ge_90"):
-        vmaf = metrics.get("vmaf") if isinstance(metrics, dict) else None
-        mean = vmaf.get("mean") if isinstance(vmaf, dict) else None
-        if type(mean) not in (int, float) or not math.isfinite(mean):
-            result.update(triggered=None, note="缺少有效 VMAF 均值，未判定")
-            return result
+    if rule == "unavailable":
+        result.update(triggered=None, note="缺少有效 VMAF 均值，未判定")
+        return result
     # Explicit triggered/failed or passed/ok are already directional. Only a
     # raw Boolean (including serialized Boolean text) needs the built-in map.
     bool_like = isinstance(value, bool) or (isinstance(value, str) and
                  value.strip().lower() in ("true", "false", "yes", "no", "1", "0"))
     if meaning == "passed" and result["triggered"] is not None:
         result["triggered"] = not result["triggered"]
-    elif bool_like and meaning == "raw" and key in PASS_SIGNALS:
+    elif bool_like and meaning == "raw" and rule == "positive":
         result["triggered"] = not result["triggered"]
     return result
 

@@ -127,7 +127,7 @@ python tools/record.py --experiment color --app "CapCut" --version "6.0" `
 - `--ref` 只用于接受参考文件的分析器；例如 FPS 从导出内的帧号方块测量，不接受 `--ref`。不支持的显式参考会报错，不写记录。无法取样的色卡（例如尺寸过小）或出现 NaN / 无穷值的测量会说明问题，不生成看似通过的记录。
 - `metrics.signals` **只能放 bool**；辅助列表（如字幕的 `issues`）放 `metrics.issues`。
 - `verify_all.py` 的 reference 解析优先级：记录顶层 `ref` → `metrics.reference`（path/video/file）→ `input.file`。
-- 信号极性：`all_clear` / `actual_bitrate_within_10pct` / `vmaf_ge_90` / `psnr_avg_ge_35db` 为"好= true"；其余触发型信号 true=异常。
+- 信号极性按实验解释：字幕的 `all_clear` 与硬编的 `actual_bitrate_within_10pct` / `vmaf_ge_90` / `psnr_avg_ge_35db` 为“好 = true”；其他实验不能仅凭同名字段改变方向。参考使用只作说明，无有效 VMAF 读数不判定。
 - 新增实验：`tools/gen_<exp>.py`（素材）、`tools/analyze_<exp>.py`（`analyze_<exp>(path, ref=None)` -> dict，含 `signals`/`probe`）、可选 `tools/exp_<exp>.py`（自定义驱动）；`record.py`、`verify_all.py`、`build_site.py` 自动发现。
 - 版本对比：`python tools/regress.py --old results/v1 --new results/v2 --out regression.json`；旧版/新版记录必须同 `input.sha256` 且 `export` basename 稳定（exit 1=回归，2=输入/配置错误）。CI 可加 `--min-pairs 1`：没有任何记录配对时返回 3（证据不足），不再把“没比上”当成通过；可把 1 调成预期的最少组数。
 

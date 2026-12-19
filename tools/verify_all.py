@@ -51,6 +51,7 @@ except Exception:
     pass
 
 from plugins import invoke_analyzer  # noqa: E402
+from signal_rules import signal_rule  # noqa: E402
 from rtcommon import ASSETS, RESULTS, exe, nonfinite_json_path, require_finite_measurement, sha256_file  # noqa: E402
 
 try:
@@ -481,16 +482,20 @@ def trigger_of(rec):
         return None, f"non-finite measurement at {invalid}"
     sig = metrics.get("signals")
     if isinstance(sig, dict) and sig and all(isinstance(v, bool) for v in sig.values()):
-        positive_keys = {
-            "all_clear", "actual_bitrate_within_10pct",
-            "vmaf_ge_90", "psnr_avg_ge_35db",
-        }
         issues = []
-        for k, v in sig.items():
-            if k == "reference_used":
+        for name, value in sig.items():
+            rule = signal_rule(rec.get("experiment"), f"signals.{name}", metrics)
+            if rule == "informational":
                 continue
-            issues.append((not v) if k in positive_keys else v)
-        return any(issues), "metrics.signals (issue polarity)"
+            if rule == "unavailable":
+                issues.append(None)
+            else:
+                issues.append(not value if rule == "positive" else value)
+        if any(issue is True for issue in issues):
+            return True, "metrics.signals (issue polarity)"
+        if issues and all(issue is False for issue in issues):
+            return False, "metrics.signals (issue polarity)"
+        return None, "metrics.signals (no complete measured verdict)"
     if rec.get("experiment") == "fps":
         rtr = metrics.get("repeat_token_ratio")
         if isinstance(rtr, (int, float)):

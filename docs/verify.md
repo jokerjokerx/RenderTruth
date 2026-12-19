@@ -99,12 +99,12 @@ JSON 解析失败仍 FAIL。
 - 含 `fake` / `shift*` / `rigor`（没有单独的 `true` 词）→ 期望**至少一个 issue 信号**；
 - 两者都有或都没有 → 不断言，只做 schema。
 
-`trigger` 优先取 `metrics.signals`，并考虑**判据极性**：阳性判据
-`all_clear / actual_bitrate_within_10pct / vmaf_ge_90 / psnr_avg_ge_35db` 需要取反（例如 `all_clear=true`
-表示没有问题，不算触发），`reference_used` 不是问题判据、直接忽略；其余键 `true` 即触发。
-`trigger` 取这些值中任意一个为真。新增实验若有新的阳性判据键，要把键名加到 `trigger_of()` 的
-`positive_keys` 里。若没有 `signals` 且 `experiment == "fps"`，按
-`repeat_token_ratio >= 0.2` 推导（现有 `fps_*.json` 没有 `signals`，因此走这条推导）；其它情况不判。
+`trigger` 优先取 `metrics.signals`，并按所属实验解释。字幕的 `all_clear`、
+硬编的 `actual_bitrate_within_10pct` / `vmaf_ge_90` / `psnr_avg_ge_35db` 为 true 表示该判据通过；
+字幕的 `reference_used` 只是说明。硬编没有有效 VMAF 均值时，该布尔值不视为测量。
+其它（包括扩展实验的同名字段）仍按 true 表示异常。一个已有的异常即可报告触发；
+没有异常但有缺测，或只有说明字段，则未判定。
+若没有 `signals` 且为历史 FPS，改按 `repeat_token_ratio >= 0.2` 推导。
 
 ### 3. 重算 metrics 并与记录对比（默认模式；`--fast` 跳过）
 
