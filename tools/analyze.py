@@ -22,7 +22,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fps_tokens import repeat_token_runs
-from rtcommon import OptionalDependencyError, PATCHES, exe, ffprobe_json, patch_rects, spectral_crop_size, video_stream
+from rtcommon import OptionalDependencyError, PATCHES, exe, ffprobe_json, patch_rects, require_finite_measurement, spectral_crop_size, video_stream
 
 # ------------------------- shared decode -------------------------
 
@@ -346,6 +346,8 @@ def _sample_patches(frame):
     h, w = frame.shape[:2]
     res = {}
     for name, rgb, x, y, cw, ch in patch_rects(w, h):
+        if cw < 4 or ch < 4:
+            raise ValueError(f"{w}x{h} video is too small for the colour calibration grid")
         px, py = x + cw // 2, y + ch // 2
         half_w, half_h = max(2, cw // 8), max(2, ch // 8)
         roi = frame[py - half_h:py + half_h, px - half_w:px + half_w]
@@ -401,13 +403,15 @@ def main():
     try:
         r = invoke_analyzer(load_analyzer(a.experiment), a.file, a.ref,
                             explicit_reference=a.ref is not None)
+        require_finite_measurement(r)
+        payload = json.dumps(r, ensure_ascii=False, indent=2, allow_nan=False)
     except (OptionalDependencyError, TypeError, ValueError) as error:
         ap.exit(2, f"analyze.py: {error}\n")
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
         pass
-    print(json.dumps(r, ensure_ascii=False, indent=2))
+    print(payload)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 """Report badges interpret known criteria, never mutate the supplied evidence."""
 import copy
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -20,7 +21,10 @@ class ReportSignalMeaning(unittest.TestCase):
             record = {"experiment": experiment, "metrics": copy.deepcopy(original)}
             output = _normalize_record(record, path, root)
         self.assertEqual(record["metrics"], original)
-        self.assertEqual(output["metrics"], original)
+        # The projection represents legacy non-JSON constants as null. The
+        # original metrics and their on-disk evidence remain untouched.
+        expected = json.loads(json.dumps(original), parse_constant=lambda _: None)
+        self.assertEqual(output["metrics"], expected)
         return output
 
     def test_four_documented_positive_criteria_and_other_plugin_names(self):
@@ -56,6 +60,9 @@ class ReportSignalMeaning(unittest.TestCase):
                     self.assertEqual(m["signal_state"], "unknown")
                     self.assertIsNone(m["signals"][0]["triggered"])
                     self.assertIn("VMAF", m["signals"][0]["note"])
+                    if vmaf.get("mean") == float("inf"):
+                        self.assertIsNone(m["signals"][1]["triggered"])
+                        self.assertIn("metrics.vmaf.mean", m["measurement_error"])
         result = self.classify("hwenc", {"vmaf_ge_90": True, "actual_bitrate_within_10pct": False},
                                vmaf={"mean": 95})
         self.assertEqual(result["signal_state"], "fail")

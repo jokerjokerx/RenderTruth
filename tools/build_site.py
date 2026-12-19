@@ -38,8 +38,10 @@ from string import Template
 
 if __package__:
     from .regress import PASS_SIGNALS
+    from .rtcommon import nonfinite_json_path
 else:
     from regress import PASS_SIGNALS
+    from rtcommon import nonfinite_json_path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RESULTS = ROOT / "results"
@@ -152,9 +154,11 @@ def _parse_ts(value):
     if not s:
         return None
     try:
-        return float(s)
-    except Exception:
+        numeric = float(s)
+    except ValueError:
         pass
+    else:
+        return numeric if math.isfinite(numeric) else None
     if s.endswith("Z"):
         s = s[:-1] + "+00:00"
     try:
@@ -396,9 +400,20 @@ def _normalize_record(rec, path: Path, results_root: Path) -> dict:
     rid = _to_text(rid_raw).strip() or path.stem
 
     metrics = rec.get("metrics")
+    invalid = nonfinite_json_path(metrics) or nonfinite_json_path(rec.get("signals"), "signals")
+    if invalid:
+        # Project only: retain the old file and byte digest, but don't display
+        # invalid numeric evidence as a passing signal or invalid JSON.
+        metrics = json.loads(json.dumps(metrics), parse_constant=lambda _: None)
+        raw_signals = json.loads(json.dumps(rec.get("signals")), parse_constant=lambda _: None)
+        rec = {**rec, "signals": raw_signals}
     signals = _extract_signals(rec, metrics, experiment)
+    if invalid:
+        for signal in signals:
+            signal["triggered"] = None
+            signal.setdefault("note", "记录含非有限读数，未判定")
     skipped = _is_skipped(rec)
-    if skipped:
+    if skipped or invalid:
         state = "unknown"
     else:
         triggered = [s.get("triggered") for s in signals if not s.get("info_only")]
@@ -411,6 +426,9 @@ def _normalize_record(rec, path: Path, results_root: Path) -> dict:
 
     notes_raw = rec.get("notes") if rec.get("notes") is not None else rec.get("note")
     notes = _to_text(notes_raw).strip()
+    measurement_error = f"存在非有限读数，未判定：{invalid}" if invalid else ""
+    if measurement_error:
+        notes = " · ".join(filter(None, (notes, measurement_error)))
     skip_reason = ""
     if skipped:
         skip_reason = _to_text(_pick(rec.get("skip_reason"), rec.get("skipped_reason"),
@@ -437,6 +455,7 @@ def _normalize_record(rec, path: Path, results_root: Path) -> dict:
         "summary": _summarize_metrics(experiment, metrics),
         "metrics": metrics,
         "notes": notes,
+        **({"measurement_error": measurement_error} if measurement_error else {}),
         "source": rel,
         # Directory membership is evidence of a demo, never of a verified editor run.
         "in_demo_set": results_root.name == "demo" or rel.startswith("demo/"),
@@ -604,8 +623,10 @@ def _render_fallback_table(records, caption: str = "") -> str:
             metrics_text = json.dumps(r["metrics"], ensure_ascii=False, indent=2)
         except Exception:
             metrics_text = str(r["metrics"])
+        reason = r.get("measurement_error")
+        error_note = '<p class="detail-meta">' + e(reason) + '</p>' if reason else ""
         out.append('<td><details><summary>展开</summary><p class="detail-meta">来源文件：'
-                   + e(r["source"]) + '</p><pre class="json">'
+                   + e(r["source"]) + '</p>' + error_note + '<pre class="json">'
                    + e(metrics_text) + "</pre></details></td>")
         out.append("</tr>")
     out.append("</tbody></table></div>")
@@ -681,7 +702,7 @@ def _exp_banner(exp: str) -> str:
 # ---------------------------------------------------------------------------
 
 def _js_json_array(payload) -> str:
-    text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=True)
+    text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     return (
         text.replace("<", "\\u003c")
         .replace(">", "\\u003e")

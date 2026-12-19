@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -15,6 +16,29 @@ RESULTS = ROOT / "results"
 
 class OptionalDependencyError(ValueError):
     """An experiment needs a Python package not required by the core CLI."""
+
+
+def nonfinite_json_path(value, path="metrics"):
+    """Return the first non-finite number's path, including nested arrays."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return path
+    if isinstance(value, dict):
+        children = ((child, f"{path}.{name}") for name, child in value.items())
+    elif isinstance(value, (list, tuple)):
+        children = ((child, f"{path}[{i}]") for i, child in enumerate(value))
+    else:
+        return None
+    for child, label in children:
+        found = nonfinite_json_path(child, label)
+        if found:
+            return found
+    return None
+
+
+def require_finite_measurement(value, path="metrics"):
+    invalid = nonfinite_json_path(value, path)
+    if invalid:
+        raise ValueError(f"non-finite measurement at {invalid}")
 
 
 def exe(name: str) -> str:
