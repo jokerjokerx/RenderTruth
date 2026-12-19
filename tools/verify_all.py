@@ -559,9 +559,13 @@ def evidence_identity(rec, input_file, export_file, ref_file, ref_source):
     paths = {"input": input_file, "export": export_file, "reference": ref_file}
     digests = {role: (rec[role].get("sha256") if isinstance(rec.get(role), dict) else None)
                for role in ("input", "export")}
-    ref_digest = rec.get("ref_sha256") if ref_source == "record.ref" else None
-    if ref_source.startswith("metrics.reference."):
-        ref_digest = rec["metrics"]["reference"].get("sha256")
+    # An explicitly recorded oracle digest must also match when only the
+    # implicit input-file path is available. Never silently discard it.
+    ref_digest = rec.get("ref_sha256")
+    meta = rec.get("metrics", {})
+    meta = meta.get("reference") if isinstance(meta, dict) else None
+    if not ref_digest and ref_source != "record.ref" and isinstance(meta, dict):
+        ref_digest = meta.get("sha256")
     if not ref_digest and ref_file is not None:
         # A reference identical to an explicitly identified input/export can
         # use that role's digest. A separate oracle needs its own digest.

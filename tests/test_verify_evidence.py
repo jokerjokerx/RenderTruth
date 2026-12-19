@@ -105,6 +105,13 @@ class ArchivedEvidence(unittest.TestCase):
         self.assertEqual(info["evidence"]["files"]["reference"], "different")
         self.assertEqual(info["recompute"]["status"], "NOT_VERIFIED")
 
+    def test_reference_digest_is_not_discarded_when_falling_back_to_input_path(self):
+        self.record["ref_sha256"] = digest(b"oracle")
+        info, _ = self.scan()
+        self.assertEqual(info["reference"]["source"], "input.file")
+        self.assertEqual(info["evidence"]["files"]["reference"], "different")
+        self.assertEqual(info["recompute"]["status"], "NOT_VERIFIED")
+
     def test_evidence_modified_while_being_analyzed_cannot_be_verified(self):
         def changed(path, ref=None):
             Path(path).write_bytes(b"new local version")
