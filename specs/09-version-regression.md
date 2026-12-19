@@ -100,7 +100,7 @@ python tools/regress.py --old docs/regression-demo/fixtures/fixture1_signal_flip
 - **名字类别是启发式**：叶子含 `_db` 一律按 0.5、含 `de2000` 一律按 2.0；单位不同的同名指标会被误用阈值，必须用 thresholds 覆盖。
 - **双向检测**：numeric 只看 `|new-old|`，画质明显变好也会回归；CI 里需要人工判断时，优先看 regressions 里的 delta 符号。
 - **old == 0**：相对变化无定义，报告为 `-` 且 `rel_undefined: true`；看 abs 或单独配置阈值。
-- **input 目录会递归读取所有 `*.json`**：非 record JSON、坏 JSON 会被跳过并列在 `info.skipped_files`；不要把 report JSON 塞进 old/new 目录。
+- **input 目录会递归读取所有 `*.json`**：非 record JSON、坏 JSON 会被跳过并列在 `info.skipped_files`；当 old/new 是目录时，工具不允许把新的 JSON 报告写在其中（包括子目录），以免下次扫描读到自己的报告。
 - **数据是合成的**：demo 夹具用于 DemoEditor，不是真实渲染结果；它们证明判定逻辑与退出码，不代表任何实际版本的画质结论。
 
 ## 与 CI 集成（退出码语义）
@@ -112,7 +112,7 @@ python tools/regress.py --old docs/regression-demo/fixtures/fixture1_signal_flip
 | 2 | 输入或配置错误（路径不存在、无可用 schema=1 记录、阈值文件非法） | 失败，但标记为基础设施错误而非画质回归 |
 | 3 | 未发现回归，但实际配对少于 `--min-pairs N` | 证据不足；先核对未配对记录的输入素材哈希和导出文件名 |
 
-`--out FILE` 写出完整 JSON；`--json-only` 只把 JSON 打到 stdout（便于管道）。默认 stdout 是可读表格。
+`--out FILE` 在完整 JSON 写入临时文件后才替换报告。目的地不能与任一输入或阈值文件相同；若 old/new 是两个明确的文件，同目录另取文件名保存报告仍可用。指定的报告无法写入时返回 2，错误写到 stderr。`--json-only` 只把 JSON 打到 stdout（便于管道）。默认 stdout 是可读表格。
 
 GitHub Actions 示例：
 
