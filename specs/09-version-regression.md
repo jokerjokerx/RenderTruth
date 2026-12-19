@@ -39,7 +39,7 @@ python tools/regress.py --old docs/regression-demo/fixtures/fixture1_signal_flip
 4. 配对：
    - 主键 = `(experiment, app.name, input sha256，或 input.file 的 basename, export.file 的 basename)`；basename 先归一化 `/`、trim、小写。有 `input.sha256` 时优先用它。
    - 同侧同键多条记录保留 `captured_at`/`id` 最新者，其余列入 `duplicates`。
-   - 先按主键 exact 配对；未配上的再试 fallback（experiment, app.name, input basename, export basename），两侧各恰好一条才配，`match="fallback_names"` 并写 warning。
+   - 先按主键 exact 配对；未配上的再试 fallback（experiment, app.name, input basename, export basename），两侧各恰好一条且至少一侧缺失输入哈希时才配，`match="fallback_names"` 并写 warning。
    - 其余单侧记录列 `unpaired`（`side` + experiment/app/version/input/export/file），不参与回归判定。
 5. 比较：递归遍历两侧 metrics 的 numeric 叶子（path 如 `mean_dE2000_vs_ref`、`patches[0].dE2000_vs_ref`），跳过 bool 与非有限值；`probe` 子树、`signals`、配置 `ignore` 及默认噪声叶子不参与门控；配置 `info` 的字段只列 info。signals 另行遍历 bool 叶子。
 
@@ -91,7 +91,7 @@ python tools/regress.py --old docs/regression-demo/fixtures/fixture1_signal_flip
 ## 陷阱
 
 - **export 文件名进入配对主键**。改名会变成 unpaired（夹具 3），不会报回归；保持导出命名稳定，否则先对齐文件名再比。
-- **输入 sha 与旧版不一致**：同 input 名但 sha 不同会 warning `input_sha_changed`，并可能走 fallback；先确认输入素材同一，再解读数值漂移。
+- **输入 sha 与旧版不一致**：若两侧均有 SHA-256 且其值不同，即便文件同名也分别列入 `unpaired`，不比较指标、不触发回归。哈希只差字母大小写时仍视为相同。
 - **缺配对不误报**：large drift + signal flip 只要没有 pair，也只是 unpaired（夹具 3）；这是刻意的保守策略。
 - **probe 子树被忽略**：`metrics.probe.width` 等不参与比较；`--thresholds` 的 `ignore`/`info` 可进一步排除噪声字段。
 - **同键重复记录**：同侧同一主键多次出现只保留 `captured_at`/`id` 最新者，其余列 duplicates；不要让旧记录悄悄覆盖新记录。

@@ -46,7 +46,8 @@ Matching key: (experiment, app.name, input, export)
   export = "name:<normalized basename>"  (basenames are lower-cased)
 A single fallback pass pairs leftover records by
 (experiment, app.name, input basename, export basename) when that tuple is
-unique on both sides; such pairs are marked match="fallback_names".
+unique on both sides and at least one input hash is missing. Different known
+hashes stay unpaired; filename-only fallback pairs are marked match="fallback_names".
 Duplicate keys on one side keep the latest record by captured_at/id and
 list the skipped ones under "duplicates".
 """
@@ -223,6 +224,10 @@ def find_pairs(old_by, new_by):
         if len(og) == 1 and len(ng) == 1:
             okey, oentry = og[0]
             nkey, nentry = ng[0]
+            # Equal known hashes already matched exactly. Conflicting hashes
+            # prove these are different inputs, even when filenames agree.
+            if okey[2].startswith("sha:") and nkey[2].startswith("sha:"):
+                continue
             pairs.append({"old": oentry, "new": nentry, "match": "fallback_names", "key": okey})
             used_old.add(okey)
             used_new.add(nkey)
@@ -539,10 +544,6 @@ def compare_pair(pair, cfg):
             regressions.append(entry)
 
     warnings = []
-    old_in = old_rec.get("input") if isinstance(old_rec.get("input"), dict) else {}
-    new_in = new_rec.get("input") if isinstance(new_rec.get("input"), dict) else {}
-    if old_in.get("sha256") and new_in.get("sha256") and old_in["sha256"] != new_in["sha256"]:
-        warnings.append("input_sha_changed: same input name, different source content")
     if pair["match"] == "fallback_names":
         warnings.append("matched by fallback_names (input/export basenames), not by sha")
 
