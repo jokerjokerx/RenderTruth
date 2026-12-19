@@ -113,6 +113,7 @@ python tools/record.py --experiment color --app "CapCut" --version "6.0" `
 ```
 
 生成的记录：`schema=1`、`id`、`captured_at`、`experiment`、`app{name,version,export_params}`、`machine`、`input{file,sha256}`、`ref`/`ref_sha256`、`export{file,sha256,probe}`、`metrics`、`notes`。
+每次采集都有独立 `id`，同一秒并行记录也不会共用默认文件名。`captured_at` 保留到微秒；如果手动指定 `--out`，仍须使用尚不存在的文件。旧记录无需修改。
 
 跨版本复测时，给同一条记录命令加 `--expect-input-sha256 <上次记录的 input.sha256>`。例如 PowerShell 可用 `$sha = (Get-Content -Raw .\baseline.json | ConvertFrom-Json).input.sha256`，再传 `--expect-input-sha256 $sha`。工具在分析前和写记录前各读一次源素材；摘要不符或文件在采集中发生变化，退出 2，不写记录。输出路径从旧版的同名覆盖改为只新建：批处理请为每次采集使用不同的文件名，不会覆盖已有记录或媒体。
 

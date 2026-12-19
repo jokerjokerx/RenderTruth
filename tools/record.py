@@ -17,6 +17,7 @@ import json
 import platform
 import re
 import sys
+import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -103,11 +104,12 @@ def capture(a):
             metrics = fn(exp)
 
     now = datetime.datetime.now().astimezone()
-    rid = f"{now:%Y%m%d-%H%M%S}_{a.experiment}_{a.app.replace(' ', '-')}"
+    # Parallel captures may finish at the same clock tick, even with different exports.
+    rid = f"{now:%Y%m%d-%H%M%S}_{a.experiment}_{a.app.replace(' ', '-')}_{uuid.uuid4().hex}"
     rec = {
         "schema": 1,
         "id": rid,
-        "captured_at": now.isoformat(timespec="seconds"),
+        "captured_at": now.isoformat(timespec="microseconds"),
         "experiment": a.experiment,
         "app": {"name": a.app, "version": a.version, "export_params": a.params},
         "machine": a.machine or {
