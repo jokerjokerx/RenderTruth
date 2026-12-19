@@ -1,8 +1,8 @@
 # RenderTruth：视频导出检测 / Video Export Benchmark
 
-用可复现的测试素材检查视频导出：检测重复帧、测量有效帧率，并分析伪 4K（低分辨率放大）、HDR 和色偏。
+用可复现的测试素材检查视频导出：使用帧号对照检测重复帧、测量有效帧率，并分析伪 4K（低分辨率放大）、HDR 和色偏。
 
-Reproducible video export verification: detect duplicate frames, measure effective FPS, and check for upscaled 4K, HDR metadata and clipping, and color shifts.
+Reproducible video export verification: detect repeated frames and measure effective FPS using the project’s marked test footage, and check for upscaled 4K, HDR metadata and clipping, and color shifts.
 
 > **当前结果范围：** 仓库中的 Demo 均由 FFmpeg 模拟，用于验证检测方法，不是剪映（CapCut）、Premiere Pro 或达芬奇（DaVinci Resolve）的实测结果。
 > 另见 [Blender 4.3.2 视频序列编辑器的后台导出对照](docs/experiments/blender-vse-fps.md)：两段合成输入经实际编辑器导出，不是剪映实测，也没有混入 Demo 数据。
@@ -14,6 +14,8 @@ Reproducible video export verification: detect duplicate frames, measure effecti
 ## 一条命令看懂重复帧
 
 只想看结果，不用安装：[打开在线报告](https://jokerjokerx.github.io/RenderTruth/) · [直接看帧率对照](https://jokerjokerx.github.io/RenderTruth/experiment-fps.html)。
+
+**用对素材再测：** `analyze.py fps` 的有效帧率、帧号重复率和重复位置，都依赖本仓库测试素材上的帧号方块。不要用它们判断普通口播或其他未标记视频有没有丢帧或补帧。先用下面的 [`fps_demo.py`](tools/fps_demo.py) 生成对照；判据与限制见[帧率实验说明](specs/02-fps.md)。
 
 要自己复跑：在仓库根目录运行。需要 Python 和带 libx264 的 FFmpeg/ffprobe；若当前 Python 环境还没装 NumPy，先执行 `python -m pip install numpy`。
 
