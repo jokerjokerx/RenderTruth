@@ -18,9 +18,10 @@ python tools/verify_all.py --keep   # 保留临时导出目录
 |---|---|
 | 默认 | 前置检测 → 三项真/假断言 → demo 记录 schema/一致性/重算 → 额外 analyzer 冒烟 |
 | `--fast` | **跳过** demo metrics 重算与 `tools/analyze_*.py` 额外 analyzer 冒烟；前置检测、三项核心断言、schema 与命名一致性仍执行 |
+| `--fail-on-local-drift` | 全量模式额外阻断本机重建/无摘要素材的数值漂移；不可与 `--fast` 同用。 |
 | `--keep` | 不删 `tempfile` 临时目录，路径写到本次报告的 `temp.dir` |
 
-- **退出码**：0 = 没有 FAIL；1 = 有断言 FAIL，或前置检测失败。`SKIP` 不是失败。
+- **退出码**：0 = 没有阻断性 FAIL（不是历史证据全部已验证）；1 = 有阻断性断言 FAIL，或前置检测失败；2 = CLI 参数错误。`SKIP` 不是失败。
 - **落档**：每次运行新建 `verification-reports/verify-<UTC时间>-<唯一后缀>.json`（`schema=1`、`kind=verify_report`），
   含 `environment / assets / assertions[] / demo_records[] / analyzers / findings / temp / summary / overall` 等键。成功与预检失败均在终端最后打印本次路径；该目录不纳入 Git，也不进入报告站输入。读取旧固定路径的脚本应改用本次打印的路径。
 - **stdout**：每条断言一行表格 `case | expected | got | PASS/FAIL`；有重算不一致时额外打印
@@ -103,19 +104,20 @@ JSON 解析失败仍 FAIL。
 
 ### 3. 重算 metrics 并与记录对比（默认模式；`--fast` 跳过）
 
-- 只有在 `experiment` 已注册 analyzer、且记录里的 `export.file` 仍存在时才做；
+- 只解析仓库内的相对文件引用，兼容 `assets/fps/…` 和历史 Windows 记录的反斜杠。绝对路径、盘符/网络路径或指向仓库外的路径不会被当成本机素材。需有已注册 analyzer，以及可用的输入、导出和被选择的参考。
 - 调用 analyzer 时兼容 `analyze_xxx(path, ref=None)` 及位置/关键字参数，名字含
   `ref/source/oracle/input/original` 的参数填解析后的 reference；递归比较记录 `metrics` 与重算结果的
   **数值/bool 叶子**，差值 ≤ `max(0.05, 0.02 × 两个值绝对值的较大者)` 算一致；
 - **reference 解析优先级**（`resolve_reference`）：记录顶层 `ref` 字段 → `metrics.reference`
-  （dict 取 `path` / `video` / `file`；或字符串）→ `input.file`。只有能解析到实际文件的路径才采用；
+  （dict 取 `path` / `video` / `file`；或字符串）→ `input.file`。按第一个明确声明的路径取参考：若它缺失则不比较，绝不偷偷换用另一份输入；
   解析结果与来源写入本次验证报告的 `demo_records[].reference` 与 `recompute.reference_source`。
   素材 ≠ 参考基线的实验（如 subs 的 `--ref assets/subs/clean.mp4`）必须在记录顶层写 `ref`；
   `record.py --ref ...` 现在会把该参数写入顶层 `ref` 与 `ref_sha256`，缺失时可记录后补这个字段（或让 `metrics.reference` 含 `path`/`video`），
   否则重算只能退回 `input.file`，可能产生 MISMATCH。
-- 一致 → PASS；不一致 → 打印 `MISMATCH …` 并 FAIL；无 analyzer / 无 export 文件 / 调用异常 /
-  无可比叶子 → 写入 `demo_records[].recompute` 的 SKIP 原因，不 FAIL；
-- SHA 与实际文件不一致只记 warning（写入 `findings`），不直接 FAIL。
+- 每条记录的 `evidence.files` 分别标注 input/export/reference 的 `original`（SHA 相符）、`different`、`unknown`（无有效摘要或读不到）、`missing`。独立参考没有摘要时不推定已核实；若它就是具有已记录摘要的输入/导出文件，可以使用对应文件的摘要。
+- 只有 schema 有效、三份证据身份均可核实，且可比字段符合原容差，才记为历史 `recompute.status=PASS`。同一批原字节发生数值漂移则 FAIL。这里核对的是可比指标，不认证软件来源或字体、驱动等外部环境。
+- 对本机重新生成或未核实的字节仍按**相同容差**作本地比较：历史结果为 `NOT_VERIFIED`，另列 `local_comparison.status=MATCH/MISMATCH`、差异总数及最多 20 项样例。本地 MATCH 不计为历史通过；默认明确列出 MISMATCH 的 INFO 行与差值，不把不同文件的漂移当作历史失败。需要沿用以前“所有可比漂移均阻断”的保守门槛时，加 `--fail-on-local-drift`，本地 MISMATCH 即令命令退出 1。缺文件、无 analyzer 或无法计算时记 SKIP 原因，不凭空得出比较结果。
+- 终端与报告的 `replay_coverage` 按实际记录数单列历史通过/差异、本地相符/差异及未经比较数；`--fast` 刻意不重算。总断言 PASS 不代表整库历史结果已复现。
 
 ### 4. 其它实验 analyzer 冒烟（默认模式）
 

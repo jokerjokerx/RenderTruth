@@ -61,6 +61,7 @@ python tools/build_site.py        # -> site/（当前 26 条记录、8 个实验
 ```
 
 - `verify_all.py`：素材预检、schema/sha256、signals 布尔性、文件名极性一致性、analyzer 重算一致（`abs ≤ max(0.05, 2%)`）、自发现 `analyze_*.py`。新报告写入 `verification-reports/verify-*.json`（终端打印本次完整路径），不会覆盖已归档的 `results/demo/verify_report.json`；新增实验只需按约定添 `analyze_<exp>.py` 即被自动发现（硬断言模板见 [docs/verify.md](docs/verify.md)）。重算覆盖有独立 analyzer 的实验（pseudo4k/fps/color/hdr/audio/subs）；`hwenc`/`multigen` 目前仅做 schema 校验，其对比指标由 `exp_*.py` 自行复算。
+- 如何读完整验证：看 `Historical replay` 行。只有输入、导出和所用参考的字节摘要一致，且可比指标通过，才算历史复核成功。重新生成的同名素材单列为本地对照，差异不会消失，也不代表历史回归；要让这些本地漂移也阻断 CI，加 `--fail-on-local-drift`。缺文件或没算出来不算通过。总断言数与复核的记录数不是一回事。
 - `build_site.py`：把 `results/**/*.json` 的记录生成**完全离线**的静态报告站（`file://` 可开），含按实验/软件/版本/信号筛选、搜索、排序、行内展开完整 metrics JSON；`node --check site/app.js` 与 `node --check site/data.js` 通过。用法与发布见 [docs/report-site.md](docs/report-site.md)。
 
 ## 目录
