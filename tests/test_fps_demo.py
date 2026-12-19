@@ -67,7 +67,7 @@ class FpsDemo(unittest.TestCase):
         # Reproduce a Windows non-UTF-8 console code page on either CI platform.
         # Files and child command arguments stay native Unicode.
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp) / "中文 工作目录"
+            root = Path(tmp).resolve() / "中文 工作目录"
             tools = root / "tools"
             shutil.copytree(CLI.parent, tools, ignore=shutil.ignore_patterns("__pycache__"))
             env = dict(os.environ, PYTHONIOENCODING="cp1252")
