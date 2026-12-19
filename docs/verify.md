@@ -26,6 +26,10 @@ python tools/verify_all.py --keep   # 保留临时导出目录
 - **stdout**：每条断言一行表格 `case | expected | got | PASS/FAIL`；有重算不一致时额外打印
   `MISMATCH <文件名>: …`。`SKIP` 的断言同样出现在表格与本次验证报告里。
 
+## GitHub CI 的媒体校验
+
+Ubuntu 的 Python 回归检查会确认 NumPy、FFmpeg、ffprobe 与 libx264 可用，然后只运行一次完整单元测试。CI 要求零跳过，并检查原生 60fps / 30→60fps 的端到端合成对照确实执行成功。已安装媒体依赖的本机可在仓库根目录运行 `python .github/scripts/run_media_checks.py` 复跑同一门槛；普通 `unittest discover` 仍可在没有媒体依赖时跳过对应测试。该 CI 不等同于下文需要全部素材的 `verify_all.py`。
+
 ## 前置检测（失败即 exit 1，不再往下跑）
 
 1. **Python 依赖**：`numpy` 必须可导入（缺 → 报错）；`cv2 / PIL / scipy` 只记录版本，不作为硬失败。
