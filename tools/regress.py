@@ -66,16 +66,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-DEFAULT_THRESHOLD = {"abs": 0.1, "rel": 0.05}
+if __package__:
+    from .signal_rules import PASS_SIGNALS, signal_rule
+else:
+    from signal_rules import PASS_SIGNALS, signal_rule
 
-# Only the documented built-in pass criteria are inverted. Plugin signals and
-# arbitrary nested names retain the original defect-flag convention.
-PASS_SIGNALS = {
-    ("hwenc", "signals.actual_bitrate_within_10pct"),
-    ("hwenc", "signals.vmaf_ge_90"),
-    ("hwenc", "signals.psnr_avg_ge_35db"),
-    ("subs", "signals.all_clear"),
-}
+DEFAULT_THRESHOLD = {"abs": 0.1, "rel": 0.05}
 
 DEFAULT_IGNORE_LEAVES = {
     "probe",
@@ -435,13 +431,8 @@ def walk_signals(obj, path="signals"):
 def collect_signals(record):
     metrics = record["metrics"]
     flags = dict(walk_signals(metrics.get("signals")))
-    # Older hwenc records serialized an unavailable mean as a False flag.
-    if record["experiment"] == "hwenc" and "signals.vmaf_ge_90" in flags:
-        vmaf = metrics.get("vmaf")
-        mean = vmaf.get("mean") if isinstance(vmaf, dict) else None
-        if type(mean) not in (int, float) or not math.isfinite(mean):
-            del flags["signals.vmaf_ge_90"]
-    return flags
+    return {path: value for path, value in flags.items()
+            if signal_rule(record["experiment"], path, metrics) != "unavailable"}
 
 
 def collect_numbers(metrics, cfg, experiment=None):
@@ -525,15 +516,15 @@ def compare_pair(pair, cfg):
             info.append({"kind": "info", "path": path, "note": note})
             continue
         o, n = old_sigs[path], new_sigs[path]
-        key = (old_rec["experiment"], path)
+        rule = signal_rule(new_rec["experiment"], path, new_metrics)
         if o == n:
             status = "ok"
-        elif key == ("subs", "signals.reference_used"):
+        elif rule == "informational":
             status = "info"
             info.append({"kind": "info", "path": path, "note": "reference usage changed"})
         else:
             # Preserve the raw old/new values in the report.
-            bad_value = key not in PASS_SIGNALS
+            bad_value = rule == "defect"
             status = "regression" if n == bad_value else "improved"
         entry = {
             "kind": "signal",

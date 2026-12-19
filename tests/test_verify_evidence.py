@@ -164,3 +164,32 @@ class ArchivedEvidence(unittest.TestCase):
         self.assertFalse(seen)
         self.assertFalse(any(r["case"].startswith("demo-recompute:") and r["status"] == "PASS"
                              for r in rows))
+
+    def test_filename_consistency_uses_experiment_scoped_signals(self):
+        self.record["experiment"] = "extension"
+        for signals, triggered in (({"all_clear": False}, False),
+                                  ({"reference_used": True}, True),
+                                  ({"psnr_avg_ge_35db": True}, True)):
+            with self.subTest(signals=signals):
+                self.record["metrics"] = {"signals": signals}
+                info, _ = self.scan()
+                self.assertIs(info["consistency"]["trigger"], triggered)
+
+    def test_unmeasured_quality_and_reference_metadata_cannot_trigger(self):
+        for experiment, metrics, verdict in (
+            ("hwenc", {"signals": {"vmaf_ge_90": False,
+                                   "actual_bitrate_within_10pct": True}}, None),
+            ("hwenc", {"signals": {"vmaf_ge_90": False,
+                                   "actual_bitrate_within_10pct": False}}, True),
+            ("hwenc", {"vmaf": {"mean": 87}, "signals": {"vmaf_ge_90": False}}, True),
+            ("hwenc", {"vmaf": {"mean": 94}, "signals": {"vmaf_ge_90": True}}, False),
+            ("subs", {"signals": {"reference_used": True}}, None),
+            ("subs", {"signals": {"reference_used": True, "all_clear": True}}, False),
+            ("fps", {"repeat_token_ratio": 0.07}, False),
+            ("fps", {"repeat_token_ratio": 0.27}, True),
+        ):
+            with self.subTest(experiment=experiment, metrics=metrics):
+                self.record["experiment"] = experiment
+                self.record["metrics"] = metrics
+                info, _ = self.scan()
+                self.assertIs(info["consistency"]["trigger"], verdict)
