@@ -29,7 +29,6 @@ import argparse
 import datetime
 import importlib.metadata
 import importlib.util
-import inspect
 import json
 import platform
 import re
@@ -51,6 +50,7 @@ try:
 except Exception:
     pass
 
+from plugins import invoke_analyzer  # noqa: E402
 from rtcommon import ASSETS, RESULTS, exe, sha256_file  # noqa: E402
 
 try:
@@ -596,37 +596,6 @@ def evidence_identity(rec, input_file, export_file, ref_file, ref_source):
     return {"identity": identity, "files": files}
 
 
-def call_analyzer(fn, export_path, input_path):
-    """按参数名填充 export 与 ref/input；可选参数（如 ass_spec=None）保持默认，不阻断后续的 ref 参数。"""
-    sig = inspect.signature(fn)
-    params = list(sig.parameters.values())
-    if not params:
-        raise RuntimeError(f"{fn.__name__} 没有可填充的参数")
-    ref_tokens = ("ref", "source", "oracle", "input", "original")
-    args = [export_path]
-    kwargs = {}
-    for p in params[1:]:
-        lname = p.name.lower()
-        is_ref = any(tok in lname for tok in ref_tokens)
-        has_default = p.default is not inspect.Parameter.empty
-        value = None
-        if is_ref and input_path is not None:
-            value = input_path
-        if p.kind == inspect.Parameter.POSITIONAL_ONLY:
-            if value is not None:
-                args.append(value)
-            elif has_default:
-                args.append(p.default)
-            else:
-                raise RuntimeError(f"无法自动填充参数 {p.name}（没有 ref 输入）")
-            continue
-        if value is not None:
-            kwargs[p.name] = value
-        elif not has_default:
-            raise RuntimeError(f"无法自动填充参数 {p.name}（没有 ref 输入）")
-    return fn(*args, **kwargs)
-
-
 def build_registry(rows, fast):
     """experiment 名 -> analyzer 函数。已读懂的 3 个 + analyze.py 新函数 + tools/analyze_*.py。"""
     registry = {}
@@ -808,7 +777,10 @@ def scan_demo_records(rows, report, registry, fast):
             else:
                 fn_name = getattr(fn, "__name__", str(fn))
                 try:
-                    fresh = call_analyzer(fn, str(export_file), str(ref_file) if ref_file else None)
+                    fresh = invoke_analyzer(
+                        fn, str(export_file), str(ref_file) if ref_file else None,
+                        explicit_reference=ref_source != "input.file", legacy_aliases=True,
+                    )
                     if not isinstance(fresh, dict):
                         raise RuntimeError(f"analyzer 返回 {type(fresh).__name__}，不是 dict")
                     metrics = rec.get("metrics") if isinstance(rec.get("metrics"), dict) else {}

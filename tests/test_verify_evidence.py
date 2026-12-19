@@ -150,3 +150,17 @@ class ArchivedEvidence(unittest.TestCase):
                 self.assertIn("0/1 verified", stdout.getvalue())
                 self.assertIn("recorded=10.0 fresh=30", stdout.getvalue())
                 self.assertIn("blocking" if strict else "informational", stdout.getvalue())
+
+    def test_original_reference_without_a_compatible_analyzer_is_not_a_pass(self):
+        self.record.update(ref="assets/oracle", ref_sha256=digest(b"oracle"))
+        seen = []
+        def measure_without_reference(path):
+            seen.append(path)
+            return {"value": 10.0}
+        info, rows = self.scan(analyzer=measure_without_reference)
+        self.assertEqual(info["evidence"]["identity"], "original")
+        self.assertEqual(info["recompute"]["status"], "SKIP")
+        self.assertIn("does not accept --ref", info["recompute"]["reason"])
+        self.assertFalse(seen)
+        self.assertFalse(any(r["case"].startswith("demo-recompute:") and r["status"] == "PASS"
+                             for r in rows))

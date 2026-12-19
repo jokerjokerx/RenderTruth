@@ -391,27 +391,18 @@ def analyze_color(path, ref=None) -> dict:
 # ------------------------- CLI -------------------------
 
 def main():
-    from plugins import analyzer_experiments, load_analyzer
+    from plugins import analyzer_experiments, invoke_analyzer, load_analyzer
 
     ap = argparse.ArgumentParser()
     ap.add_argument("experiment", choices=analyzer_experiments())
     ap.add_argument("file")
     ap.add_argument("--ref", default=None)
     a = ap.parse_args()
-    if a.experiment == "pseudo4k":
-        r = analyze_pseudo4k(a.file, a.ref)
-    elif a.experiment == "fps":
-        r = analyze_fps(a.file)
-    elif a.experiment == "color":
-        r = analyze_color(a.file, a.ref)
-    else:
-        fn = load_analyzer(a.experiment)
-        try:
-            r = fn(a.file, ref=a.ref)
-        except OptionalDependencyError as error:
-            ap.exit(2, f"analyze.py: {error}\n")
-        except TypeError:
-            r = fn(a.file) if a.ref is None else fn(a.file, a.ref)
+    try:
+        r = invoke_analyzer(load_analyzer(a.experiment), a.file, a.ref,
+                            explicit_reference=a.ref is not None)
+    except (OptionalDependencyError, TypeError, ValueError) as error:
+        ap.exit(2, f"analyze.py: {error}\n")
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
@@ -420,4 +411,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.modules.setdefault("analyze", sys.modules[__name__])
     main()
