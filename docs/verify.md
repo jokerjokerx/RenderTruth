@@ -24,7 +24,7 @@ python tools/verify_all.py --keep   # 保留临时导出目录
 - **落档**：每次运行新建 `verification-reports/verify-<UTC时间>-<唯一后缀>.json`（`schema=1`、`kind=verify_report`），
   含 `environment / assets / assertions[] / demo_records[] / analyzers / findings / temp / summary / overall` 等键。成功与预检失败均在终端最后打印本次路径；该目录不纳入 Git，也不进入报告站输入。读取旧固定路径的脚本应改用本次打印的路径。
 - **stdout**：每条断言一行表格 `case | expected | got | PASS/FAIL`；有重算不一致时额外打印
-  `MISMATCH <文件名>: …`。`SKIP` 的断言同样出现在表格与 `verify_report.json` 里。
+  `MISMATCH <文件名>: …`。`SKIP` 的断言同样出现在表格与本次验证报告里。
 
 ## 前置检测（失败即 exit 1，不再往下跑）
 
@@ -105,7 +105,7 @@ JSON 解析失败仍 FAIL。
   **数值/bool 叶子**，差值 ≤ `max(0.05, 0.02 × 两个值绝对值的较大者)` 算一致；
 - **reference 解析优先级**（`resolve_reference`）：记录顶层 `ref` 字段 → `metrics.reference`
   （dict 取 `path` / `video` / `file`；或字符串）→ `input.file`。只有能解析到实际文件的路径才采用；
-  解析结果与来源写入 `verify_report.json` 的 `demo_records[].reference` 与 `recompute.reference_source`。
+  解析结果与来源写入本次验证报告的 `demo_records[].reference` 与 `recompute.reference_source`。
   素材 ≠ 参考基线的实验（如 subs 的 `--ref assets/subs/clean.mp4`）必须在记录顶层写 `ref`；
   `record.py --ref ...` 现在会把该参数写入顶层 `ref` 与 `ref_sha256`，缺失时可记录后补这个字段（或让 `metrics.reference` 含 `path`/`video`），
   否则重算只能退回 `input.file`，可能产生 MISMATCH。
