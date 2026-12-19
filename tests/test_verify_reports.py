@@ -45,3 +45,21 @@ class VerificationReportPaths(unittest.TestCase):
                 reports.append(out)
             self.assertEqual(set(out.parent.iterdir()), set(reports))
             self.assertEqual(list(archive.parent.iterdir()), [archive])
+
+    def test_failed_probe_does_not_start_media_generation_on_clean_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = Path(tmp).resolve()
+            shutil.copytree(TOOLS, checkout / "tools", ignore=shutil.ignore_patterns("__pycache__"))
+            (checkout / "tools/gen_assets.py").write_text(
+                "from pathlib import Path\nPath('generator-launched').touch()\n", encoding="utf-8")
+            env = dict(os.environ, RT_FFMPEG=str(checkout / "absent-ffmpeg"),
+                       RT_FFPROBE=str(checkout / "absent-ffprobe"))
+            for flags in ([], ["--fast"]):
+                with self.subTest(flags=flags):
+                    result = subprocess.run([sys.executable, "-S", str(checkout / "tools/verify_all.py"), *flags],
+                                            cwd=checkout, env=env, timeout=30, capture_output=True,
+                                            encoding="utf-8")
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn("ffprobe 不可用", result.stdout)
+                    self.assertFalse((checkout / "generator-launched").exists())
+                    self.assertFalse((checkout / "assets").exists())

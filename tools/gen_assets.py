@@ -17,6 +17,8 @@ Generates (under assets/):
 --assets-only, gen_subs all), so every asset used by the analyzable demo
 records in results/demo/ exists after one command.
 
+`missing-core` generates only missing inputs for the fast verification harness.
+
 Usage:  python tools/gen_assets.py all
 """
 from __future__ import annotations
@@ -24,8 +26,10 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -78,12 +82,15 @@ def broadband_noise_rgb(w: int, h: int, seed: int = 20261216) -> np.ndarray:
     return np.repeat(g[..., None], 3, axis=2)
 
 
+def write_source_4k(path):
+    n4 = broadband_noise_rgb(3840, 2160, seed=20261216)
+    write_clip(path, (n4 for _ in range(30)), 3840, 2160, 30, crf=8)
+
+
 def gen_pseudo4k():
     out = ASSETS / "pseudo4k"
-    out.mkdir(parents=True, exist_ok=True)
-    n4 = broadband_noise_rgb(3840, 2160, seed=20261216)
+    write_source_4k(out / "source_4k.mp4")
     n1 = broadband_noise_rgb(1920, 1080, seed=20261217)
-    write_clip(out / "source_4k.mp4", (n4 for _ in range(30)), 3840, 2160, 30, crf=8)
     write_clip(out / "source_1080.mp4", (n1 for _ in range(30)), 1920, 1080, 30, crf=8)
     # Simulated fake 4K: take the 4K source, downscale to 1080p, upscale back to 4K.
     run([
@@ -120,10 +127,14 @@ def fps_frame(n: int) -> np.ndarray:
     return img
 
 
+def write_source_fps(path):
+    frames = (fps_frame(n) for n in range(120))
+    write_clip(path, frames, FPS_W, FPS_H, 60, crf=12, gop=60)
+
+
 def gen_fps():
     out = ASSETS / "fps"
-    frames = (fps_frame(n) for n in range(120))
-    write_clip(out / "source_60fps.mp4", frames, FPS_W, FPS_H, 60, crf=12, gop=60)
+    write_source_fps(out / "source_60fps.mp4")
     src = str(out / "source_60fps.mp4")
     # Simulated true 60fps export and 30fps-content-duplicated-to-60 export;
     # flags reproduce results/demo/fps_true.json and fps_fake.json.
@@ -150,11 +161,18 @@ def color_frame(w: int = 1920, h: int = 1080) -> np.ndarray:
     return img
 
 
+def write_source_color(path):
+    fr = color_frame()
+    write_clip(path, (fr for _ in range(30)), 1920, 1080, 30, crf=8, gop=30)
+
+
+def write_bars_nominal(path):
+    path.write_text(json.dumps({n: list(c) for n, c in PATCHES}, indent=2), encoding="utf-8")
+
+
 def gen_color():
     out = ASSETS / "color"
-    out.mkdir(parents=True, exist_ok=True)
-    fr = color_frame()
-    write_clip(out / "source_bars.mp4", (fr for _ in range(30)), 1920, 1080, 30, crf=8, gop=30)
+    write_source_color(out / "source_bars.mp4")
     # Simulated gamma/brightness-shifted export; flags reproduce color_shift.json.
     run([
         exe("ffmpeg"), "-y", "-loglevel", "error", "-i", str(out / "source_bars.mp4"),
@@ -162,18 +180,61 @@ def gen_color():
         "-c:v", "libx264", "-preset", "fast", "-crf", "12", "-pix_fmt", "yuv420p",
         str(out / "_shifted.mp4"),
     ])
-    (out / "bars_nominal.json").write_text(
-        json.dumps({n: list(c) for n, c in PATCHES}, indent=2), encoding="utf-8"
-    )
+    write_bars_nominal(out / "bars_nominal.json")
     print("color assets ->", out)
+
+
+def create_missing_source(path, write_source):
+    """Finish encoding in a staging directory, then create the final path exclusively."""
+    if path.is_file():
+        return False
+    if path.exists() or path.is_symlink():
+        raise FileExistsError(f"not a regular source file: {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".rt-source-", dir=path.parent) as directory:
+        staged = Path(directory) / path.name
+        write_source(staged)
+        if not staged.is_file() or not staged.stat().st_size:
+            raise OSError(f"no usable source was generated: {path}")
+        try:
+            output = path.open("xb")
+        except FileExistsError:
+            if path.is_file():
+                return False  # Another run finished first; preserve its file.
+            raise
+        try:
+            with output, staged.open("rb") as original:
+                shutil.copyfileobj(original, output)
+        except BaseException:
+            path.unlink(missing_ok=True)
+            raise
+    return True
+
+
+def gen_missing_core_sources():
+    sources = {
+        "pseudo4k/source_4k.mp4": write_source_4k,
+        "fps/source_60fps.mp4": write_source_fps,
+        "color/source_bars.mp4": write_source_color,
+        "color/bars_nominal.json": write_bars_nominal,
+    }
+    for relative, writer in sources.items():
+        if create_missing_source(ASSETS / relative, writer):
+            print(f"core source created: {relative}")
 
 
 def main():
     from plugins import generator_experiments
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("which", choices=["all"] + generator_experiments())
+    ap.add_argument("which", choices=["all", "missing-core"] + generator_experiments())
     a = ap.parse_args()
+    if a.which == "missing-core":
+        try:
+            gen_missing_core_sources()
+        except OSError as error:
+            ap.exit(2, f"gen_assets.py: {error}\n")
+        return
     if a.which in ("all", "pseudo4k"):
         gen_pseudo4k()
     if a.which in ("all", "fps"):
