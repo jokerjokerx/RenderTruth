@@ -56,6 +56,22 @@ class ReportAssets(unittest.TestCase):
             self.assertEqual((self.out / asset).read_text(encoding="utf-8"),
                              (ROOT / "site" / asset).read_text(encoding="utf-8"))
 
+    def test_checked_in_generated_site_is_current(self):
+        # app.js/style.css are author-maintained inputs, not generator outputs.
+        # Ignore unrelated deployment assets, but catch orphaned experiment pages.
+        shipped = ROOT / "site"
+        fixed = {"index.html", "data.js", "site_manifest.json"}
+        expected = fixed | set(self.stats["experiment_pages"].values())
+        actual = {p.name for p in shipped.iterdir() if p.is_file() and
+                  (p.name in fixed or (p.name.startswith("experiment-") and
+                                       p.name.endswith(".html")))}
+        missing, extra = sorted(expected - actual), sorted(actual - expected)
+        changed = sorted(name for name in expected & actual
+                         if (shipped / name).read_bytes() != (self.out / name).read_bytes())
+        self.assertFalse(missing or extra or changed,
+                         f"Run python tools/build_site.py and commit the generated site. "
+                         f"Missing: {missing}; outdated: {changed}; obsolete: {extra}")
+
     @unittest.skipUnless(shutil.which("node"), "requires Node for a JavaScript syntax check")
     def test_rebuilt_scripts_parse_without_executing_them(self):
         for name in ("data.js", "app.js"):
