@@ -11,16 +11,17 @@
   3. 校验 results/demo/*.json 的 schema、sha256 格式、signals 布尔性，以及
      文件名（*_true / *_fake / *_shift / rigor）与 signals 的一致性。
   4. 其它实验：若发现 tools/analyze_<exp>.py 等 analyzer，自动 import 并冒烟；
-     若 demo 记录所指 export 文件仍在，重算 metrics 与记录对比（容差），
-     不一致打印 MISMATCH 并判 FAIL。读不懂的实验不做真/假断言。
+     归档证据字节核对无误时重算可比指标，超容差判历史 MISMATCH；
+     本机重建/未核实字节的差值单列，--fail-on-local-drift 才阻断这类差异。
   5. 每次在 verification-reports/ 写一份新报告；不覆盖已归档的 demo 快照。
 
 用法（仓库根目录）：
     python tools/verify_all.py            # 全量
     python tools/verify_all.py --fast     # 跳过 demo 重算与额外 analyzer 冒烟
     python tools/verify_all.py --keep     # 保留临时导出目录
+    python tools/verify_all.py --fail-on-local-drift  # 同时阻断本机对照漂移
 
-退出码：0 = 无 FAIL；1 = 有 FAIL 或前置检测失败。
+退出码：0 = 无阻断性 FAIL（不表示已复现所有历史记录）；1 = FAIL 或预检失败；2 = 参数错误。
 """
 from __future__ import annotations
 
@@ -38,7 +39,7 @@ import sys
 import tempfile
 import time
 import traceback
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -128,16 +129,44 @@ def finish(report, rows):
     passed = sum(1 for r in rows if r["status"] == "PASS")
     failed = sum(1 for r in rows if r["status"] == "FAIL")
     skipped = sum(1 for r in rows if r["status"] == "SKIP")
+    informational = sum(1 for r in rows if r["status"] == "INFO")
     report["summary"] = {
         "assertions": len(rows),
         "passed": passed,
         "failed": failed,
         "skipped": skipped,
+        "informational": informational,
     }
     report["overall"] = "PASS" if failed == 0 else "FAIL"
     print_table(rows)
     print()
-    print(f"verify_all: {passed} PASS, {failed} FAIL, {skipped} SKIP -> {report['overall']}")
+    print(f"verify_all (checks): {passed} PASS, {failed} FAIL, {skipped} SKIP, "
+          f"{informational} INFO -> {report['overall']}")
+    records = [d for d in report["demo_records"] if "evidence" in d]
+    checked = [d.get("recompute", {}) for d in records]
+    report["replay_coverage"] = {
+        "records": len(records),
+        "identity": {k: sum(d["evidence"]["identity"] == k for d in records)
+                     for k in ("original", "different", "unknown", "missing")},
+        "historical_pass": sum(r.get("status") == "PASS" for r in checked),
+        "historical_fail": sum(r.get("status") == "FAIL" for r in checked),
+        "local_match": sum(r.get("local_comparison", {}).get("status") == "MATCH" for r in checked),
+        "local_mismatch": sum(r.get("local_comparison", {}).get("status") == "MISMATCH" for r in checked),
+        "not_compared": sum(r.get("status") not in ("PASS", "FAIL", "NOT_VERIFIED") for r in checked),
+    }
+    c = report["replay_coverage"]
+    c["historical_verdict"] = (
+        "MISMATCH" if c["historical_fail"] else
+        "VERIFIED" if c["records"] and c["historical_pass"] == c["records"] else
+        "PARTIALLY_VERIFIED" if c["historical_pass"] else "NOT_VERIFIED"
+    )
+    print(f"Historical replay [{c['historical_verdict']}]: {c['historical_pass']}/{c['records']} verified, "
+          f"{c['historical_fail']} mismatched; local-only comparisons: "
+          f"{c['local_match']} matched, {c['local_mismatch']} mismatched; "
+          f"{c['not_compared']} not compared.")
+    if c["local_mismatch"]:
+        mode = "blocking" if report.get("fail_on_local_drift") else "informational"
+        print(f"Local-only drift is {mode}; see demo-local rows and local_comparison.mismatches.")
     out = write_report(report)
     print(f"verify_report -> {out}")
     return 0 if failed == 0 else 1
@@ -464,10 +493,19 @@ def trigger_of(rec):
 def resolve_file(value):
     if not isinstance(value, str) or not value:
         return None
-    p = Path(value)
-    if not p.is_absolute():
-        p = ROOT / p
-    return p if p.is_file() else None
+    # Public records may originate on either OS. Never reinterpret an
+    # absolute/drive-qualified path as a relative file on another machine.
+    portable = PureWindowsPath(value)
+    if portable.anchor:
+        return None
+    root = ROOT.resolve()
+    try:
+        path = root.joinpath(*portable.parts).resolve()
+        if path.is_relative_to(root) and path.is_file():
+            return path
+    except (OSError, RuntimeError, ValueError):
+        pass
+    return None
 
 
 def compare_metrics(recorded, fresh):
@@ -500,26 +538,60 @@ def compare_metrics(recorded, fresh):
 
 
 def resolve_reference(rec, input_file):
-    """reference 解析优先级：记录顶层 ref → metrics.reference(path/video) → input.file。"""
-    if isinstance(rec, dict):
-        top = rec.get("ref")
-        if isinstance(top, str):
-            p = resolve_file(top)
-            if p is not None:
-                return p, "record.ref"
-        metrics = rec.get("metrics")
-        if isinstance(metrics, dict):
-            meta = metrics.get("reference")
-            if isinstance(meta, dict):
-                for key in ("path", "video", "file"):
-                    p = resolve_file(meta.get(key))
-                    if p is not None:
-                        return p, f"metrics.reference.{key}"
-            elif isinstance(meta, str):
-                p = resolve_file(meta)
-                if p is not None:
-                    return p, "metrics.reference"
+    """Honor the first declared reference, even if its local file is missing."""
+    if not isinstance(rec, dict):
+        return input_file, "input.file"
+    top = rec.get("ref")
+    if isinstance(top, str) and top:
+        return resolve_file(top), "record.ref"
+    metrics = rec.get("metrics")
+    ref = metrics.get("reference") if isinstance(metrics, dict) else None
+    if isinstance(ref, dict):
+        for key in ("path", "video", "file"):
+            if isinstance(ref.get(key), str) and ref[key]:
+                return resolve_file(ref[key]), f"metrics.reference.{key}"
+    elif isinstance(ref, str) and ref:
+        return resolve_file(ref), "metrics.reference"
     return input_file, "input.file"
+
+
+def evidence_identity(rec, input_file, export_file, ref_file, ref_source):
+    paths = {"input": input_file, "export": export_file, "reference": ref_file}
+    digests = {role: (rec[role].get("sha256") if isinstance(rec.get(role), dict) else None)
+               for role in ("input", "export")}
+    # An explicitly recorded oracle digest must also match when only the
+    # implicit input-file path is available. Never silently discard it.
+    ref_digest = rec.get("ref_sha256")
+    meta = rec.get("metrics", {})
+    meta = meta.get("reference") if isinstance(meta, dict) else None
+    if not ref_digest and ref_source != "record.ref" and isinstance(meta, dict):
+        ref_digest = meta.get("sha256")
+    if not ref_digest and ref_file is not None:
+        # A reference identical to an explicitly identified input/export can
+        # use that role's digest. A separate oracle needs its own digest.
+        for role in ("input", "export"):
+            if paths[role] == ref_file and digests[role]:
+                ref_digest = digests[role]
+                break
+    digests["reference"] = ref_digest
+
+    files, actual = {}, {}
+    for role, path in paths.items():
+        expected = digests[role]
+        if path is None:
+            files[role] = "missing"
+        elif not isinstance(expected, str) or not HEX64.fullmatch(expected):
+            files[role] = "unknown"
+        else:
+            try:
+                if path not in actual:
+                    actual[path] = sha256_file(path)
+                files[role] = "original" if actual[path] == expected.lower() else "different"
+            except OSError:
+                files[role] = "unknown"
+    identity = next((state for state in ("missing", "different", "unknown")
+                     if state in files.values()), "original")
+    return {"identity": identity, "files": files}
 
 
 def call_analyzer(fn, export_path, input_path):
@@ -686,28 +758,24 @@ def scan_demo_records(rows, report, registry, fast):
         export_file = None
         input_file = None
         if isinstance(rec, dict):
-            export_file = resolve_file((rec.get("export") or {}).get("file"))
-            input_file = resolve_file((rec.get("input") or {}).get("file"))
+            if isinstance(rec.get("export"), dict):
+                export_file = resolve_file(rec["export"].get("file"))
+            if isinstance(rec.get("input"), dict):
+                input_file = resolve_file(rec["input"].get("file"))
         info["export_exists"] = export_file is not None
         ref_file, ref_source = resolve_reference(rec, input_file)
         info["reference"] = {
             "file": str(ref_file) if ref_file is not None else None,
             "source": ref_source,
         }
-        for label, fpath in (("export", export_file), ("input", input_file)):
-            if fpath is None or not isinstance(rec, dict):
-                continue
-            section = rec.get(label)
-            recorded = section.get("sha256") if isinstance(section, dict) else None
-            try:
-                actual = sha256_file(fpath)
-            except Exception as exc:
-                warns.append(f"无法计算 {label} sha256: {exc}")
-                continue
-            match = isinstance(recorded, str) and recorded.lower() == actual.lower()
-            info[f"sha256_{label}_matches"] = match
-            if not match:
-                warns.append(f"{label} 记录 sha256 与实际文件不一致（文件可能在记录后被替换）")
+        evidence = evidence_identity(rec if isinstance(rec, dict) else {},
+                                     input_file, export_file, ref_file, ref_source)
+        info["evidence"] = evidence
+        for label, identity in evidence["files"].items():
+            if identity in ("original", "different"):
+                info[f"sha256_{label}_matches"] = identity == "original"
+            if identity == "different":
+                warns.append(f"{label} 记录 sha256 与本地文件不一致，不能核实历史重算")
 
         kind = classify_demo_name(path.stem)
         trigger, trigger_src = trigger_of(rec) if isinstance(rec, dict) else (None, "n/a")
@@ -732,8 +800,9 @@ def scan_demo_records(rows, report, registry, fast):
             fn = registry.get(exp)
             if fn is None:
                 info["recompute"] = {"status": "SKIP", "reason": f"没有 experiment={exp!r} 的 analyzer"}
-            elif export_file is None:
-                info["recompute"] = {"status": "SKIP", "reason": "记录里的 export 文件不存在"}
+            elif evidence["identity"] == "missing":
+                missing = [key for key, state in evidence["files"].items() if state == "missing"]
+                info["recompute"] = {"status": "SKIP", "reason": "缺少仓库内文件: " + ", ".join(missing)}
             else:
                 fn_name = getattr(fn, "__name__", str(fn))
                 try:
@@ -741,12 +810,34 @@ def scan_demo_records(rows, report, registry, fast):
                     if not isinstance(fresh, dict):
                         raise RuntimeError(f"analyzer 返回 {type(fresh).__name__}，不是 dict")
                     metrics = rec.get("metrics") if isinstance(rec.get("metrics"), dict) else {}
+                    if evidence["identity"] == "original" and not errs:
+                        after = evidence_identity(rec, input_file, export_file, ref_file, ref_source)
+                        if after["identity"] != "original":
+                            info["evidence"] = after
+                            for role, state in after["files"].items():
+                                info[f"sha256_{role}_matches"] = (state == "original"
+                                                                 if state in ("original", "different") else None)
+                            raise RuntimeError("evidence changed while the analyzer was running; not verified")
                     compared, mism = compare_metrics(metrics, fresh)
                     if compared == 0:
                         info["recompute"] = {
                             "status": "SKIP", "reason": "没有可比的数值/bool 指标",
                             "analyzer": fn_name,
                         }
+                    elif evidence["identity"] != "original" or errs:
+                        status = "MISMATCH" if mism else "MATCH"
+                        local = {"status": status, "compared": compared,
+                                 "mismatch_count": len(mism), "mismatches": mism[:20]}
+                        info["recompute"] = {
+                            "status": "NOT_VERIFIED", "local_comparison": local,
+                            "analyzer": fn_name, "reference_source": ref_source,
+                        }
+                        # Local agreement/drift never changes the historical verdict.
+                        # Emit actual deltas even when the local gate is not enabled.
+                        add_row(rows, f"demo-local:{name}", "本地素材对照（非历史证据复现）",
+                                status + (": " + "; ".join(mism[:4]) if mism else ""),
+                                status="FAIL" if mism and report.get("fail_on_local_drift") else "INFO",
+                                detail=f"evidence={evidence['identity']}; compared={compared}")
                     elif mism:
                         print("MISMATCH " + name + ": " + "; ".join(mism[:6]))
                         add_row(
@@ -791,13 +882,18 @@ def main():
     ap.add_argument("--fast", action="store_true",
                     help="跳过 demo 重算与额外 analyzer 冒烟（核心真假断言与 schema 校验仍跑）")
     ap.add_argument("--keep", action="store_true", help="保留临时导出目录")
+    ap.add_argument("--fail-on-local-drift", action="store_true",
+                    help="also fail on metric drift in regenerated or unidentified local evidence")
     args = ap.parse_args()
+    if args.fast and args.fail_on_local_drift:
+        ap.error("--fail-on-local-drift requires full replay; omit --fast")
 
     report = {
         "schema": 1,
         "kind": "verify_report",
         "generated_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "fast_mode": bool(args.fast),
+        "fail_on_local_drift": bool(args.fail_on_local_drift),
         "environment": {},
         "assets": {},
         "assertions": [],
