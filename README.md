@@ -29,7 +29,7 @@ Reproducible video export verification: detect duplicate frames, measure effecti
 | # | 实验 | 测什么 | 实测读数（demo） | 入口 |
 |---|---|---|---|---|
 | 1 | 伪 4K | 是否保留 >1080p Nyquist 的原始高频细节 | 真导出 `hi_deficit 0.0 dB`（false）；1080p→4K 上采样 `−15.17 dB`（true） | `analyze.py pseudo4k F --ref R` · [01](specs/01-pseudo-4k.md) |
-| 2 | 帧率 60fps | 是否靠重复帧凑帧率 | 真 60fps `repeat 0.0084 / 59.5`；30fps 补 60 `0.5126 / 29.5`（三条 signals 全翻） | `analyze.py fps F` · [02](specs/02-fps.md) |
+| 2 | 帧率 60fps | 是否靠重复帧凑帧率 | 合成对照：真 60fps 重复 `0/119`、有效 `60fps`；30fps 补 60 重复 `60/119`、有效 `30fps`（存档报告为旧口径，见规格） | `analyze.py fps F` · [02](specs/02-fps.md) |
 | 3 | 色彩偏移 | 导出前后 ΔE2000、范围/原色 | 真 `0.0`；gamma 偏移 `3.408`（max `5.148`） | `analyze.py color F --ref R` · [03](specs/03-color.md) |
 | 4 | HDR | 位深/传递/原色/矩阵、ST2086、MaxCLL、高光裁切 | 真 0 条；SDR 8-bit 直切 10 条；仅去元数据 2 条；错标签 8 条 | `analyze_hdr.py F --ref R` · [04](specs/04-hdr.md) |
 | 5 | 音频 | 重采样/高频滚降/削波/声道交换 | 真 0 条；重采样 `hf −15.5 dB, bw −1453 Hz`；削波 `clip_ratio 0.184`；swap `cross 1.0` | `analyze_audio.py F --ref R` · [05](specs/05-audio.md) |

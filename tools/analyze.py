@@ -264,6 +264,9 @@ def analyze_fps(path) -> dict:
     for i in range(1, n):
         if tokens[i] != tokens[i - 1]:
             changes += 1
+    # The first frame starts a content run but does not form an adjacent pair.
+    pairs = max(n - 1, 0)
+    content_frames = 1 + changes if n else 0
     uniq = sorted(set(t for t in tokens if t is not None))
     seq_break = [i for i in range(1, n) if tokens[i] is not None and tokens[i - 1] is not None
                  and tokens[i] <= tokens[i - 1]]
@@ -276,8 +279,8 @@ def analyze_fps(path) -> dict:
         "unique_tokens": len(uniq),
         "token_range": [uniq[0], uniq[-1]] if uniq else None,
         "frames_with_changed_token": changes,
-        "repeat_token_ratio": round((n - changes) / max(n - 1, 1), 4),
-        "effective_content_fps": round(changes / dur, 2) if dur else None,
+        "repeat_token_ratio": round((pairs - changes) / pairs, 4) if pairs else 0.0,
+        "effective_content_fps": round(content_frames / dur, 2) if dur else None,
         "pixel_duplicate_ratio": round(len(dup_pixel) / max(len(diffs), 1), 4),
         "adjacent_mean_abs_diff_min": round(min(diffs), 3) if diffs else None,
         "non_monotonic_token_steps": len(seq_break),
