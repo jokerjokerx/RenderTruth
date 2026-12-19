@@ -11,6 +11,7 @@ everything else is discovered from the file names.
 from __future__ import annotations
 
 import importlib
+import inspect
 import sys
 from pathlib import Path
 
@@ -39,7 +40,44 @@ def generator_experiments() -> list[str]:
 
 
 def load_analyzer(exp: str):
-    """Return the analyze_<exp> callable for a non-builtin experiment."""
+    """Return the analyzer for a built-in or dynamically discovered experiment."""
+    if exp in BUILTIN:
+        return getattr(importlib.import_module("analyze"), f"analyze_{exp}")
     sys.path.insert(0, str(TOOLS))
     mod = importlib.import_module(f"analyze_{exp}")
     return getattr(mod, f"analyze_{exp}")
+
+
+class AnalyzerReferenceError(ValueError):
+    """The requested reference cannot be passed to this analyzer."""
+
+
+def invoke_analyzer(fn, path, reference=None, *, explicit_reference=False, legacy_aliases=False):
+    """Bind the documented ref argument before one invocation; never retry an analyzer error."""
+    signature = inspect.signature(fn)
+    parameters = list(signature.parameters.values())[1:]
+    reference_param = next((p for p in parameters if p.name == "ref" and
+                            p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)), None)
+    if reference_param is None and legacy_aliases:
+        # The archive verifier historically supports named reference aliases.
+        aliases = ("ref", "source", "oracle", "input", "original")
+        reference_param = next((p for p in parameters if p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)
+                                and any(token in p.name.lower() for token in aliases)), None)
+    accepts_kwargs = any(p.kind == p.VAR_KEYWORD for p in parameters)
+    args, kwargs = [path], {}
+    if reference_param is not None and (reference is not None or explicit_reference):
+        if reference_param.kind == reference_param.POSITIONAL_ONLY:
+            for param in parameters[:parameters.index(reference_param)]:
+                if param.default is param.empty:
+                    raise AnalyzerReferenceError(f"cannot pass --ref without parameter {param.name}")
+                args.append(param.default)
+            args.append(reference)
+        else:
+            kwargs[reference_param.name] = reference
+    elif accepts_kwargs and (reference is not None or explicit_reference):
+        kwargs["ref"] = reference
+    elif explicit_reference:
+        name = getattr(fn, "__name__", type(fn).__name__)
+        raise AnalyzerReferenceError(f"{name} does not accept --ref; omit it for this experiment")
+    signature.bind(*args, **kwargs)
+    return fn(*args, **kwargs)

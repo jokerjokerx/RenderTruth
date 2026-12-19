@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rtcommon import RESULTS, sha256_file
-from plugins import analyzer_experiments, load_analyzer
+from plugins import analyzer_experiments, invoke_analyzer, load_analyzer
 
 
 def gpu_string() -> str:
@@ -84,7 +84,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         capture(a)
-    except (ValueError, OSError) as error:
+    except (TypeError, ValueError, OSError) as error:
         ap.exit(2, f"record.py: {error}\n")
 
 
@@ -96,20 +96,10 @@ def capture(a):
     if a.out and Path(a.out).exists():
         raise ValueError(f"--out already exists; choose a new record path: {a.out}")
 
-    from analyze import analyze_color, analyze_fps, analyze_pseudo4k, probe_summary
-    exp = a.export
-    if a.experiment == "pseudo4k":
-        metrics = analyze_pseudo4k(exp, a.ref or a.input)
-    elif a.experiment == "fps":
-        metrics = analyze_fps(exp)
-    elif a.experiment == "color":
-        metrics = analyze_color(exp, a.ref or a.input)
-    else:
-        fn = load_analyzer(a.experiment)
-        try:
-            metrics = fn(exp, ref=a.ref or a.input)
-        except TypeError:
-            metrics = fn(exp)
+    from analyze import probe_summary
+    fn = load_analyzer(a.experiment)
+    metrics = invoke_analyzer(fn, a.export, a.ref if a.ref is not None else a.input,
+                              explicit_reference=a.ref is not None)
 
     now = datetime.datetime.now().astimezone()
     # Parallel captures may finish at the same clock tick, even with different exports.
