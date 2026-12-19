@@ -29,6 +29,18 @@ python tools/analyze.py fps EXPORT.mp4
 - `pixel_duplicate_ratio`（相邻帧平均绝对差 < 1 的比例，交叉验证）；
 - `missing_tokens`（0..119 中没出现过的帧号）、`non_monotonic_token_steps`（帧号回退/不增的步数）。
 
+## 定位重复发生在哪几帧
+
+查看 `repeat_token_runs`。例如导出的帧号依次为 `10,11,11,11,12`，结果是：
+
+```json
+[{"token": 11, "start_frame": 1, "end_frame": 3, "repeat_pairs": 2}]
+```
+
+这里的 1 到 3 是导出视频**解码顺序**的帧索引，从 0 开始、包含两端，不是素材自带的帧号。索引 1 是这段的第一张画面，索引 2、3 各与前一帧的 token 相同，所以有 2 对重复。相同 token 中途消失又出现会分两段；没有相邻重复时返回 `[]`。无法读取的 token 不构成区间。旧报告缺少此字段表示未测，而非零次重复。版本比较保留对整体重复率的门槛，但不把定位坐标移动本身算作回归。
+
+分析器保留视频帧的原始次序，不按标称帧率补帧；不输出起止秒数，尤其不要用变帧率视频的标称 fps 换算时间。该指标只适用于带有本实验帧号方块的素材；普通视频里的静止画面不是导出器出错的证据。需在普通视频中按画面变化定位冻结片段，可参考 [FFmpeg freezedetect](https://ffmpeg.org/ffmpeg-filters.html#freezedetect)，它测量的并不是 token 重复。
+
 ## 判定
 
 | 输出 token 序列 | 意义 |
@@ -50,7 +62,7 @@ FFmpeg 合成对照（2 秒，120 帧）：原生 60fps 有 0/119 对重复，`r
 | `content_fps_below_90pct_of_nominal` | `effective_content_fps < 0.9 × 标称 fps` | false | true |
 | `non_monotonic_token_steps` | `non_monotonic_token_steps > 0` | false | true |
 
-注意：把 30fps 源导出为 60fps 出现重复帧是合理的（源本身只有 30fps）。本测试的源是原生 60fps，因此出现重复就只能归因于软件自身的重采样/丢帧。
+注意：把 30fps 源导出为 60fps 出现重复帧是合理的（源本身只有 30fps）。本测试用可核验的原生 60fps 帧号素材；发现重复时，先检查源文件、时间线设置和帧号是否可读，再判断原因。
 
 ## 已知陷阱
 
