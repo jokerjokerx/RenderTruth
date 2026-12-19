@@ -100,7 +100,7 @@ python tools/verify_all.py
 python tools/build_site.py
 ```
 
-模拟一次实测并落盘（在编辑器里导出后执行）：
+记录自己实际导出的文件（以下仅为命令示例，软件版本、参数和文件名应换成本次真实值）：
 
 ```powershell
 python tools/record.py --experiment color --app "CapCut" --version "6.0" `
@@ -110,6 +110,10 @@ python tools/record.py --experiment color --app "CapCut" --version "6.0" `
 ```
 
 生成的记录：`schema=1`、`id`、`captured_at`、`experiment`、`app{name,version,export_params}`、`machine`、`input{file,sha256}`、`ref`/`ref_sha256`、`export{file,sha256,probe}`、`metrics`、`notes`。
+
+跨版本复测时，给同一条记录命令加 `--expect-input-sha256 <上次记录的 input.sha256>`。例如 PowerShell 可用 `$sha = (Get-Content -Raw .\baseline.json | ConvertFrom-Json).input.sha256`，再传 `--expect-input-sha256 $sha`。工具在分析前和写记录前各读一次源素材；摘要不符或文件在采集中发生变化，退出 2，不写记录。输出路径从旧版的同名覆盖改为只新建：批处理请为每次采集使用不同的文件名，不会覆盖已有记录或媒体。
+
+只比较**源文件的字节**：不要填 `export.sha256`，也不要把哈希吻合当作导出自某个编辑器的证明。请另行保留应用版本、真实导出设置与导出原件；重新生成的合成素材字节也可能随编码环境而不同。
 
 ### 记录约定
 
