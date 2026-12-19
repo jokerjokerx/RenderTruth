@@ -3,7 +3,7 @@
 
 Usage:
   python tools/regress.py --old OLD_DIR_OR_FILE --new NEW_DIR_OR_FILE \
-      [--thresholds thresholds.json] [--out report.json] [--json-only]
+      [--thresholds thresholds.json] [--min-pairs N] [--out report.json] [--json-only]
 
 Reads every record JSON (schema=1) under OLD/NEW, pairs records by
 (experiment, app.name, input identity, normalized export filename), then
@@ -14,7 +14,9 @@ Verdict:
   * numeric |delta| over threshold          => suspected regression (kind=numeric)
   * metric present on only one side         => info (never a regression)
   * missing pair                            => unpaired (never a regression)
-  * no regression                           => exit 0, else exit 1
+  * any regression                          => exit 1 (even below --min-pairs)
+  * no regression, fewer than --min-pairs N => exit 3 (insufficient evidence)
+  * otherwise                               => exit 0
   * unusable input / bad thresholds file    => exit 2
 
 Thresholds JSON (all keys optional):
@@ -622,6 +624,9 @@ def print_table(report):
         "  pairs: %d  unpaired: %d  regressions: %d  verdict: %s"
         % (s["paired"], s["unpaired"], s["regressions"], s["verdict"].upper())
     )
+    if s.get("min_pairs", 0) > s["paired"]:
+        lines.append("  Coverage: %d of %d required pairs; check unpaired records, source hashes,"
+                     " and export filenames." % (s["paired"], s["min_pairs"]))
     thr_file = report["thresholds"]["file"]
     lines.append("  thresholds: %s" % (thr_file if thr_file else "built-in defaults only (no file)"))
     lines.append("")
@@ -672,6 +677,8 @@ def print_table(report):
                     r["path"], fnum(r["old"]), fnum(r["new"]), fnum(r["delta"]),
                     frel(r["rel"]), rule_text(r["threshold"])))
         lines.append("  * numeric = suspected regression against threshold")
+    elif s["verdict"] == "insufficient_pairs":
+        lines.append("Insufficient paired records for a passing verdict.")
     else:
         lines.append("No regression detected.")
 
@@ -744,9 +751,14 @@ def main(argv=None):
     ap.add_argument("--old", required=True, help="old record directory or single JSON file")
     ap.add_argument("--new", required=True, help="new record directory or single JSON file")
     ap.add_argument("--thresholds", default=None, help="threshold JSON (see module docstring)")
+    ap.add_argument("--min-pairs", type=int, default=0, metavar="N",
+                    help="require at least N paired records to pass (default: 0); "
+                         "exit 3 if too few and no regression was found")
     ap.add_argument("--out", default=None, help="write the JSON report to this path")
     ap.add_argument("--json-only", action="store_true", help="print JSON to stdout instead of the table")
     args = ap.parse_args(argv)
+    if args.min_pairs < 0:
+        ap.error("--min-pairs must be >= 0")
 
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -779,6 +791,12 @@ def main(argv=None):
         print("regress.py: error: %s" % exc, file=sys.stderr)
         return 2
 
+    summary = report["summary"]
+    if args.min_pairs:
+        summary["min_pairs"] = args.min_pairs
+        if not summary["regressions"] and summary["paired"] < args.min_pairs:
+            summary["verdict"] = "insufficient_pairs"
+
     if args.out:
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -789,7 +807,7 @@ def main(argv=None):
     else:
         print(print_table(report))
 
-    return 1 if report["summary"]["regressions"] else 0
+    return {"ok": 0, "regression": 1, "insufficient_pairs": 3}[summary["verdict"]]
 
 
 if __name__ == "__main__":

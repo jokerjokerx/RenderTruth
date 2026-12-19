@@ -68,7 +68,7 @@ RenderTruth/
     exp_multigen.py     # 多次重编码链
     exp_hwenc.py        # 硬件编码对比
     gen_subs.py analyze_subs.py
-    regress.py          # 新旧版本记录 diff（exit 0/1/2）
+    regress.py          # 新旧版本记录 diff（exit 0/1/2/3）
     verify_all.py       # 端到端验证
     build_site.py       # 静态报告站
   assets/                 # 生成素材（体积大，.gitignore 排除；脚本可重建）
@@ -105,7 +105,7 @@ python tools/record.py --experiment color --app "CapCut" --version "6.0" `
 - `verify_all.py` 的 reference 解析优先级：记录顶层 `ref` → `metrics.reference`（path/video/file）→ `input.file`。
 - 信号极性：`all_clear` / `actual_bitrate_within_10pct` / `vmaf_ge_90` / `psnr_avg_ge_35db` 为"好= true"；其余触发型信号 true=异常。
 - 新增实验：`tools/gen_<exp>.py`（素材）、`tools/analyze_<exp>.py`（`analyze_<exp>(path, ref=None)` -> dict，含 `signals`/`probe`）、可选 `tools/exp_<exp>.py`（自定义驱动）；`record.py`、`verify_all.py`、`build_site.py` 自动发现。
-- 版本对比：`python tools/regress.py --old results/v1 --new results/v2 --out regression.json`；旧版/新版记录必须同 `input.sha256` 且 `export` basename 稳定（exit 1=回归，2=输入/配置错误）。
+- 版本对比：`python tools/regress.py --old results/v1 --new results/v2 --out regression.json`；旧版/新版记录必须同 `input.sha256` 且 `export` basename 稳定（exit 1=回归，2=输入/配置错误）。CI 可加 `--min-pairs 1`：没有任何记录配对时返回 3（证据不足），不再把“没比上”当成通过；可把 1 调成预期的最少组数。
 
 ## 判定原则
 

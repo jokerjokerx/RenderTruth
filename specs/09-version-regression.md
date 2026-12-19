@@ -84,9 +84,10 @@ python tools/regress.py --old docs/regression-demo/fixtures/fixture1_signal_flip
 
 全局：
 
-- `summary` 字段：`old_valid_records`、`new_valid_records`、`paired`、`unpaired`、`pairs_with_regression`、`regressions`、`signal_regressions`、`numeric_regressions`、`verdict`（`"regression"` / `"ok"`）。
+- `summary` 字段：`old_valid_records`、`new_valid_records`、`paired`、`unpaired`、`pairs_with_regression`、`regressions`、`signal_regressions`、`numeric_regressions`、`verdict`（`"regression"` / `"ok"` / `"insufficient_pairs"`）。
 - JSON 报告顶层：`schema`、`tool`、`generated_at`、`old`、`new`、`thresholds`、`summary`、`pairs[]`、`unpaired[]`、`regressions[]`（扁平的回归条目，含 experiment/app/old_version/new_version）、`duplicates[]`、`info.skipped_files`。
-- 只有 regression 才让退出码变 1；`unpaired`、`duplicates`、`skipped_files` 都不触发。
+- 只有 regression 才让退出码变 1；默认不因配对数量阻断 CI。
+- 可选 `--min-pairs N`（非负整数，默认 0）：按实际配对的组数计数，不是文件数，也不代表每组的每项指标都有测量。N > 0 时报告新增 `summary.min_pairs`。若 `summary.paired < N` 且没有发现回归，返回 3、`verdict="insufficient_pairs"`，仍会打印完整报告和写入 `--out`。若已发现回归，则优先返回 1，不被样本不足掩盖。
 
 ## 陷阱
 
@@ -109,6 +110,7 @@ python tools/regress.py --old docs/regression-demo/fixtures/fixture1_signal_flip
 | 0 | 无回归（`verdict=ok`；仍可能有 unpaired / skipped） | 通过 |
 | 1 | 至少发现一条回归（signal 从好变坏或 numeric 越阈） | 失败 / 阻断合并，展示 JSON 与表格 |
 | 2 | 输入或配置错误（路径不存在、无可用 schema=1 记录、阈值文件非法） | 失败，但标记为基础设施错误而非画质回归 |
+| 3 | 未发现回归，但实际配对少于 `--min-pairs N` | 证据不足；先核对未配对记录的输入素材哈希和导出文件名 |
 
 `--out FILE` 写出完整 JSON；`--json-only` 只把 JSON 打到 stdout（便于管道）。默认 stdout 是可读表格。
 
@@ -121,7 +123,8 @@ GitHub Actions 示例：
     python tools/regress.py `
       --old results/old `
       --new results/new `
-      --thresholds specs/thresholds.json `
+      --min-pairs 1 `
+      --thresholds docs/regression-demo/thresholds.json `
       --out regression.json
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 ```
@@ -129,10 +132,11 @@ GitHub Actions 示例：
 PowerShell 本地区分回归与错误：
 
 ```powershell
-python tools/regress.py --old results/old --new results/new --thresholds specs/thresholds.json --out regression.json
+python tools/regress.py --old results/old --new results/new --min-pairs 1 --thresholds docs/regression-demo/thresholds.json --out regression.json
 $code = $LASTEXITCODE
 if ($code -eq 1) { Write-Output "REGRESSION"; exit 1 }
+if ($code -eq 3) { Write-Output "INSUFFICIENT PAIRS"; exit 3 }
 if ($code -ne 0) { Write-Output "REGRESS ERROR"; exit $code }
 ```
 
-建议把 `regression.json` 作为 CI artifact 上传；失败时先看 `summary.regressions`（为 0 则可能是 exit 2 的基础设施问题）。
+建议把 `regression.json` 作为 CI artifact 上传；先看退出码：1 时检查 `regressions`，3 时检查 `summary.paired` 和 `unpaired`。退出码 2 时请看 stderr，此时不一定生成报告。
