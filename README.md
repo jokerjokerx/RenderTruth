@@ -5,6 +5,7 @@
 Reproducible video export verification: detect duplicate frames, measure effective FPS, and check for upscaled 4K, HDR metadata and clipping, and color shifts.
 
 > **当前结果范围：** 仓库中的 Demo 均由 FFmpeg 模拟，用于验证检测方法，不是剪映（CapCut）、Premiere Pro 或达芬奇（DaVinci Resolve）的实测结果。
+> 另见 [Blender 4.3.2 视频序列编辑器的后台导出对照](docs/experiments/blender-vse-fps.md)：两段合成输入经实际编辑器导出，不是剪映实测，也没有混入 Demo 数据。
 
 **视频编辑器渲染真实性实验室。** 研究对象不是软件宣传的参数，而是导出文件的像素（和样本）里实际发生了什么。
 
