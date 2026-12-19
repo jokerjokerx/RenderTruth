@@ -18,6 +18,8 @@
 
 - 有效标记帧率优先用视频流时长，不把尾部音频计进去；`fps_timing` 明示使用的视频流、容器退回或未知状态。README 在入口说明：只用带本项目帧号的素材，不拿普通口播判重帧或真假。（[#23](https://github.com/jokerjokerx/RenderTruth/pull/23)、[#25](https://github.com/jokerjokerx/RenderTruth/pull/25)）
 
+- [Kdenlive 后台导出观察](docs/experiments/kdenlive-fps-timing.md) 用两种音轨预设独立复跑同一批合成帧号素材：视频流均为 2.000 秒，带静音 AAC 的容器为 2.005 秒；公开测量摘录，不提供工程或媒体，不计入历史演示。
+
 ### 采集与复核
 
 - `record.py --expect-input-sha256` 可按上一次的输入摘要确认素材。每次采集生成独立编号，同一时刻可保存多条；默认文件名保留可读中文，JSON 里的软件名不改。`--out` 拒绝覆盖已有文件。[实测投稿表单](https://github.com/jokerjokerx/RenderTruth/issues/new?template=editor-measurement.yml) 列出软件版本、实际设置、读数和复现步骤。（[#12](https://github.com/jokerjokerx/RenderTruth/pull/12)、[#15](https://github.com/jokerjokerx/RenderTruth/pull/15)、[#18](https://github.com/jokerjokerx/RenderTruth/pull/18)）
