@@ -13,7 +13,7 @@
   4. 其它实验：若发现 tools/analyze_<exp>.py 等 analyzer，自动 import 并冒烟；
      若 demo 记录所指 export 文件仍在，重算 metrics 与记录对比（容差），
      不一致打印 MISMATCH 并判 FAIL。读不懂的实验不做真/假断言。
-  5. 结果写 results/demo/verify_report.json。
+  5. 每次在 verification-reports/ 写一份新报告；不覆盖已归档的 demo 快照。
 
 用法（仓库根目录）：
     python tools/verify_all.py            # 全量
@@ -112,10 +112,16 @@ def print_table(rows):
 
 
 def write_report(report):
-    out = RESULTS / "demo" / "verify_report.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    return out
+    # Historical demo evidence and previous local runs are read-only inputs.
+    dest = ROOT / "verification-reports"
+    dest.mkdir(exist_ok=True)
+    prefix = datetime.datetime.now(datetime.timezone.utc).strftime("verify-%Y%m%dT%H%M%SZ-")
+    payload = json.dumps(report, ensure_ascii=False, indent=2)
+    # Exclusive creation also separates simultaneous runs within one second.
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=dest,
+                                     prefix=prefix, suffix=".json", delete=False) as output:
+        output.write(payload)
+    return Path(output.name)
 
 
 def finish(report, rows):
