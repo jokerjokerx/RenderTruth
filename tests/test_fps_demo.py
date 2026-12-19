@@ -1,5 +1,6 @@
 """Public CLI checks for the offline, self-contained FPS quick start."""
 import importlib.util
+import json
 import os
 from pathlib import Path
 import shutil
@@ -60,3 +61,36 @@ class FpsDemo(unittest.TestCase):
             paths = list((Path(tmp) / "clips").iterdir())
             self.assertEqual({p.name for p in paths}, {"native-60.mp4", "duplicated-30-to-60.mp4"})
             self.assertTrue(all(p.stat().st_size > 0 for p in paths))
+
+    @unittest.skipUnless(HAVE_MEDIA_TOOLS, "requires ffmpeg, ffprobe and numpy")
+    def test_chinese_paths_and_redirected_output_survive_legacy_encoding(self):
+        # Reproduce a Windows non-UTF-8 console code page on either CI platform.
+        # Files and child command arguments stay native Unicode.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "中文 工作目录"
+            tools = root / "tools"
+            shutil.copytree(CLI.parent, tools, ignore=shutil.ignore_patterns("__pycache__"))
+            env = dict(os.environ, PYTHONIOENCODING="cp1252")
+            clips = root / "合成 素材"
+            demo = subprocess.run([sys.executable, str(tools / "fps_demo.py"),
+                                   "--out-dir", str(clips)], cwd=root, env=env,
+                                  capture_output=True, timeout=60)
+            self.assertEqual(demo.returncode, 0, demo.stderr.decode(errors="replace"))
+            self.assertIn(str(clips.resolve()), demo.stdout.decode("utf-8"))
+            native = clips / "原生 视频.mp4"
+            doubled = clips / "补帧 视频.mp4"
+            (clips / "native-60.mp4").rename(native)
+            (clips / "duplicated-30-to-60.mp4").rename(doubled)
+            capture = subprocess.run([sys.executable, str(tools / "record.py"),
+                                      "--experiment", "fps", "--app", "合成 对照",
+                                      "--version", "synthetic", "--machine", "test",
+                                      "--input", str(native), "--export", str(doubled)],
+                                     cwd=root, env=env, capture_output=True, timeout=60)
+            self.assertEqual(capture.returncode, 0, capture.stderr.decode(errors="replace"))
+            out = Path(json.loads(capture.stdout.decode("utf-8"))["written"])
+            self.assertEqual(out.parent, root / "results" / "fps")
+            self.assertIn("合成-对照", out.name)
+            saved = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(saved["input"]["file"], str(native))
+            self.assertEqual(saved["export"]["file"], str(doubled))
+            self.assertEqual(saved["metrics"]["effective_content_fps"], 30)

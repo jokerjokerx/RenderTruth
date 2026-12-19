@@ -1,4 +1,4 @@
-"""CI's Ubuntu media baseline: run discovery once and require real FFmpeg controls."""
+"""CI's media baseline: run discovery once and require real FFmpeg controls."""
 import sys
 import unittest
 

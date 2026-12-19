@@ -50,3 +50,51 @@ jobs:
         run: /usr/bin/python3 -m compileall -q tools tests .github/scripts
       - name: Run all checks, including the FFmpeg controls (no skips)
         run: /usr/bin/python3 .github/scripts/run_media_checks.py
+
+  test-windows:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install and verify media dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --only-binary=:all: numpy scipy
+          if ($LASTEXITCODE -ne 0) { throw 'Media Python dependencies are required.' }
+          python -c 'import sys, numpy, scipy; print(f"Python {sys.version}; NumPy {numpy.__version__}; SciPy {scipy.__version__}")'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not import NumPy and SciPy.' }
+
+          # The ffmpeg.org download page lists Gyan's third-party Windows builds.
+          # This published release archive must match its recorded SHA-256 before extraction.
+          $archive = Join-Path $env:RUNNER_TEMP 'ffmpeg-9.1-essentials_build.7z'
+          $unpack = Join-Path $env:RUNNER_TEMP 'rendertruth-ffmpeg'
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.7z' -OutFile $archive
+          $sha = (Get-FileHash -Path $archive -Algorithm SHA256).Hash
+          if ($sha -ne '835b9a733445ba7a56a37a26cf7bde84e2f3ce7da2a8ec984276bb2abb1b922c') {
+            throw "FFmpeg archive SHA-256 mismatch: $sha"
+          }
+          Write-Host "FFmpeg archive SHA-256 verified: $sha"
+          & "${env:ProgramFiles}\7-Zip\7z.exe" x $archive "-o$unpack" -y
+          if ($LASTEXITCODE -ne 0) { throw 'Could not extract FFmpeg.' }
+          $ffmpeg = (Get-ChildItem -Path $unpack -Recurse -File -Filter ffmpeg.exe | Select-Object -First 1).FullName
+          if (-not $ffmpeg) { throw 'FFmpeg was not present in the archive.' }
+          $ffprobe = Join-Path (Split-Path $ffmpeg) 'ffprobe.exe'
+          & $ffmpeg -version | Select-Object -First 1
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to run FFmpeg.' }
+          & $ffprobe -version | Select-Object -First 1
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to run ffprobe.' }
+          $encoders = & $ffmpeg -hide_banner -encoders
+          if ($LASTEXITCODE -ne 0 -or -not ($encoders -match '^\s+[A-Z.]+\s+libx264\s')) {
+            throw 'FFmpeg must include libx264 to run the synthetic controls.'
+          }
+          "RT_FFMPEG=$ffmpeg", "RT_FFPROBE=$ffprobe" | Add-Content -Path $env:GITHUB_ENV -Encoding utf8
+      - name: Check Python syntax
+        run: python -m compileall -q tools tests .github/scripts
+      - name: Run all checks, including the FFmpeg controls (no skips)
+        run: python .github/scripts/run_media_checks.py

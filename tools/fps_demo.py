@@ -47,6 +47,9 @@ def run_demo(directory, ffmpeg):
 
 
 def main(argv=None):
+    # A redirected Windows stream can otherwise use a legacy code page.
+    if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out-dir", type=Path, metavar="NEW_DIR",
                         help="keep both clips in a new directory; existing paths are not reused")
