@@ -51,7 +51,7 @@ except Exception:
     pass
 
 from plugins import invoke_analyzer  # noqa: E402
-from rtcommon import ASSETS, RESULTS, exe, sha256_file  # noqa: E402
+from rtcommon import ASSETS, RESULTS, exe, nonfinite_json_path, require_finite_measurement, sha256_file  # noqa: E402
 
 try:
     import analyze as A  # noqa: E402
@@ -438,6 +438,9 @@ def validate_record(rec):
         if not isinstance(metrics, dict):
             errs.append("metrics 应为对象")
         else:
+            invalid_metric = nonfinite_json_path(metrics)
+            if invalid_metric:
+                errs.append(f"non-finite measurement at {invalid_metric}")
             if "signals" in metrics:
                 sig = metrics["signals"]
                 if not isinstance(sig, dict):
@@ -473,6 +476,9 @@ def trigger_of(rec):
     metrics = rec.get("metrics")
     if not isinstance(metrics, dict):
         return None, "metrics 非对象"
+    invalid = nonfinite_json_path(metrics)
+    if invalid:
+        return None, f"non-finite measurement at {invalid}"
     sig = metrics.get("signals")
     if isinstance(sig, dict) and sig and all(isinstance(v, bool) for v in sig.values()):
         positive_keys = {
@@ -512,6 +518,8 @@ def resolve_file(value):
 
 def compare_metrics(recorded, fresh):
     """递归比较记录 metrics 与重算 metrics 的数值/bool 叶子；返回 (比较数, mismatch 描述列表)。"""
+    require_finite_measurement(recorded)
+    require_finite_measurement(fresh)
     compared = 0
     mismatches = []
 
@@ -763,13 +771,16 @@ def scan_demo_records(rows, report, registry, fast):
             )
         elif kind is not None:
             consistency["pass"] = None
-            consistency["skip_reason"] = "没有 signals 也没有可推导的判定规则"
+            consistency["skip_reason"] = trigger_src
         info["consistency"] = consistency
 
         if not fast and isinstance(rec, dict):
             exp = rec.get("experiment")
             fn = registry.get(exp)
-            if fn is None:
+            invalid_metric = nonfinite_json_path(rec.get("metrics"))
+            if invalid_metric:
+                info["recompute"] = {"status": "SKIP", "reason": f"non-finite measurement at {invalid_metric}"}
+            elif fn is None:
                 info["recompute"] = {"status": "SKIP", "reason": f"没有 experiment={exp!r} 的 analyzer"}
             elif evidence["identity"] == "missing":
                 missing = [key for key, state in evidence["files"].items() if state == "missing"]

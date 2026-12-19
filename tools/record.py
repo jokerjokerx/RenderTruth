@@ -22,7 +22,7 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rtcommon import RESULTS, sha256_file
+from rtcommon import RESULTS, require_finite_measurement, sha256_file
 from plugins import analyzer_experiments, invoke_analyzer, load_analyzer
 
 
@@ -100,6 +100,7 @@ def capture(a):
     fn = load_analyzer(a.experiment)
     metrics = invoke_analyzer(fn, a.export, a.ref if a.ref is not None else a.input,
                               explicit_reference=a.ref is not None)
+    require_finite_measurement(metrics)
 
     now = datetime.datetime.now().astimezone()
     # Parallel captures may finish at the same clock tick, even with different exports.
@@ -126,7 +127,7 @@ def capture(a):
         "notes": a.notes,
     }
     out = Path(a.out) if a.out else (RESULTS / a.experiment / (rid + ".json"))
-    payload = json.dumps(rec, ensure_ascii=False, indent=2)
+    payload = json.dumps(rec, ensure_ascii=False, indent=2, allow_nan=False)
     out.parent.mkdir(parents=True, exist_ok=True)
     if digest is not None:
         try:

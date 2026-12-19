@@ -120,7 +120,7 @@ JSON 解析失败仍 FAIL。
   否则重算只能退回 `input.file`，可能产生 MISMATCH。
 - 每条记录的 `evidence.files` 分别标注 input/export/reference 的 `original`（SHA 相符）、`different`、`unknown`（无有效摘要或读不到）、`missing`。独立参考没有摘要时不推定已核实；若它就是具有已记录摘要的输入/导出文件，可以使用对应文件的摘要。
 - 只有 schema 有效、三份证据身份均可核实，且可比字段符合原容差，才记为历史 `recompute.status=PASS`。同一批原字节发生数值漂移则 FAIL。这里核对的是可比指标，不认证软件来源或字体、驱动等外部环境。
-- 对本机重新生成或未核实的字节仍按**相同容差**作本地比较：历史结果为 `NOT_VERIFIED`，另列 `local_comparison.status=MATCH/MISMATCH`、差异总数及最多 20 项样例。本地 MATCH 不计为历史通过；默认明确列出 MISMATCH 的 INFO 行与差值，不把不同文件的漂移当作历史失败。需要沿用以前“所有可比漂移均阻断”的保守门槛时，加 `--fail-on-local-drift`，本地 MISMATCH 即令命令退出 1。缺文件、无 analyzer 或无法计算时记 SKIP 原因，不凭空得出比较结果。
+- 对本机重新生成或未核实的字节仍按**相同容差**作本地比较：历史结果为 `NOT_VERIFIED`，另列 `local_comparison.status=MATCH/MISMATCH`、差异总数及最多 20 项样例。本地 MATCH 不计为历史通过；默认明确列出 MISMATCH 的 INFO 行与差值，不把不同文件的漂移当作历史失败。需要沿用以前“所有可比漂移均阻断”的保守门槛时，加 `--fail-on-local-drift`，本地 MISMATCH 即令命令退出 1。缺文件、无 analyzer 或无法计算时记 SKIP 原因，不凭空得出比较结果。非有限读数（NaN、±Infinity）不计为吻合：原记录异常会报告校验错误，重算产生异常会显示无法比较；不会因此重写旧文件。
 - 终端与报告的 `replay_coverage` 按实际记录数单列历史通过/差异、本地相符/差异及未经比较数；`--fast` 刻意不重算。总断言 PASS 不代表整库历史结果已复现。
 
 ### 4. 其它实验 analyzer 冒烟（默认模式）
