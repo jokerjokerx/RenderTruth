@@ -43,12 +43,13 @@ python tools/build_site.py --results results --out site
   - 实验名（复选，组内 OR）
   - 软件名（复选，组内 OR）
   - 版本（复选，组内 OR）
-  - 信号：`全部` / `触发 FAIL` / `未触发 PASS` / `未判定`（单选）
+  - 信号：`全部` / `有判据未通过（FAIL）` / `已测判据通过（PASS）` / `未判定`（单选）
   - 搜索框：多关键词空格分隔，AND 匹配；匹配范围含 id、实验、软件名/版本、导出参数、备注、全部 metrics 与 signals 的 JSON 文本
 - **排序**：时间新→旧（默认，缺失时间的记录排在最后）、时间旧→新、实验名、软件名。
 - **每行展开**：右侧按钮「展开」显示完整 `metrics` JSON（`<pre>` 原样格式化）、信号明细（名称/取值/触发状态）、备注与跳过原因。
 - **实验页**：`experiment-pseudo4k.html` 等，带专属横幅并自动套用该实验筛选；首页的「实验」列链接到对应实验页。
-- **信号徽章**：`FAIL · 信号触发`（至少一个 signal `triggered: true`）、`PASS · 未触发`（所有 signal 均为 `false`）、`未判定`（无 signals / signal 缺 triggered）、`未判定 · 已跳过`（记录带 `skipped` 标记）。未来 hdr/audio/multigen/hwenc/subs 等实验即使没有 signals 字段，也能正常显示为「未判定」。
+- **信号徽章只评价记录中已测的判据**：任何一个有效判据未通过 → FAIL；没有失败、且所有非参考判据都有结果并通过 → PASS。只有参考信息、没有信号、有未确定判据而无已知失败，或已跳过 → 未判定。PASS 不等于编辑器整体质量达标。
+- **看方向而不是只看 true/false**：在内置 `subs` 中，`all_clear=true` 代表通过，`reference_used` 只是信息；在 `hwenc` 中，`actual_bitrate_within_10pct`、`psnr_avg_ge_35db`、`vmaf_ge_90` 为 true 是对应判据通过。没有有效 VMAF 均值时，即使历史记录带着该布尔值也不下结论。其余原始缺陷标志默认仍是 true 表示触发；不根据插件字段名猜方向。原始 metrics 不改动。
 
 ## Schema 容错
 

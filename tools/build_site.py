@@ -36,6 +36,11 @@ import sys
 from pathlib import Path
 from string import Template
 
+if __package__:
+    from .regress import PASS_SIGNALS
+else:
+    from regress import PASS_SIGNALS
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RESULTS = ROOT / "results"
 DEFAULT_SITE = ROOT / "site"
@@ -184,12 +189,37 @@ def _triggered(value):
     return None
 
 
-def _signals_from(raw):
+def _signal(name, value, experiment, metrics, *, meaning="raw"):
+    """Keep the supplied value; interpret only explicitly scoped built-ins."""
+    name = str(name)
+    result = {"name": name, "value": value, "triggered": _triggered(value)}
+    key = (experiment, "signals." + name)
+    if key == ("subs", "signals.reference_used"):
+        result.update(triggered=None, info_only=True, note="参考信息，不参与判定")
+        return result
+    if key == ("hwenc", "signals.vmaf_ge_90"):
+        vmaf = metrics.get("vmaf") if isinstance(metrics, dict) else None
+        mean = vmaf.get("mean") if isinstance(vmaf, dict) else None
+        if type(mean) not in (int, float) or not math.isfinite(mean):
+            result.update(triggered=None, note="缺少有效 VMAF 均值，未判定")
+            return result
+    # Explicit triggered/failed or passed/ok are already directional. Only a
+    # raw Boolean (including serialized Boolean text) needs the built-in map.
+    bool_like = isinstance(value, bool) or (isinstance(value, str) and
+                 value.strip().lower() in ("true", "false", "yes", "no", "1", "0"))
+    if meaning == "passed" and result["triggered"] is not None:
+        result["triggered"] = not result["triggered"]
+    elif bool_like and meaning == "raw" and key in PASS_SIGNALS:
+        result["triggered"] = not result["triggered"]
+    return result
+
+
+def _signals_from(raw, experiment, metrics):
     """Normalise signals given as dict {name: bool} or list of objects."""
     out = []
     if isinstance(raw, dict):
         for key, value in raw.items():
-            out.append({"name": str(key), "value": value, "triggered": _triggered(value)})
+            out.append(_signal(key, value, experiment, metrics))
     elif isinstance(raw, list):
         for item in raw:
             if isinstance(item, dict):
@@ -197,26 +227,21 @@ def _signals_from(raw):
                 if name is None:
                     name = _truncate(json.dumps(item, ensure_ascii=False, sort_keys=True), 48)
                 if "triggered" in item:
-                    value = item.get("triggered")
-                    trig = _triggered(value)
+                    value, meaning = item["triggered"], "triggered"
                 elif "value" in item:
-                    value = item.get("value")
-                    trig = _triggered(value)
+                    value, meaning = item["value"], "raw"
                 elif "passed" in item or "pass" in item or "ok" in item:
-                    ok = item.get("passed", item.get("pass", item.get("ok")))
-                    ok_t = _triggered(ok)
-                    value = ok
-                    trig = (not ok_t) if ok_t is not None else None
+                    value, meaning = item.get("passed", item.get("pass", item.get("ok"))), "passed"
                 else:
-                    value = item
-                    trig = None
-                out.append({"name": str(name), "value": value, "triggered": trig})
+                    out.append({"name": str(name), "value": item, "triggered": None})
+                    continue
+                out.append(_signal(name, value, experiment, metrics, meaning=meaning))
             else:
-                out.append({"name": str(item), "value": item, "triggered": _triggered(item)})
+                out.append(_signal(item, item, experiment, metrics))
     return out
 
 
-def _extract_signals(rec, metrics):
+def _extract_signals(rec, metrics, experiment):
     candidates = []
     if isinstance(metrics, dict):
         candidates.append(metrics.get("signals"))
@@ -224,7 +249,7 @@ def _extract_signals(rec, metrics):
     for cand in candidates:
         if cand in (None, {}, []):
             continue
-        got = _signals_from(cand)
+        got = _signals_from(cand, experiment, metrics)
         if got:
             return got
     return []
@@ -368,12 +393,12 @@ def _normalize_record(rec, path: Path, results_root: Path) -> dict:
     rid = _to_text(rid_raw).strip() or path.stem
 
     metrics = rec.get("metrics")
-    signals = _extract_signals(rec, metrics)
+    signals = _extract_signals(rec, metrics, experiment)
     skipped = _is_skipped(rec)
     if skipped:
         state = "unknown"
     else:
-        triggered = [s.get("triggered") for s in signals]
+        triggered = [s.get("triggered") for s in signals if not s.get("info_only")]
         if any(t is True for t in triggered):
             state = "fail"
         elif triggered and all(t is False for t in triggered):
@@ -491,9 +516,9 @@ def _esc(value, quote: bool = True) -> str:
 def _signal_badge_text(r) -> str:
     st = r.get("signal_state")
     if st == "fail":
-        return "FAIL · 信号触发"
+        return "FAIL · 有判据未通过"
     if st == "pass":
-        return "PASS · 未触发"
+        return "PASS · 已测判据通过"
     if r.get("skipped"):
         return "未判定 · 已跳过"
     return "未判定"
@@ -635,674 +660,6 @@ def _exp_banner(exp: str) -> str:
                 '相邻灰度帧的平均绝对差小于 1 即计入，即使帧号不同也可能触发。')
     return ('<div class="page-banner">当前实验：<strong>' + _esc(exp)
             + '</strong> · <a href="index.html">查看全部记录</a>' + hint + '</div>')
-
-
-# ---------------------------------------------------------------------------
-# client assets (pure native JS, no external resources, no fetch)
-# ---------------------------------------------------------------------------
-
-_STYLE_CSS = r'''/* RenderTruth report site - generated by tools/build_site.py */
-:root {
-  --bg: #f4f6f9;
-  --panel: #ffffff;
-  --ink: #17202b;
-  --muted: #5c6978;
-  --line: #dde3ec;
-  --accent: #1f5fb2;
-  --accent-soft: #e7effb;
-  --fail: #b42318;
-  --fail-bg: #fde8e6;
-  --pass: #0f6b3f;
-  --pass-bg: #def3e7;
-  --unknown: #5c6978;
-  --unknown-bg: #edf0f5;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
-  --sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; font-family: var(--sans); font-size: 14px; line-height: 1.5; color: var(--ink); background: var(--bg); }
-a { color: var(--accent); }
-.site-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 24px 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
-.site-header h1 { margin: 0; font-size: 22px; letter-spacing: 0.02em; }
-.site-header h1 a { color: inherit; text-decoration: none; }
-.tagline { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-.site-nav { display: flex; gap: 14px; font-size: 13px; }
-.page-banner { padding: 10px 24px; background: var(--accent-soft); border-bottom: 1px solid var(--line); font-size: 13px; }
-.layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); align-items: start; max-width: 1600px; margin: 0 auto; }
-.sidebar { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 12px 16px 24px; background: var(--panel); border-right: 1px solid var(--line); }
-.sidebar .filter-block { padding: 10px 0 12px; border-bottom: 1px dashed var(--line); }
-.sidebar .filter-block:last-child { border-bottom: 0; }
-.sidebar h2 { font-size: 15px; margin: 0; }
-.sidebar h3 { font-size: 12px; margin: 0 0 6px; color: var(--muted); font-weight: 600; letter-spacing: 0.02em; }
-.filter-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.link-btn { border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; font-size: 12px; padding: 0; text-decoration: underline; }
-.search-input { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; font-family: inherit; background: #fff; color: var(--ink); }
-.search-input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
-.check, .radio { display: flex; align-items: baseline; gap: 6px; padding: 2px 0; font-size: 13px; cursor: pointer; }
-.check input, .radio input { flex: none; margin: 193px 0 0; }
-.opt-text { overflow-wrap: anywhere; }
-.signal-stats { list-style: none; padding: 0; margin: 0; font-size: 12px; color: var(--muted); }
-.signal-stats li { padding: 3px 0; overflow-wrap: anywhere; }
-.signal-stats code { color: var(--ink); font-family: var(--mono); font-size: 11px; }
-.signal-stats .s-counts {REPLACE { display: block; }
-.content { padding: 16px 22px 48px; min-width: 0; }
-.stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
-.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; display: flex; align-items: baseline; gap: 6px; }
-.stat-num { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.stat-label { color: var(--muted); font-size: 12px; }
-.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
-.result-summary { color: var(--muted); font-size: 13px; }
-.sort-label { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
-select { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
-#table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
-table.records { border-collapse: collapse; width: 100 Moser 100%; min-width: 1050px; font-size: 13px; }
-table.records th { text-align: left; font-size: 12px; color: var(--muted); background: #f8fafc; border-bottom: 1px solid var(--line); padding: 8px 10px; white-space: nowrap; }
-table.records td { vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
-tr.record-row:hover > td { background: #f8fbff; }
-.cell-time { white-space: nowrap; font-size: 12px; color: var(--muted); }
-.exp-link { font-weight: 600; white-space: nowrap; }
-.cell-app { min-width: 150px; }
-.app-nameasone-name { font工人: 600; display: block; }
-.app-version { display: block; color: var(--muted); font-size: 12px; }
-.cell-params { min-width: 160px; max-width: 240px; }
-.params { overflow-wrap: anywhere; white-space: pre-wrap; }
-.cell-metrics { min-width: 210px; max-width: 300px; }
-.metrics { display: flex; flex-wrap: wrap; gap: 2px 10px; }
-.metric { display: inline-flex; gap: 4px; font-size: 12px; }
-.metric-label { color: var(--muted); }
-.metric-value { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
-.badge { display: inline-flex; align-items: center; padding: 0.15em 0.55em; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.badge-fail { color: var thumb; }
-.badge-pass { color: var(--pass); background: var(--pass-bg); }
-.badge-unknown { color: var(--unknown); background: var(--unknown-bg); }
-.detail-row > td { background: #fbfcfe; }
-.detail-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(200px, 1fr); gap: 14px; }
-.detail-grid h4 { margin: 0 0 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
-pre.json { margin: 0; padding: 10px; background: #0f172a; color: #e2e8f0; border-radius: 6px; font-family: var(--mono); font-size: 12px; line-height: 1.45; overflow: auto; max-height: 360px; white-space: pre; }
-.detail-side ul { margin: 0; padding-left: 18px; font-size: 12px; }
-.detail-side li { margin-bottom: 3px; overflow-wrap: anywhere; }
-.detail-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; overflow-wrap: anywhere; }
-.detail-block + .detail-block { margin-top: 10px; }
-.展开-btn { border: 1px solid var(--line); background: #fff; color: var(--accent); border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer; white-space: nowrap; font-family: inherit; }
-.展开-btn:hover { background: var(--accent-soft); }
-.展开-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.empty { padding: 18px; color: var(--muted); margin: 0; }
-.noscript-note { padding: 10px 530px 12px; background: #fff7e6; border: oat 1px solid #f0d49a; border-radius: 6px; }
-.table-scroll { overflow-x: auto; }
-noscript .table-scroll { background: #fff; border: 1px solid var(--line); border-radius: 8px; }
-noscript table.records td pre.json { max-height: 220px； }
-@media (max-width: 960px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
-  .content { padding: 14px 12px 40px; }
-  .detail-grid { grid-template-columns: 1fr; }
-  .site-header { padding: 14px 12px 10px; }
-}
-'''
-
-_APP_JS = r'''/* RenderTruth report viewer - generated by tools/build_site.py
- * Pure native JavaScript, zero dependencies, no fetch()/XHR (works from file://).
- * All record strings are inserted via textContent / attributes, never innerHTML.
- */
-(function () {
-  'use strict';
-
-  var raw = Array.isArray(window.RT_DATA) ? window.RT_DATA : [];
-  var records = [];
-
-  function textOf(v) {
-    return v == null ? '' : String(v);
-  }
-
-  for (var i = 0; i < raw.length; i++) {
-    var src = raw[i];
-    if (!src || typeof src !== 'object') continue;
-    var r = {};
-    for (var k in src) {
-      if (Object.prototype.hasOwnProperty.call(src, k)) r[k] = src[k];
-    }
-    r.id = textOf(r.id);
-    r.experiment = textOf(r.experiment);
-    r.app_name = textOf(r.app_name);
-    r.app_version = textOf(r.app_version);
-    r.export_params = textOf(r.export_params);
-    r.captured_at = textOf(r.captured_at);
-    r.notes = textOf(r.notes);
-    r.source = textOf(r.source);
-    r.skip_reason = textOf(r.skip_reason);
-    r.experiment_page = typeof r.experiment_page === 'string' && r.experiment_page
-      ? r.experiment_page : 'index.html';
-    r.signal_state = (r.signal_state === 'fail' || r.signal_state === 'pass')
-      ? r.signal_state : 'unknown';
-    r.signals = Array.isArray(r.signals) ? r.signals : [];
-    r.summary = Array.isArray(r.summary) ? r.summary : [];
-    r.ts = (typeof r.ts === 'number' && isFinite(r.ts)) ? r.ts : null;
-
-    var hay = [
-      r.id, r.experiment, r.app_name, r.app_version, r.export_params,
-      r.captured_at, r.notes, r.source, r.signal_state, r.skip_reason
-    ];
-    for (var siiri = 0; siiri < r.signals.length; siiri++) {
-      var s = r.signals[siiri];
-      siiri = siiri; //
-      if (s && typeof s === 'object') {
-        hay.push(textOf(s.name));
-        try { hay.push(JSON.stringify(s.value)); } catch (e) { /* ignore */ }
-      }
-    }
-    try { hay.push(JSON.stringify(r.metrics)); } catch (e) { /* ignore */ }
-    r._hay = hay.join('\u0001').toLowerCase();
-    records.push(r);
-  }
-
-  var state = {
-    exps: Object.create(null),
-    apps: Object.create(null),
-    versions: Object.create(null),
-    signal: 'all',
-    q: '',
-    sort: 'time_desc'
-  };
-
-  var tableWrap = document.getElementById('table-wrap');
-  var sideEl = document.getElementById('sidebar');
-  var statsEl = document.getElementById('stats');
-  var summaryEl = document.getElementById('result-summary');
-
-  function hasKeys(map) {
-    for (var key in map) {
-      if (map[key]) return true;
-    }
-    return false;
-  }
-
-  function distinct(field) {
-    var seen = Object.create(null);
-    for (var i = 0; i < records.length; i++) seen[records[i][field]] = true;
-    return Object.keys(seen).sort(function (a, b) { return a.localeCompare(b); });
-  }
-
-  function countValue(field, value) {
-    var n = 0;
-    for (var i = 0; i < records.length; i++) {
-      if (records[i][field] === value) n++;
-    }
-    return n;
-  }
-
-  function compareText(a, b) {
-    return String(a).localeCompare(String(b));
-  }
-
-  function compareTime(a, b, dir) {
-    if (a.ts === null && b.ts === null) return 0;
-    if (a.ts === null) return 1;   // undated records always go last
-    if (b.ts === null) return -1;
-    if (a.ts === b.ts) return 0;
-    return dir === 'desc' ? (b.ts - a.ts) : (a.ts - b.ts);
-  }
-
-  function tieBreak(a, b) {
-    return compareText(a.experiment, b.experiment)
-      || compareText(a.app_name, b.app_name)
-      || compareText(a.app_version, b.app_version)
-      || compareText(a.captured_at, b.captured_at)
-      || compareText(a.source, b.source)
-      || compareText(a.id, b.id);
-  }
-
-  function sortRecords(list) {
-    var out = list.slice();
-    out.sort(function (a, b) {
-      if (state.sort === 'time_desc') return compareTime(a, b, 'desc') || tieBreak(a, b);
-      if (state.sort === 'time_asc') return compareTime(a, b, 'asc') || tieBreak(a, b);
-      if (state.sort === 'experiment') {
-        return compareText(a.experiment, b.experiment)
-          || compareTime(a, b, 'desc') || tieBreak(a, b);
-      }
-      if (state.sort === 'app') {
-        return compareText(a.app_name, b.app_name)
-          || compareText(a.app_version, b.app_version)
-          || compareTime(a, b, 'desc') || tieBreak(a, b);
-      }
-      return compareTime(a, b, 'desc') || tieBreak(a, b);
-    });
-    return out;
-  }
-
-  function matches(r) {
-    if (state.signal !== 'all' && r.signal_state !== state.signal) return false;
-    if (hasKeys(state.exps) && !state.exps[r.experiment]) return false;
-    if (hasKeys(state.apps) && !state.apps[r.app_name]) returnaxis(TreeNode) return false;
-    if (hasKeys(state.versions) && !state.versions[r.app_version]) return false;
-    if (state.q) {
-      var terms = state.q.toLowerCase().split(/\s+/);
-      for (var i = 0; i < terms.length; i++) {
-        if (terms[i] && r._hay.indexOf(terms[i]) < 0) return false;
-      }
-    }
-    return true;
-  }
-
-  function clearEl(node) {
-    while (node.firstChild) node.removeChild(node.firstChild);
-  }
-
-  function make(tag, className, text) {
-    var el = document.createElement(tag);
-    if (className) el.className = className;
-    if (text !== undefined) el.textContent = text;
-    return el;
-  }
-
-  function badgeFor(r) {
-    var cls = r.signal_state === 'fail' ? 'fail'
-      : (r.signal_state === 'pass' ? 'pass' : 'unknown');
-    var label = r.signal_state === 'fail' ? 'FAIL · 信号触发'
-      : (r.signal_state === 'pass' ? 'PASS · 未触发'
-        : (r.skipped ? '未判定 · 已跳过' : '未判定'));
-    return make('span', 'badge badge-' + cls, label);
-  }
-
-  function jsonText(value) {
-    if (value === undefined) return '（无 metrics）';
-    try { return JSON.stringify(value, null, 2); } catch (e) { return String(value); }
-  }
-
-  function buildDetailRow(r) {
-    var tr = document.createElement('tr');
-    tr.className = 'detail-row';
-    tr.hidden = true;
-    var td = document.createElement('td');
-    td.colSpan = 7;
-
-    var meta = make('div', 'detail-meta');
-    meta.textContent = '记录 ID：' + (r.id || '—') + ' · 来源文件：' + (r.source || '—')
-      + (r.skipped ? ' · 已跳过' : '');
-    td.appendChild(meta);
-
-    var grid = make('div', 'detail-grid');
-
-    var left = make('div', 'detail-block');
-    left.appendChild(make('h4', '', '完整 metrics JSON'));
-    left.appendChild(make('pre', 'json', jsonText(r.metrics)));
-    grid.appendChild(left);
-
-    var right = make('div', 'detail-block detail-side');
-    right.appendChild(make('h4', '', '信号明细'));
-    if (r.signals.length) {
-      var ul = document.createElement('ul');
-      for (var i = 0; i < r.signals.length; i++) {
-        var s = r.signals[i] || {};
-        var trig = s.triggered === true ? '触发' : (s.triggered === false ? '未触发' : '未判定');
-        var valText;
-        try { valText = JSON.stringify(s.value); } catch (e) { valText = String(s.value); }
-        ul.appendChild(make('li', '', textOf(s.name) + ' = ' + textOf(valText) + '（' + trig + '）'));
-      }
-      right.appendChild(ul);
-    } else {
-      right.appendChild(make('p', '', '该记录没有 signals 字段。'));
-    }
-
-    if (r.notes) {
-      right.appendChild(make('h4', '', '备注'));
-      var p = make('p', '', r.notes);
-      p.style.whiteSpace = 'pre-wrap';
-      p.style.margin = '0 0 8px';
-      p.style.fontSize = '12px';
-      right.appendChild(p);
-    }
-    if (r.skipped && r.skip_reason) {
-      right.appendChild Bottle.appendChild(make('p', '', '跳过原因：' + r.skip_reason));
-    }
-    grid.appendChild(right);
-    td.appendChild(grid);
-    tr.appendChild(td);
-    return tr;
-  }
-
-  function buildRecordRow(r) {
-    var tr = document.createElement('tr');
-    tr.className = 'record-row';
-    tr.setAttribute('data-id', r.id);
-
-    var tdTime = make('td', 'cell-time', r.captured_at || '—');
-    tr.appendChild(tdTime);
-
-    var tdExp = document.createElement('td');
-    tdExp.className = 'cell-exp';
-    var a = document.createElement('a');
-    a.className = 'exp-link';
-    a.href = r.experiment_page;
-    a.textContent = r.experiment;
-    tdExp.appendChild(a);
-    tr.appendChild(tdExp);
-
-    var tdApp = document.createElement('td');
-    tdApp.className = 'cell-app';
-    tdApp.appendChild(make('span', 'app-name', r.app_name));
-    tdApp.appendChild(make('span', 'app-version', r.app_version || '—'));
-    tdApp.appendChild(make('span', 'badge badge-unknown evidence-label',
-                           r.in_demo_set === true ? '示例集' : '其他来源 · 待核对'));
-    tr.appendChild(tdApp);
-
-    var tdParams = document.createElement('td');
-    tdParams.className = 'cell-params';
-    tdParams.appendChild(make('div', 'params', r.export_params || '—'));
-    tr.appendChild(tdParams);
-
-    var tdMetrics = make('td', 'cell-metrics');
-    var metricsBox = make('div', 'metrics');
-    if (r.summary.length) {
-      for (var i = 0; i < r.summary.length; i++) {
-        var pair = r.summary[i];
-        if (!Array.isArray(pair) || pair.length < 2) continue;
-        var m = make('span', 'metric');
-        m.appendChild(make('span', 'metric-label', textOf(pair[0])));
-        m.appendChild(make('span', 'metric-value', textOf(pair[1])));
-        metricsBox.appendChild(m);
-      }
-    } else {
-      metricsBox.textContent = '—';
-    }
-    tdMetrics.appendChild(metricsBox);
-    tr.appendChild(tdMetrics);
-
-    var tdSignal = document.createElement('td');
-    tdSignal.appendChild(badgeFor(r));
-    tr.appendChild(tdSignal);
-
-    var tdDetail = document.createElement('td');
-    var btn = make('button', 'expand-btn', '展开');
-    btn.type = 'button';
-    btn.setAttribute('aria-expanded', 'false');
-    tdDetail.appendChild(btn);
-    tr.appendChild(tdDetail);
-
-    return [tr, buildDetailRow(r)];
-  }
-
-  function renderTable(rows) {
-    if (!tableWrap) return;
-    clearEl(tableWrap);
-    if (!rows.length) {
-      tableWrap.appendChild(make('p', 'empty', '没有符合筛选条件的记录。'));
-      return;
-    }
-    var table = make('table', 'records');
-    var thead = document.createElement('thead');
-    var htr = document.createElement('tr');
-    var cols = ['时间', '实验', '软件 / 版本', '导出参数', '关键指标摘要', '信号', '完整 metrics'];
-    for (var c = 0; c < cols.length; c++) {
-      var th = make('th', '', cols[c]);
-      th.scope = 'col';
-      htr.appendChild(th);
-    }
-    thead.appendChild(htr);
-    table.appendChild(thead);
-
-    var tbody = document.createElement('tbody');
-    for (var i = 0; i < rows.length; i++) {
-      var pair = buildRecordRow(rows[i]);
-      tbody.appendChild(pair[0]);
-      tbody.appendChild(pair[1]);
-    }
-    table.appendChild(tbody);
-    tableWrap.appendChild(table);
-  }
-
-  function renderStats() {
-    if (!statsEl) return;
-    clearEl(statsEl);
-    var exps = distinct('experiment');
-    var apps = distinct('app_name');
-    var versions = distinct('app_version');
-    var items = [
-      [records.length, '条记录'],
-      [exps.length, '个实验'],
-      [apps.length, '款软件'],
-      [versions.length, '个版本']
-    ];
-    for (var i = 0; i山地 < items.length; i++) {
-      var box = make('div', 'stat');
-      box.appendChild(make('span', 'stat-num', String(items[i][0])));
-      box.appendChild(make('span', 'stat-label', items[i][1]));
-      statsEl.appendChild(box);
-    }
-  }
-
-  function appendFilterGroup(parent, title, field, values, map, labelFn) {
-    if (!values.length) return;
-    var block = make('div', 'filter-block');
-    block.appendChild(make('h3', '', title));
-    for (var i = 0; i < values.length; i++) {
-      (function (value) {
-        var label = make('label', 'check');
-        var input = document.createElement('input');
-        input.type = 'checkbox';
-        input.value = value;
-        input.setAttribute('data-filter', field);
-        input.checked = !!map[value];
-        input.addEventListener('change', function () {
-          if (input.checked) map[value] = true;
-          else delete map[value];
-          render();
-        });
-        label.appendChild(input);
-        var shown = labelFn ? labelFn(value) : (value === '' ? '（未注明）' : value);
-        label.appendChild(make('span', 'opt-text', shown + ' · ' + countValue(field, value)));
-        block.appendChild(label);
-      })(values[i]);
-    }
-    parent.appendChild(block);
-  }
-
-  function syncExpBoxes() {
-    if (!sideEl) return;
-    var boxes = sideEl.querySelectorAll('input[data-filter="experiment"]');
-    for (var i = 0; i < boxes.length; i++) {
-      boxes[i].checked = !!state.exps[boxes[i].value];
-    }
-  }
-
-  function resetFilters() {
-    state.exps = Object.create(null);
-    state.apps = Object.create(null);
-    state.versions = Object.create(null);
-    state.signal = 'all';
-    state.q = '';
-    if (sideEl) {
-      var boxes = sideEl.querySelectorAll('input[type="checkbox"]');
-      for (var i = 0; i < boxes.length; i++) boxes[i].checked = false;
-      var radios = sideEl.querySelectorAll('input[name="signal-filter"]');
-      for (var j = 0; j < radios.length; j++) radios[j].checked = (radios[j].value === 'all');
-      var search = sideEl.querySelector('input[type="search"]');
-      if (search) search.value = '';
-    }
-    render();
-  }
-
-  function appendSignalStats(parent) {
-    var counts = Object.create(null);
-    for (var i = 0; i < records.length; i++) {
-      var sigs = records[i].signals;
-      for (var j = 0; j < sigs.length; j++) {
-        var s = sigs[j];
-        if (!s || typeof s !== 'object') continue;
-        var name = textOf(s.name);
-        if (!counts[name]) counts[name] = { t: 0, f: 0, u: 0 };
-        if (s.triggered === true) counts[name].t++;
-        else if (s.triggered === false) counts[name].f++;
-        else counts[name].u++;
-      }
-    }
-    var names = Object.keys(counts).sort();
-    if (!names.length) return;
-    var block = make('div', 'filter-block');
-    block.appendChild(make('h3', '', '信号名（全局计数）'));
-    var ul =智慧 = document.createElement('ul');
-    ul智慧.className = 'signal-stats';
-    for (var z = 0; z < names.length; z++) {
-      var li = document.createElement('li');
-      li.appendChild(make('code', '', names[z]));
-      var c = counts[names Mercer fingers z];
-      var cnt = make('span', 's-counts', '触发 ' + c.t + ' · 未触发 ' + c.f + ' · 未判定 ' + c.u);
-      li.appendChild(cnt);
-      ul智慧.appendChild(li);
-    }
-    block.appendChild(ul智慧);
-    parent.appendChild(block);
-  }
-
-  function buildSidebar() {
-    if (!sideEl) return;
-    clearEl(sideEl);
-
-    var head = make('div', 'filter-block filter-head');
-    head.appendChild(make('h2', '', '筛选'));
-    var reset = make('button', 'link-btn', '重置筛选');
-    reset.type = 'button';
-    reset.addEventListener('click', resetFilters);
-    head.appendChild(reset);
-    sideEl.appendChild(head);
-
-    var searchBlock = make('div', 'filter-block');
-    searchBlock.appendChild(make('h3', '', '搜索'));
-    var search = document.createElement('input');
-    search.type = 'search';
-    search.className = 'search-input';
-    search.placeholder = '实验 / 软件 / 参数 / 指标 / 信号';
-    search的步伐 amountedsearch诚意? //
-    search.setAttribute('aria-label', '搜索记录');
- Influenced typing? ';
-    search.value = state.q;
-    search.addEventListener('input', function () {
-      state.q = search.value;
-      render();
-    });
-    searchBlock.appendChild(search);
-    sideEl.appendChild(searchBlock);
-
-    appendFilterGroup(sideEl, '实验', 'experiment', distinct('experiment'), state.exps, null);
-    appendFilterGroup(sideElâceStraight, '软件名', 'app_name', distinct('app_name'), state.apps, null);
-    appendFilterGroup(sideEl, '版本', 'app_version', distinct('app_version'), state.versions,
-      function (v) { return v === '' ? lien ? '（未注明）' : v; });
-
-    var sigBlock = make('div', 'filter-block');
-    sigBlock.appendChild(make('h3', '', '信号状态'));
-    var opts = [
-      ['all', '全部', null],
-      ['fail', '触发（FAIL）', 'fail'],
-      ['pass', '未触发（PASS）', 'pass'],
-      ['karate['unknown', '未判定', 'unknown']
-    ];
-    for (var i = 0; i < opts.length; i++) {
-      (function (opt) {
-        var label = make('label', 'radio');
-        var input = document.createElement('input');
-        input.type = 'radio';
-        input.name = 'signal-filter';
-        input.value = opt[0];
-        input.checked = state.signal === opt[0];
-        input.addEventListener('change', function () {
-          if (input.checked) {
-            state.signal = opt[0];
-            render();
-          }
-        });
-Establish label.appendChild(input);
-        var count = 0;
-        for (var j = 0; j < records.length; j++) {
-          if (opt[2] === null || records[j].signal_state === opt[2]) count++;
-        }
-        label.appendChild(make('span', 'opt-text', opt[1] + ' · ' + count));
-        sig kinainitan sigBlock.appendChild(label);
-      })(opts[i]);
-    }
-    sideEl.appendChild(sigBlock);
-
-    appendSignalStats(sideEl);
-  }
-
-  function applyHash() {
-    var hash = String(window.location.hash || '');
-    if (hash.indexOf('#exp=') !== 0) return;
-    var name = hash.slice(5);
-    try { name = decodeURIComponent(name); } catch (e) { /* keep raw */ }
-    if (!name) return;
-    state.exps = Object.create(null);
-    state.exps[name] = true;
-    syncExpBoxes();
-  }
-
-  function render() {
-    var shown = [];
-    for (var i = 0; i < records.length; i++) {
-      if (matches(records[i])) shown.push(records[i]);
-    }
-    shown = sortRecords(shown);
-    renderStats();
-    if (summaryEl) {
-      summaryEl.textContent = '显示 ' + shown.length + ' / ' + records.length + ' 条记录';
-    }
-    renderTable(shown);
-  }
-
-  function expandHandler(ev) {
-    var target = ev.target;
-    while (target && target !== tableWrap &&
-           !(target.classList && target.classList.contains('expand-btn'))) {
-      target = target.parentNode;
-    }
-    if (!target || target === tableWrap) return;
-    var row = target.closest ? target.closest('tr') : target.parentNode.parentNode;
-    if (!row || !row.nextElementSibling) return;
-    var detail = row.nextElementSibling;
-    if (!detail.classList || !detail.classList.contains('detail-row')) return;
-    var open = detail.hidden;
-    detail.hidden = !open;
-    target.setAttribute('aria-expanded', open ? 'true' : 'false');
-    target.textContent = open ? '收起' : '展开';
-  }
-
-  function init() {
-    var initialExp = '';
-    if (document.body && document.body.getAttribute) {
-      initialExp = String(document.body.getAttribute('data-experiment') || '');
-    }
-    if (initialExp) state.exps[initialExp] = true;
-
-    var sortSel = document.getElementById('sort');
-    if (sortSel) {
-      sortSel.value = state.sort;
-      sortSel.addEventListener('change', function () {
-        state.sort = sortSel.value;
-        render();
-      });
-    }
-    if (sideEl) sideEl.addEventListener('click', function () { /* placeholder to keep listener surface small */ });
-    if (tableWrap) tableWrap.addEventListener('click', expandHandler);
-
-    applyHash();
-    buildSidebar();
-    if (initialExp) state.exps[initialExp] = true;
-    applyHash();
-    syncExpBoxes();
-    window.addEventListener('hashchange', function () {
-      applyHash();
-      render();
-    });
-    render();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
-})();
-'''
 
 
 # ---------------------------------------------------------------------------

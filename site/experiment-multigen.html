@@ -33,7 +33,7 @@
     <div id="table-wrap"></div>
     <noscript>
       <p class="noscript-note">浏览器禁用了脚本：下方是全部记录的静态表，筛选、搜索、排序不可用。</p>
-      <div class="table-scroll"><table class="records fallback"><thead><tr><th>时间</th><th>实验</th><th>软件 / 版本</th><th>导出参数</th><th>关键指标摘要</th><th>信号</th><th>完整 metrics</th></tr></thead><tbody><tr class="record-row"><td>2026-12-16T05:39:19-08:00</td><td><a class="exp-link" href="experiment-multigen.html">multigen</a></td><td><div class="app-name">ffmpeg libx264 re-encode chain (chain)</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div><span class="badge badge-unknown evidence-label">示例集</span></td><td><div class="params">libx264 crf=20 preset=medium gop=60, 10 generation(s)</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 信号触发</span></td><td><details><summary>展开</summary><p class="detail-meta">来源文件：demo/multigen_chain.json</p><pre class="json">{
+      <div class="table-scroll"><table class="records fallback"><thead><tr><th>时间</th><th>实验</th><th>软件 / 版本</th><th>导出参数</th><th>关键指标摘要</th><th>信号</th><th>完整 metrics</th></tr></thead><tbody><tr class="record-row"><td>2026-12-16T05:39:19-08:00</td><td><a class="exp-link" href="experiment-multigen.html">multigen</a></td><td><div class="app-name">ffmpeg libx264 re-encode chain (chain)</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div><span class="badge badge-unknown evidence-label">示例集</span></td><td><div class="params">libx264 crf=20 preset=medium gop=60, 10 generation(s)</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-fail">FAIL · 有判据未通过</span></td><td><details><summary>展开</summary><p class="detail-meta">来源文件：demo/multigen_chain.json</p><pre class="json">{
   &quot;config&quot;: {
     &quot;generations&quot;: 10,
     &quot;codec&quot;: &quot;libx264&quot;,
@@ -902,7 +902,7 @@
     &quot;bitrate_inflation&quot;: false,
     &quot;banding_risk&quot;: true
   }
-}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T05:38:22-08:00</td><td><a class="exp-link" href="experiment-multigen.html">multigen</a></td><td><div class="app-name">ffmpeg libx264 re-encode chain (clean)</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div><span class="badge badge-unknown evidence-label">示例集</span></td><td><div class="params">libx264 crf=15 preset=medium gop=60, 1 generation(s)</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-pass">PASS · 未触发</span></td><td><details><summary>展开</summary><p class="detail-meta">来源文件：demo/multigen_clean.json</p><pre class="json">{
+}</pre></details></td></tr><tr class="record-row"><td>2026-12-16T05:38:22-08:00</td><td><a class="exp-link" href="experiment-multigen.html">multigen</a></td><td><div class="app-name">ffmpeg libx264 re-encode chain (clean)</div><div class="app-version">8.1.1-essentials_build-www.gyan.dev</div><span class="badge badge-unknown evidence-label">示例集</span></td><td><div class="params">libx264 crf=15 preset=medium gop=60, 1 generation(s)</div></td><td><div class="metrics">—</div></td><td><span class="badge badge-pass">PASS · 已测判据通过</span></td><td><details><summary>展开</summary><p class="detail-meta">来源文件：demo/multigen_clean.json</p><pre class="json">{
   &quot;config&quot;: {
     &quot;generations&quot;: 1,
     &quot;codec&quot;: &quot;libx264&quot;,
