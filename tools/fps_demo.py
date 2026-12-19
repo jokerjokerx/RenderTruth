@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """One-command offline comparison of two synthetic 60 fps exports."""
 import argparse
+import errno
 import os
 from pathlib import Path
 import shutil
@@ -61,7 +62,16 @@ def promote_clip(source, target):
     if os.name == "nt":
         os.rename(source, target)  # Windows must not replace a destination.
     else:
-        os.link(source, target)  # POSIX rename could replace a destination.
+        # POSIX rename could replace a destination; do not fall back to copying.
+        try:
+            os.link(source, target)
+        except OSError as error:
+            unsupported = {errno.EXDEV, errno.ENOSYS, errno.EPERM,
+                           getattr(errno, "ENOTSUP", -1), getattr(errno, "EOPNOTSUPP", -1)}
+            if error.errno not in unsupported:
+                raise
+            raise OSError(f"cannot safely publish {target.name}: {error}; "
+                          "choose --out-dir on a filesystem that supports hard links") from error
 
 
 def same_published_file(first, second):

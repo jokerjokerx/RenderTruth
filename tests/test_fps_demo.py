@@ -1,5 +1,6 @@
 """Public CLI checks for the offline, self-contained FPS quick start."""
 import contextlib
+import errno
 import importlib.util
 import io
 import json
@@ -225,3 +226,14 @@ class OutputPublication(unittest.TestCase):
         foreign = self.target / "native-60.mp4"
         self.assertEqual(list(self.target.iterdir()), [foreign])
         self.assertEqual(foreign.read_bytes(), b"a replacement created by another writer")
+
+    def test_posix_without_hard_links_gives_actionable_error(self):
+        import fps_demo
+        def unsupported(source, target):
+            raise OSError(errno.EXDEV, "unsupported operation")
+
+        posix = SimpleNamespace(name="posix", link=unsupported)
+        with patch.object(fps_demo, "os", posix):
+            with self.assertRaisesRegex(OSError, "choose --out-dir.*supports hard links"):
+                fps_demo.promote_clip(self.root / "staged", self.target / "native-60.mp4")
+        self.assertFalse(self.target.exists())
