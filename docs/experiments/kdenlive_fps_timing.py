@@ -143,6 +143,15 @@ def identify_editor(editor):
     return value
 
 
+def identify_media_tool(program, name):
+    value = subprocess.check_output([program, "-version"], stderr=subprocess.DEVNULL,
+                                    timeout=30, encoding="utf-8").strip()
+    first_line = value.splitlines()[0].strip() if value else ""
+    if not re.match(rf"^{name} version +[^ ]", first_line, re.IGNORECASE):
+        raise ValueError(f"unexpected {name} -version output: {first_line!r}")
+    return first_line
+
+
 def measure(source, output, metrics, probe, sha, case, preset):
     timing = metrics["fps_timing"]
     repeat_pairs = sum(run["repeat_pairs"] for run in metrics["repeat_token_runs"])
@@ -178,11 +187,7 @@ def run(work, editor):
     from rtcommon import exe, ffprobe_json, sha256_file
 
     version = identify_editor(editor)
-    tool_versions = {}
-    for name in ("ffmpeg", "ffprobe"):
-        tool_versions[name] = subprocess.check_output(
-            [exe(name), "-version"], stderr=subprocess.DEVNULL, timeout=30,
-            encoding="utf-8").splitlines()[0]
+    tool_versions = {name: identify_media_tool(exe(name), name) for name in ("ffmpeg", "ffprobe")}
     work.mkdir()
     env, profile = isolated_settings(work)
     media = work / "media"

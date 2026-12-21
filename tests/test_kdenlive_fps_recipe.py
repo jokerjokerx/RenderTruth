@@ -92,3 +92,16 @@ class KdenliveRecipe(unittest.TestCase):
         self.assertFalse(row({**metric, "duration": 2.0})["matches_expected"])
         self.assertFalse(row({**metric, "fps_timing": {"duration_seconds": 2.0,
                                                      "source": "container_fallback"}})["matches_expected"])
+
+    def test_empty_or_wrong_media_version_is_rejected_without_pinning_builds(self):
+        for name, other in (("ffmpeg", "ffprobe"), ("ffprobe", "ffmpeg")):
+            for output in ("", "\n  ", "Python 3.12.16", f"{other} version 7.1", f"{name} version"):
+                with self.subTest(name=name, output=output), \
+                        patch.object(recipe.subprocess, "check_output", return_value=output):
+                    with self.assertRaisesRegex(ValueError, f"unexpected {name} -version"):
+                        recipe.identify_media_tool(name, name)
+
+            line = f"{name} version N-custom+git build"
+            with patch.object(recipe.subprocess, "check_output", return_value=line + "\nconfiguration") as run:
+                self.assertEqual(recipe.identify_media_tool(name, name), line)
+                self.assertEqual(run.call_args.args[0], [name, "-version"])

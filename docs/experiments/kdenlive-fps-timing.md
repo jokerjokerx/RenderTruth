@@ -25,7 +25,7 @@ python docs/experiments/kdenlive_fps_timing.py --out-dir kdenlive-fps-run
 
 请用一个尚不存在的目录。脚本创建原生 `.kdenlive` 工程和 320×180 合成素材，Kdenlive 自己导出两路默认 MP4-H264/AAC 和两路仅视频 H.264；本地输出含每路 MP4、渲染日志，以及带版本、输入和输出摘要的 `measurements.json`。记录的重点是视频流时长、容器时长、音轨与帧号；脚本不提交或上传这些文件。退出 0 表示四路读数均吻合预期，1 表示已测到不同读数（留 JSON 供排查），2 表示缺工具、输出目录已存在或流程没跑完。中途失败保留本地诊断文件，请换用新的输出目录重试。
 
-**已复核环境：** Debian 13 / x86-64、Kdenlive 24.12.3、独立 FFmpeg/ffprobe 7.1.6。该环境的两份输入和四份导出与下面原始实验公布的 MP4 摘要逐字节一致；不同系统、版本或构建不承诺相同文件字节。本脚本仅测试这套后台流程，不是 GUI 或剪映实测。没有 Kdenlive 时可直接浏览下方归档读数，也可运行 `python tools/fps_demo.py` 本地观察相同的帧率概念；后者是独立 FFmpeg 合成对照，不能复现 Kdenlive 的 AAC 容器结果，也不认证旧媒体。
+**已复核环境：** Debian 13 / x86-64、Kdenlive 24.12.3、独立 FFmpeg/ffprobe 7.1.6。该环境的两份输入和四份导出与下面原始实验公布的 MP4 摘要逐字节一致；版本预检只确认程序身份，并不锁定构建；不同系统、版本或构建不承诺相同文件字节。本脚本仅测试这套后台流程，不是 GUI 或剪映实测。没有 Kdenlive 时可直接浏览下方归档读数，也可运行 `python tools/fps_demo.py` 本地观察相同的帧率概念；后者是独立 FFmpeg 合成对照，不能复现 Kdenlive 的 AAC 容器结果，也不认证旧媒体。
 
 ## 本次复跑设置
 
