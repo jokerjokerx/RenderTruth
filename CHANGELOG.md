@@ -16,6 +16,7 @@
 
 ### 帧率实验
 
+- 新增可离线运行的 Kdenlive 实验脚本：自动创建两份原生工程，以默认含 AAC 和仅视频预设各导出两路，保留本地日志与测量。已复核的 24.12.3 环境四份导出与原报告摘要完全相同；旧报告与媒体不改写。
 - 报告首页和 FPS 页会在收录旧版合成对照时说明：59.5 / 29.5 fps 是存档，当前演示可复跑得到 60 / 30 fps。两组都不是剪映实测。说明不依赖 JavaScript，也不改写测量记录。
 - 安装带 libx264 的 FFmpeg、ffprobe 和 NumPy 后，直接运行 `python tools/fps_demo.py`，即可离线生成并分析两秒的原生 60fps 与 30→60fps 对照；也可以不安装任何工具，直接看 [帧率报告](https://jokerjokerx.github.io/RenderTruth/experiment-fps.html)。（[#9](https://github.com/jokerjokerx/RenderTruth/pull/9)、[#13](https://github.com/jokerjokerx/RenderTruth/pull/13)）
 - N 帧只有 N−1 对相邻帧，首帧不可能重复上一帧。两秒合成对照：原生 60fps 的重复率为 0/119，30fps 补为 60fps 的为 60/119；归档的旧口径测量值未改写。（[#3](https://github.com/jokerjokerx/RenderTruth/pull/3)）
