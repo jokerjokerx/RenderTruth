@@ -165,6 +165,7 @@ class ReplayCoverage(unittest.TestCase):
                 ({"ref": None, "ref_sha256": digest}, 2, "requires a reference path"),
                 ({"metrics": {"frames": 7, "reference": {"path": False, "video": "later.mp4"}}},
                  2, "metrics.reference.path"),
+                ({"metrics": {"frames": 7, "reference": ["other.mp4"]}}, 2, "cannot be a list"),
                 ({"metrics": {"frames": 7, "reference": {"sha256": digest}}},
                  2, "requires a reference path"),
                 ({}, 0, ""),

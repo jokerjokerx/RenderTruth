@@ -53,6 +53,8 @@ def validate_reference(rec):
 
     legacy = rec["metrics"].get("reference")
     if top is None:
+        if isinstance(legacy, list):
+            raise ValueError("metrics.reference cannot be a list of possible references")
         if isinstance(legacy, str) and not is_path(legacy):
             raise ValueError("metrics.reference must be a non-empty path string")
         if isinstance(legacy, dict):
