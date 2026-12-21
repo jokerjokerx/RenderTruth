@@ -18,9 +18,25 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+
+def _parse_cli():
+    from plugins import analyzer_experiments
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("experiment", choices=analyzer_experiments())
+    parser.add_argument("file")
+    parser.add_argument("--ref", default=None)
+    return parser, parser.parse_args()
+
+
+if __name__ == "__main__":
+    # Help and usage errors need only argparse, not the analysis dependencies.
+    _parsed_cli = _parse_cli()
+
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fps_tokens import repeat_token_runs
 from rtcommon import OptionalDependencyError, PATCHES, exe, ffprobe_json, patch_rects, require_finite_measurement, spectral_crop_size, video_stream
 
@@ -392,14 +408,10 @@ def analyze_color(path, ref=None) -> dict:
 
 # ------------------------- CLI -------------------------
 
-def main():
-    from plugins import analyzer_experiments, invoke_analyzer, load_analyzer
+def main(parsed_cli=None):
+    from plugins import invoke_analyzer, load_analyzer
 
-    ap = argparse.ArgumentParser()
-    ap.add_argument("experiment", choices=analyzer_experiments())
-    ap.add_argument("file")
-    ap.add_argument("--ref", default=None)
-    a = ap.parse_args()
+    ap, a = _parse_cli() if parsed_cli is None else parsed_cli
     try:
         r = invoke_analyzer(load_analyzer(a.experiment), a.file, a.ref,
                             explicit_reference=a.ref is not None)
@@ -416,4 +428,4 @@ def main():
 
 if __name__ == "__main__":
     sys.modules.setdefault("analyze", sys.modules[__name__])
-    main()
+    main(_parsed_cli)
