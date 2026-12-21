@@ -1,8 +1,10 @@
 # 变更记录
 
-## Unreleased
+## 0.1.0 · 2026-12-21
 
-以下改动已合入 `main`，未打版本标签或发布 GitHub Release。
+首个源码版本。下载并解压完整源码，在根目录运行 `python tools/analyze.py --help`；不用 Python 也可以直接打开 `site/index.html` 看报告。完成实际分析需要相应的媒体依赖，见 [README](README.md)。
+
+范围：26 条 FFmpeg 合成演示与单列的 Blender / Kdenlive 后台导出实验分开呈现；不是剪映的界面导出实测。
 
 ### 单条记录复核
 
