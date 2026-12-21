@@ -27,6 +27,26 @@ python tools/verify_all.py --keep   # 保留临时导出目录
 - **stdout**：每条断言一行表格 `case | expected | got | PASS/FAIL`；有重算不一致时额外打印
   `MISMATCH <文件名>: …`。`SKIP` 的断言同样出现在表格与本次验证报告里。
 
+## 复核单条记录
+
+`tools/replay.py` 复核的是一条既有测量，而不是全仓库自检。显式传入要读的本地文件；JSON 的旧路径只用于判断参考基线和别名，不用于打开文件。搬过目录、换了系统或文件名也可以，只要实际字节一致。
+
+```console
+python tools/replay.py run.json --input "inputs/source.mp4" --export "exports/result.mp4"
+python tools/replay.py audio.json --input "inputs/source.wav" --export "exports/result.wav" --ref "refs/baseline.wav"
+```
+
+- 原记录没有独立参考时，以输入素材为基线，不加 `--ref`。若另指定了参考，必须匹配参考摘要；独立参考缺少摘要不会用输入文件替代。摘要只核对所给字节是否吻合，不能证明记录的来源、编辑器版本或环境。
+- 回放分析前后核对文件字节；按仓库已有容差 `max(0.05, 2%)` 比较原记录的对象内数值叶子，布尔值必须真假一致。若没比到任何读数，或新分析器缺少原有字段（含把布尔改成数字），不算通过。列表（例如重复帧位置）、文字、null 不参与比较；额外新增字段不阻断。
+- stdout 是 UTF-8 JSON，无报告文件、不会生成或改写素材。媒体依赖只用于本条记录的分析器，不会跑其他实验。复核旧版记录时，出现不一致可以用同一版分析器再试，不代表编辑器退步。
+
+| 退出码 | JSON `status` | 意义 |
+|---|---|---|
+| 0 | `match` | 原始文件匹配、记录的可比读数均覆盖且相符 |
+| 1 | `mismatch` | 原始文件匹配、至少一个可比读数确认不同（也列出可能缺测） |
+| 2 | `error` | 参数、JSON 或记录无效（参数解析错误只出现在 stderr） |
+| 3 | `unverified` | 缺文件、摘要不符/不可验证、不能重算或覆盖不足 |
+
 ## GitHub CI 的媒体校验
 
 GitHub 托管的 Ubuntu 24.04 和 Windows Server 2025 各确认 NumPy、音频测试的 SciPy、FFmpeg、ffprobe 与 libx264 可用，然后各运行一次相同的完整测试。CI 要求零跳过，实际生成并解码原生 60fps / 30→60fps 合成对照；还检查含中文、空格的媒体路径、默认记录文件名和重定向后的 UTF-8 输出。Windows 使用固定版本且下载后校验摘要的 Gyan 构建（[FFmpeg 官网所列的第三方 Windows 构建](https://ffmpeg.org/download.html#build-windows)）。已安装媒体依赖的本机可在仓库根目录运行 `python .github/scripts/run_media_checks.py` 复跑同一门槛；普通 `unittest discover` 仍可在没有媒体依赖时跳过对应测试。该 CI 不等同于下文需要全部素材的 `verify_all.py`。
@@ -179,7 +199,7 @@ def section_new(tmp, rows):
 ## 已知限制与维护提示
 
 - 阈值是 spec 的镜像；改 spec 阈值时同步改 `verify_all.py` 的断言并重跑。
-- 全量重算需要记录的 `export` 路径（绝对路径，或相对仓库根目录）仍存在；迁移目录/清理 `assets` 后，
+- 全量重算需要记录的 `export` 相对仓库根目录路径仍存在；迁移目录/清理 `assets` 后，
   相关记录重算会 SKIP（`demo_records[].recompute.status == "SKIP"`），schema 与命名一致性仍会检查。
 - 对 `results/demo` 中的旧记录做 sha 校验时，若文件被替换会只出 warning；这是历史快照语义的有意取舍。
 - 若多 agent 并发编辑 `tools/analyze_*.py`，可能看到短暂的 analyzer-smoke SKIP；这不等于仓库 FAIL，空闲时重跑确认。

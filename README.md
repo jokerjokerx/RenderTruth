@@ -55,6 +55,16 @@ python tools/fps_demo.py
 | 8 | 字幕渲染 | 时间轴、位置、透明度、字体回退、整段缺失 | clean `all_clear`；时间 `+400 ms`、位置 `dx −505 / dy −160`、alpha `ratio 0.478`、字体缺失回退 Arial（SHA 相等）；缺 cue/无字幕轨 `missing_cue`（coverage 0.5 / 0.0） | `analyze_subs.py` · [08](specs/08-subtitles.md) |
 | 9 | 版本回归 | 同一素材新旧版本记录 diff | 3 组夹具：信号翻转 `exit 1`；小漂移 `exit 0`；未配对 `exit 0` 不误报 | `regress.py` · [09](specs/09-version-regression.md) |
 
+### 复核一条已有记录
+
+将记录和实际使用的两份素材（原输入、导出）放到本机：
+
+```console
+python tools/replay.py run.json --input "inputs/source.mp4" --export "exports/result.mp4"
+```
+
+素材搬过目录也可以：只读取命令里指定的文件，不根据 JSON 中的旧路径找素材。若记录另有独立参考，用 `--ref` 指向本机原件。只有 SHA-256 一致且原记录的数值和布尔指标均得到覆盖、读数相符，才返回 0。不同文件或缺测不是通过。命令只向终端输出 JSON，不创建素材，也不修改旧记录。[退出码与比较边界](docs/verify.md#复核单条记录)。
+
 ## 端到端验证与报告站
 
 ```powershell

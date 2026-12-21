@@ -521,8 +521,8 @@ def resolve_file(value):
     return None
 
 
-def compare_metrics(recorded, fresh):
-    """递归比较记录 metrics 与重算 metrics 的数值/bool 叶子；返回 (比较数, mismatch 描述列表)。"""
+def compare_metrics(recorded, fresh, *, missing=None):
+    """Compare numeric/bool leaves; optionally collect uncovered recorded leaves."""
     require_finite_measurement(recorded)
     require_finite_measurement(fresh)
     compared = 0
@@ -530,9 +530,12 @@ def compare_metrics(recorded, fresh):
 
     def walk(a, b, p):
         nonlocal compared
-        if isinstance(a, dict) and isinstance(b, dict):
-            for k in sorted(set(a) & set(b)):
-                walk(a[k], b[k], f"{p}.{k}" if p else k)
+        if isinstance(a, dict):
+            if not isinstance(b, dict):
+                b = {}
+            keys = set(a) if missing is not None else set(a) & set(b)
+            for k in sorted(keys):
+                walk(a[k], b.get(k), f"{p}.{k}" if p else k)
             return
         if isinstance(a, bool) and isinstance(b, bool):
             compared += 1
@@ -546,28 +549,36 @@ def compare_metrics(recorded, fresh):
             if abs(float(a) - float(b)) > tol:
                 mismatches.append(f"{p}: recorded={a!r} fresh={b!r} (tol={tol:.3g})")
             return
+        if missing is not None and isinstance(a, (int, float)):
+            missing.append(p)
         # 字符串/列表/None 等不比较（保守）
 
     walk(recorded, fresh, "")
     return compared, mismatches
 
 
-def resolve_reference(rec, input_file):
-    """Honor the first declared reference, even if its local file is missing."""
+def declared_reference(rec):
+    """Return the recorded reference string and its field, not a local path."""
     if not isinstance(rec, dict):
-        return input_file, "input.file"
+        return None, "input.file"
     top = rec.get("ref")
     if isinstance(top, str) and top:
-        return resolve_file(top), "record.ref"
+        return top, "record.ref"
     metrics = rec.get("metrics")
     ref = metrics.get("reference") if isinstance(metrics, dict) else None
     if isinstance(ref, dict):
         for key in ("path", "video", "file"):
             if isinstance(ref.get(key), str) and ref[key]:
-                return resolve_file(ref[key]), f"metrics.reference.{key}"
+                return ref[key], f"metrics.reference.{key}"
     elif isinstance(ref, str) and ref:
-        return resolve_file(ref), "metrics.reference"
-    return input_file, "input.file"
+        return ref, "metrics.reference"
+    return None, "input.file"
+
+
+def resolve_reference(rec, input_file):
+    """Honor the first declared reference, even if its local file is missing."""
+    value, source = declared_reference(rec)
+    return (input_file if value is None else resolve_file(value)), source
 
 
 def evidence_identity(rec, input_file, export_file, ref_file, ref_source):
