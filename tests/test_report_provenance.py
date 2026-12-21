@@ -56,6 +56,32 @@ class EvidenceScope(unittest.TestCase):
         self.assertIn("1 条记录全部来自示例集", page)
         self.assertLess(page.index("数据来源"), page.index("<noscript>"))
 
+    def test_archived_fps_note_is_visible_with_or_without_scripts(self):
+        demo = self.results / "demo"
+        demo.mkdir()
+        archive = Path(__file__).resolve().parents[1] / "results" / "demo"
+        for name in ("fps_true.json", "fps_fake.json"):
+            (demo / name).write_bytes((archive / name).read_bytes())
+        self.record("other/color.json", "color")
+        build(self.results, self.site)
+        for name in ("index.html", "experiment-fps.html"):
+            with self.subTest(name=name):
+                html = self.page(name)
+                self.assertIn('aria-label="帧率存档读数">', html)
+                note = html.split('aria-label="帧率存档读数">', 1)[1].split("</aside>", 1)[0]
+                self.assertLess(html.index(note), html.index("<main"))
+                for value in ("59.5 fps", "29.5 fps", "60 fps", "30 fps", "0/119",
+                              "60/119", "python tools/fps_demo.py", "都不是剪映实测"):
+                    self.assertIn(value, note)
+        self.assertNotIn("帧率存档读数", self.page("experiment-color.html"))
+
+    def test_same_filenames_do_not_make_new_fps_records_historical(self):
+        for name in ("fps_true.json", "fps_fake.json"):
+            self.record("demo/" + name, "fps")
+        build(self.results, self.site)
+        for name in ("index.html", "experiment-fps.html"):
+            self.assertNotIn("帧率存档读数", self.page(name))
+
     def test_editor_experiment_link_is_static_and_not_counted_as_a_record(self):
         self.record("demo/one.json", "fps")
         self.record("demo/two.json", "color")
