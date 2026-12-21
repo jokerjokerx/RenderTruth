@@ -10,6 +10,7 @@
 
 ### 版本回归与 CI
 
+- `analyze.py --help` 和参数错误提示在未安装媒体依赖时也能显示。实际分析的依赖和输出不变。
 - 两份记录的素材同名、但已知输入摘要不一致时，列为未配对，不再据此判回归。缺失摘要的旧记录仍可按名称回退配对。可给 `tools/regress.py` 加 `--min-pairs N` 要求至少 N 组可比素材：**0** 无回归且满足门槛，**1** 已检出回归（优先），**2** 输入或参数错误，**3** 证据不足。默认不设门槛；退出 0 不等于有可比样本。（[#1](https://github.com/jokerjokerx/RenderTruth/pull/1)、[#4](https://github.com/jokerjokerx/RenderTruth/pull/4)）
 - `--out` 不能与输入记录或阈值重合；如果按目录扫描输入，JSON 报告须另存到输入树之外。新报告写完整后才替换旧报告，写入失败返回 2。（[#6](https://github.com/jokerjokerx/RenderTruth/pull/6)）
 - 独立于 Pages 发布的 Python 检查现在会用 FFmpeg、ffprobe、libx264、NumPy 和 SciPy 实跑合成视频与音频；缺依赖或出现跳过都不能让 CI 通过。本地只看帧率不需 SciPy，音频分析缺它时会在解码前给出安装提示。（[#2](https://github.com/jokerjokerx/RenderTruth/pull/2)、[#14](https://github.com/jokerjokerx/RenderTruth/pull/14)、[#16](https://github.com/jokerjokerx/RenderTruth/pull/16)）

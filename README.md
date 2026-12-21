@@ -15,7 +15,7 @@ Reproducible video export verification: detect repeated frames and measure effec
 
 只想看结果，不用安装：[打开在线报告](https://jokerjokerx.github.io/RenderTruth/) · [直接看帧率对照](https://jokerjokerx.github.io/RenderTruth/experiment-fps.html)。
 
-**用对素材再测：** `analyze.py fps` 的有效帧率、帧号重复率和重复位置，都依赖本仓库测试素材上的帧号方块。不要用它们判断普通口播或其他未标记视频有没有丢帧或补帧。先用下面的 [`fps_demo.py`](tools/fps_demo.py) 生成对照；判据与限制见[帧率实验说明](specs/02-fps.md)。
+**用对素材再测：** `analyze.py fps` 的有效帧率、帧号重复率和重复位置，都依赖本仓库测试素材上的帧号方块。不要用它们判断普通口播或其他未标记视频有没有丢帧或补帧。 还没安装媒体依赖时也可以先运行 `python tools/analyze.py --help` 查看支持的命令。先用下面的 [`fps_demo.py`](tools/fps_demo.py) 生成对照；判据与限制见[帧率实验说明](specs/02-fps.md)。
 
 要自己复跑：在仓库根目录运行。需要 Python 和带 libx264 的 FFmpeg/ffprobe；若当前 Python 环境还没装 NumPy，先执行 `python -m pip install numpy`。
 
