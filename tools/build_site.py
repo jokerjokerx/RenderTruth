@@ -51,6 +51,12 @@ BLENDER_VSE_EXPERIMENT_URL = (
     "https://github.com/jokerjokerx/RenderTruth/blob/main/docs/experiments/blender-vse-fps.md"
 )
 
+# Immutable demo files: newer records with the same names may use different arithmetic.
+_ARCHIVED_FPS_DIGESTS = {
+    "677038b5479b4cff898f0c00e4b5610d19e85bf2c3fd057b9b7c0238f78f2a12",  # fps_true.json
+    "b3961800cc5299dbc7132fb13571d9e7d15bd9dae8aee5e6071562e3b0713553",  # fps_fake.json
+}
+
 # ---------------------------------------------------------------------------
 # schema-tolerant extraction helpers
 # ---------------------------------------------------------------------------
@@ -568,6 +574,18 @@ def _evidence_banner(records) -> str:
             '<strong>数据来源</strong> · ' + text + '</aside>')
 
 
+def _archived_fps_banner(records) -> str:
+    if not any(r["sha256"] in _ARCHIVED_FPS_DIGESTS for r in records):
+        return ""
+    return ('<aside class="page-banner" aria-label="帧率存档读数">'
+            '<strong>为什么帧率和复跑结果不同？</strong> '
+            '两份 FFmpeg 合成对照按旧算法记录：原生 60 帧为 59.5 fps，30 帧补到 60 帧为 29.5 fps。'
+            '旧算法计算有效帧率时漏计了首帧；存档保留原值。'
+            '<br>运行 <code>python tools/fps_demo.py</code> 复跑带帧号的两秒对照：'
+            '原生为 60 fps（0/119 对相邻帧重复），补帧为 30 fps（60/119 对重复）。'
+            '存档和复跑都不是剪映实测。</aside>')
+
+
 def _editor_experiment_banner() -> str:
     """Link separately to the editor experiment without changing the archive."""
     return ('<aside class="page-banner editor-experiment" aria-label="独立编辑器实验">'
@@ -779,7 +797,8 @@ def build(results_dir=None, site_dir=None) -> dict:
 
     written = {}
     written["index.html"] = _render_page(
-        "RenderTruth 实测报告", "", _evidence_banner(records) + _editor_experiment_banner(),
+        "RenderTruth 实测报告", "",
+        _evidence_banner(records) + _archived_fps_banner(records) + _editor_experiment_banner(),
         _render_fallback_table(records)
     )
     for exp in experiments:
@@ -787,7 +806,7 @@ def build(results_dir=None, site_dir=None) -> dict:
         written[page_for[exp]] = _render_page(
             "RenderTruth 实测报告 · " + exp,
             exp,
-            _exp_banner(exp) + _evidence_banner(subset)
+            _exp_banner(exp) + _evidence_banner(subset) + _archived_fps_banner(subset)
             + (_editor_experiment_banner() if exp == "fps" else ""),
             _render_fallback_table(subset),
         )
