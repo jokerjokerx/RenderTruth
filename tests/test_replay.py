@@ -137,3 +137,52 @@ class ReplayCoverage(unittest.TestCase):
                     replay = json.loads(run.stdout)
                     self.assertEqual((run.returncode, replay["status"], replay["uncovered"]), expected)
                     self.assertEqual(record.read_bytes(), original)
+
+    def test_ambiguous_reference_descriptors_do_not_become_an_implicit_input(self):
+        import hashlib
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tools = root / "tools"
+            shutil.copytree(TOOLS, tools, ignore=shutil.ignore_patterns("__pycache__"))
+            (tools / "analyze_fixture.py").write_text(
+                "def analyze_fixture(path, ref=None):\n    return {'frames': 7, 'reference': 12}\n",
+                encoding="utf-8")
+            media = root / "media.bin"
+            media.write_bytes(b"only chosen input")
+            digest = hashlib.sha256(media.read_bytes()).hexdigest()
+            evidence = {"file": "previous/location.bin", "sha256": digest}
+            record = root / "demo.json"
+            base = {"schema": 1, "id": "id", "captured_at": "2026-12-21T00:00:00Z",
+                    "experiment": "fixture", "app": {"name": "sample", "version": "1",
+                                                      "export_params": ""},
+                    "machine": "test", "notes": "", "input": evidence,
+                    "export": {**evidence, "probe": {}}, "metrics": {"frames": 7}}
+            cases = (
+                ({"ref": {"path": "separate.mp4"}}, 2, "record.ref"),
+                ({"ref": ""}, 2, "record.ref"),
+                ({"ref": "   "}, 2, "record.ref"),
+                ({"ref": None, "ref_sha256": digest}, 2, "requires a reference path"),
+                ({"metrics": {"frames": 7, "reference": {"path": False, "video": "later.mp4"}}},
+                 2, "metrics.reference.path"),
+                ({"metrics": {"frames": 7, "reference": {"sha256": digest}}},
+                 2, "requires a reference path"),
+                ({}, 0, ""),
+                ({"ref": None, "ref_sha256": None}, 0, ""),
+                ({"metrics": {"frames": 7, "reference": 12}}, 0, ""),
+                ({"metrics": {"frames": 7, "reference": {"description": "metadata"}}}, 0, ""),
+            )
+            for fields, expected, message in cases:
+                with self.subTest(fields=fields):
+                    record.write_text(json.dumps({**base, **fields}), encoding="utf-8")
+                    run = subprocess.run([sys.executable, "-B", str(tools / "replay.py"), str(record),
+                                          "--input", str(media), "--export", str(media)],
+                                         cwd=root, capture_output=True, encoding="utf-8", timeout=30)
+                    self.assertTrue(run.stdout, run.stderr)
+                    replay = json.loads(run.stdout)
+                    self.assertEqual(run.returncode, expected, replay)
+                    if expected == 2:
+                        self.assertEqual(replay["status"], "error")
+                        self.assertIn(message, replay["reason"])
+                    else:
+                        self.assertEqual(replay["status"], "match")

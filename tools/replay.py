@@ -42,6 +42,36 @@ def role_identities(files, expected):
     return states
 
 
+def validate_reference(rec):
+    """Do not silently turn a malformed reference declaration into an input alias."""
+    def is_path(value):
+        return isinstance(value, str) and bool(value.strip()) and "\0" not in value
+
+    top = rec.get("ref")
+    if top is not None and not is_path(top):
+        raise ValueError("record.ref must be a non-empty path string or null")
+
+    legacy = rec["metrics"].get("reference")
+    if top is None:
+        if isinstance(legacy, str) and not is_path(legacy):
+            raise ValueError("metrics.reference must be a non-empty path string")
+        if isinstance(legacy, dict):
+            for key in ("path", "video", "file"):
+                value = legacy.get(key)
+                if value is not None and not is_path(value):
+                    raise ValueError(f"metrics.reference.{key} must be a non-empty path string or null")
+
+    declared, source = declared_reference(rec)
+    digests = {"ref_sha256": rec.get("ref_sha256")}
+    if source != "record.ref" and isinstance(legacy, dict):
+        digests["metrics.reference.sha256"] = legacy.get("sha256")
+    for field, digest in digests.items():
+        if digest is not None and (not isinstance(digest, str) or not HEX64.fullmatch(digest)):
+            raise ValueError(f"{field} must contain 64 hexadecimal digits or null")
+        if digest is not None and declared is None:
+            raise ValueError(f"{field} requires a reference path")
+
+
 def replay(rec, input_path, export_path, ref_path):
     output = {"record_id": rec["id"], "experiment": rec["experiment"], "compared": 0}
     ref_value, ref_source = declared_reference(rec)
@@ -117,6 +147,7 @@ def main(argv=None):
         errors, _ = validate_record(rec)
         if errors:
             raise ValueError("; ".join(errors))
+        validate_reference(rec)
     except (OSError, ValueError) as exc:
         code, result = 2, {"status": "error", "reason": str(exc)}
     else:
