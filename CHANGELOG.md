@@ -4,6 +4,10 @@
 
 以下改动已合入 `main`，未打版本标签或发布 GitHub Release。
 
+### 单条记录复核
+
+- 新增 `tools/replay.py`，用当前分析器复核一份既有记录。明确传入本地素材和导出（必要时传原参考）；原件摘要、数值和布尔字段均通过才返回 0。不同字节和缺测不再混同为通过；原 JSON 和素材都不改写。
+
 ### 版本回归与 CI
 
 - 两份记录的素材同名、但已知输入摘要不一致时，列为未配对，不再据此判回归。缺失摘要的旧记录仍可按名称回退配对。可给 `tools/regress.py` 加 `--min-pairs N` 要求至少 N 组可比素材：**0** 无回归且满足门槛，**1** 已检出回归（优先），**2** 输入或参数错误，**3** 证据不足。默认不设门槛；退出 0 不等于有可比样本。（[#1](https://github.com/jokerjokerx/RenderTruth/pull/1)、[#4](https://github.com/jokerjokerx/RenderTruth/pull/4)）
